@@ -1,0 +1,185 @@
+/* Styles du document — uniquement des variables issues de tokens.js */
+.page{position:relative;width:var(--page-w);height:var(--page-h);background:#fff;overflow:hidden;color:var(--c-text);
+  font-family:var(--t-body-family);font-size:var(--t-body-size);line-height:var(--t-body-lh);font-weight:var(--t-body-weight);
+  -webkit-font-smoothing:antialiased;text-rendering:geometricPrecision}
+.page *{box-sizing:border-box}
+.page-footer{position:absolute;left:var(--margin);right:var(--margin);bottom:12px;font-family:var(--t-source-family);font-size:var(--t-source-size);line-height:var(--t-source-lh);font-weight:var(--t-source-weight);font-style:italic;white-space:pre-line}
+.sec.sec-bottom{display:flex;flex-direction:column;justify-content:flex-end}
+.content{position:absolute;left:0;right:0;display:flex;flex-direction:column}
+.sec{padding-left:var(--margin);padding-right:var(--margin);position:relative}
+.sec-rule{position:absolute;left:0;right:0;height:0;border-top:var(--stroke) solid var(--rule);pointer-events:none}
+
+/* Header */
+.hd{height:240px;display:flex;align-items:center;padding:0 var(--gap-headerPadX);position:relative}
+.hd-bgimg{position:absolute;left:0;top:0;width:100%;height:100%;object-fit:cover;display:block} /* image de fond : sous le texte (headerbg.js) */
+.hd-inner{position:relative;width:100%;height:132px;display:flex;gap:var(--gap-headerImgText)}
+.hd-img{flex:none;height:132px;width:auto;max-width:144px;object-fit:contain;display:block}
+.hd-img.ph{width:96px}
+.hd-logo{position:absolute;top:0;right:0;width:138px;height:42px;object-fit:contain;object-position:right top}
+.ph{display:flex;align-items:center;justify-content:center;background:#fff;color:#000;font-weight:600;font-size:var(--t-body-size)}
+.hd-text{flex:1;min-width:0;display:flex;flex-direction:column;justify-content:flex-start;gap:var(--gap-headerOverlineRule);overflow:visible}   /* filet → titre = surtitre → filet, quel que soit le nombre de lignes */
+.hd-over{font-size:var(--t-overline-size);line-height:var(--t-overline-lh);font-weight:var(--t-overline-weight);text-transform:uppercase;padding-right:150px}
+.hd-rule{width:24px;height:0;border-top:var(--stroke) solid currentColor;margin-top:var(--gap-headerOverlineRule)}
+.hd-title{font-size:var(--t-title-size);line-height:var(--t-title-lh);font-weight:var(--t-title-weight)}
+.hd-sub{font-size:var(--t-subtitle-size);line-height:var(--t-subtitle-lh);font-weight:var(--t-subtitle-weight);margin-top:var(--gap-headerTitleSub)}
+
+/* Section / sous-section / colonnes */
+.sec-title{margin:0 0 var(--gap-sectionTitle);font-size:var(--t-section-size);line-height:var(--t-section-lh);font-weight:var(--t-section-weight)}
+.sub + .sub{margin-top:var(--gap-subsectionBefore);position:relative}
+/* filet de 0,5 pt entre sous-sections, sur toute la largeur de la page : blanc sur un fond de section, bleu UE sur fond blanc */
+.sec{--rule-ext:var(--margin);--rule:#fff}
+.sec-box{--rule-ext:var(--gap-boxPad)}
+.sec:not(.sec-norules) .sub + .sub{margin-top:calc(var(--gap-subRuleAbove) + var(--gap-subRuleBelow))}
+.sub-rule{position:absolute;left:calc(-1 * var(--rule-ext));right:calc(-1 * var(--rule-ext));top:calc(-1 * var(--gap-subRuleBelow) - var(--stroke) / 2);height:0;border-top:var(--stroke) solid var(--rule);pointer-events:none}
+.sec-norules .sub-rule{display:none}
+.sub-title{margin:0 0 var(--gap-subsectionTitle);font-size:var(--t-subsection-size);line-height:var(--t-subsection-lh);font-weight:var(--t-subsection-weight)}
+.cols{display:grid;column-gap:var(--gap-columns);align-items:start}
+.col{min-width:0}
+/* Tableau (table/render.js) : cellules dans une grille CSS (fusion = span), traits dans un calque SVG calé par measure() */
+.tbl{position:relative;display:grid;width:100%;font-family:var(--t-small-family);font-size:var(--t-small-size);line-height:var(--t-small-lh)}
+.tbl-cell{min-width:0;display:flex;flex-direction:column;padding:var(--s1) var(--s2);min-height:calc(var(--t-small-lh) + 2 * var(--s1))}
+.tbl-head,.tbl-foot{font-weight:700}
+.tbl-num{font-variant-numeric:tabular-nums}
+.tbl-lines{position:absolute;left:0;top:0;pointer-events:none;overflow:visible}
+/* styles de paragraphe dans un tableau, à l'échelle du texte du tableau (« Texte petit » du document) : « Texte gras » = texte du tableau en gras,
+   « Texte petit » = 85 % (8,5 pt pour 10 pt), interlignage 3 px plus serré, jamais sous le corps (grille de 1,5 px) ; suivent les réglages du menu Texte */
+.tbl .rich .p-bold{font-family:var(--t-small-family);font-size:var(--t-small-size);line-height:var(--t-small-lh);font-weight:var(--t-bodyBold-weight)}
+.tbl .rich .p-small{font-size:calc(var(--t-small-size) * .85);line-height:max(calc(var(--t-small-lh) - 3px),round(up,calc(var(--t-small-size) * .85 * 1.1),1.5px))}
+.rich p{margin:0}
+.rich p + p,.rich ul + p,.rich p + ul{margin-top:var(--gap-paragraph)}
+.rich ul{margin:0;padding-left:var(--s5)}
+.rich li + li{margin-top:var(--gap-paragraph)}
+.rich b{font-weight:700}
+.rich i{font-style:italic}
+.rich u{text-decoration:underline;text-decoration-thickness:var(--stroke);text-underline-offset:2px}
+.img-box{width:100%;background:#eef1fb;display:flex;align-items:center;justify-content:center;overflow:hidden;color:var(--c-steel);border-radius:var(--radius)}
+.img-box img{width:100%;height:100%;object-fit:cover;display:block}
+.cap{margin-top:var(--s1);font-size:var(--t-caption-size);line-height:var(--t-caption-lh);font-weight:var(--t-caption-weight)}
+.viz-ph{width:100%;border:var(--stroke) solid var(--c-text);border-radius:var(--radius);display:flex;align-items:center;justify-content:center;opacity:.55}
+
+/* Sélection (aperçu uniquement) */
+
+/* Dataviz */
+.viz-ph{height:var(--s16);width:100%;border:var(--stroke) solid var(--c-text);border-radius:var(--radius);display:flex;align-items:center;justify-content:center;opacity:.55}
+.col-viz svg{display:block;max-width:none}
+.vf-value{font-family:var(--t-figure-family);font-size:var(--t-figure-size);line-height:var(--t-figure-lh);font-weight:var(--t-figure-weight)}
+.vf-text{margin-top:var(--s1)}
+.vf-text b{font-weight:700}
+.viz-wrap{display:flex;flex-direction:column;gap:var(--s3)}
+.viz-title{font-size:var(--t-caption-size);line-height:var(--t-caption-lh);font-weight:700}
+.viz-source{font-size:var(--t-caption-size);line-height:var(--t-caption-lh);font-weight:400;opacity:.7}
+.viz-icons{display:flex;flex-direction:column;gap:var(--viz-iconRowGap)}
+.vi-row{display:flex;align-items:center;gap:var(--viz-iconGap);min-height:var(--viz-iconCircle)}
+.vi-ic{flex:none;display:block}
+.vi-text b{font-weight:700}
+
+/* Section sur fond coloré : fond pleine largeur, le contenu reste aligné sur les marges */
+
+.vf-text,.vi-text,.vf-value{overflow-wrap:anywhere;min-width:0}
+.fg-head{display:flex;align-items:center;gap:var(--viz-iconGap)}
+.fg-ic{flex:none;display:block}
+.fg-row{display:flex;align-items:stretch}
+.fg-cell{min-width:0;display:flex}
+.fg-cell>.fg{flex:1;min-width:0;display:flex;flex-direction:column}
+.fg-barbox{margin-top:auto;padding-top:9px}
+.fg-over{display:flex;align-items:center;gap:var(--viz-iconGap);margin-bottom:var(--s2);color:var(--c-blue);font-weight:600;letter-spacing:.06em;line-height:1.3}
+/* Contours : trait 0,5 pt, coins de 3 px, retrait = padding des encadrés (largeurs déduites dans render.js) */
+.stroked{border:var(--bw,var(--stroke)) solid var(--stroke-color,var(--c-text));border-radius:var(--rad,var(--radius));padding:var(--gap-boxPad)}
+.card.stroked{--bw:var(--stroke);--rad:var(--radius)}   /* la carte ne reprend jamais le contour d'un cadre parent */
+.filled{background:var(--c-white)}
+.hatched{position:relative;isolation:isolate}
+.hatch{position:absolute;inset:calc(-1 * var(--bw,var(--stroke)));overflow:hidden;border-radius:var(--rad,var(--radius));z-index:-1;pointer-events:none}   /* jusqu'au bord extérieur : le retrait transparent d'un cadre sans contour est couvert aussi */
+.hatch svg{display:block}
+.dashed{position:relative;isolation:isolate}
+.dash{position:absolute;inset:calc(-1 * var(--bw,var(--stroke)));z-index:1;pointer-events:none}
+.dash svg{display:block}
+.col.stroked{align-self:stretch;display:flex;flex-direction:column}
+.col-figure.stroked{align-self:start}
+.img-box.fit{aspect-ratio:4/3;height:auto}.img-box.fit.has{background:none}
+.img-box.fit img{width:100%;height:100%;object-fit:contain}
+.img-box.custom{max-width:100%}
+.img-box.fit.has,.img-box.custom{border-radius:var(--radius)}
+/* Cartes (prototype du Labo) — mêmes variables que doc.css */
+.card{display:flex;flex-direction:column;gap:var(--gap-boxPad);color:var(--c-text);max-width:100%}
+.card-left,.card-right{display:grid;grid-template-columns:2fr 3fr;align-items:stretch}
+.card-right{grid-template-columns:3fr 2fr}
+.card-img{overflow:hidden;border-radius:var(--radius);min-height:var(--s16)}
+.card-img img{display:block;width:100%;height:100%;object-fit:cover;aspect-ratio:4/3}
+.card-left .card-img img,.card-right .card-img img{aspect-ratio:auto}
+.card-body{display:flex;flex-direction:column;gap:var(--gap-paragraph);min-width:0}
+.card-tag{font-size:var(--t-caption-size);line-height:var(--t-caption-lh);font-weight:700;letter-spacing:.06em}
+.card-head{display:flex;align-items:center;gap:var(--s2)}
+.card-title{margin:0;font-size:var(--t-subsection-size);line-height:var(--t-subsection-lh);font-weight:var(--t-subsection-weight)}
+.card-ico{display:flex}
+
+.card-link{display:flex;align-items:center;gap:var(--s1);font-weight:700;margin-top:var(--s1)}
+.card-a{color:inherit;text-decoration:none}
+.card-arrow{flex:none;display:block;width:1.2em;height:1.2em}
+.card-img-empty{background:#eef1fb;color:var(--c-steel);display:flex;align-items:center;justify-content:center;aspect-ratio:4/3}
+.card-left>.card-img-empty,.card-right>.card-img-empty{aspect-ratio:auto}
+.card.filled:not(.stroked){padding:var(--gap-boxPad);border-radius:var(--radius)}   /* fond sans contour : même retrait qu'avec */
+.card.center{text-align:center}.card.center .card-head,.card.center .card-ico,.card.center .card-link{justify-content:center}
+/* image jusqu'au bord du contour */
+.card.bleed.card-vertical>.card-img{margin:calc(-1 * var(--gap-boxPad)) calc(-1 * var(--gap-boxPad)) 0;border-radius:var(--radius) var(--radius) 0 0}
+.card.bleed.card-left>.card-img{margin:calc(-1 * var(--gap-boxPad)) 0 calc(-1 * var(--gap-boxPad)) calc(-1 * var(--gap-boxPad));border-radius:var(--radius) 0 0 var(--radius)}
+.card.bleed.card-right>.card-img{margin:calc(-1 * var(--gap-boxPad)) calc(-1 * var(--gap-boxPad)) calc(-1 * var(--gap-boxPad)) 0;border-radius:0 var(--radius) var(--radius) 0}
+.card.card-left,.card.card-right{column-gap:var(--gap-columns)}
+.card.img-square>.card-img,.card.img-square.bleed.card-vertical>.card-img,.card.img-square.bleed.card-left>.card-img,.card.img-square.bleed.card-right>.card-img{border-radius:0}
+
+/* retours à la ligne saisis dans les champs texte (titres, légendes, cartes…) */
+.hd-over,.hd-title,.hd-sub,.sec-title,.sub-title,.cap,.card-tag,.card-title,.card-link,.vi-text,.vf-value,.vf-text,.viz-title,.viz-source{white-space:pre-line}
+
+sup,sub{font-size:.7em;line-height:0}
+
+/* listes numérotées (repère en vrai élément), liens, barré, texte ajusté (veuves et orphelines : réglage du document) */
+.rich ol{margin:0;padding:0;list-style:none}
+.rich ol li{display:flex;gap:var(--s2)}
+.rich ol .mk{flex:none;min-width:var(--s4);font-weight:700}
+.rich ol .lt{min-width:0}
+.rich p + ol,.rich ol + p,.rich ul + ol,.rich ol + ul{margin-top:var(--gap-paragraph)}
+.rich .rich-note{margin-top:var(--gap-paragraph)}
+/* notes de bas de page du document, réunies au bas du verso (renderDocument, measure) */
+.doc-notes{margin-top:calc(var(--gap-paragraph) * 2)}.doc-notes .rich-note{margin-top:0}
+.lnk{color:var(--c-blue);text-decoration:underline;text-decoration-thickness:var(--stroke);text-underline-offset:2px}
+s{text-decoration:line-through;text-decoration-thickness:var(--stroke)}
+.page.wrapfix .rich p,.page.wrapfix .rich .lt,.page.wrapfix .rich li{text-wrap:pretty}
+.page.wrapfix .hd-title,.page.wrapfix .sec-title,.page.wrapfix .sub-title,.page.wrapfix .rich .p-h1,.page.wrapfix .rich .p-h2,.page.wrapfix .viz-title div{text-wrap:balance}
+
+/* césure automatique partout (menu Texte, `doc.textSet.hyph`) : textes courants seulement, jamais les titres, chiffres et étiquettes */
+.page.hyph .rich{hyphens:auto}
+.page.hyph .ts-off .rich{hyphens:manual}
+.page.hyph .rich :is(.p-h1,.p-h2,.p-fig,.p-figsm,.p-label){hyphens:manual}
+/* styles de paragraphe ajoutés (voir textstyles.js) */
+.rich .p-lead,.viz-title .p-lead{font-family:var(--t-lead-family);font-size:var(--t-lead-size);line-height:var(--t-lead-lh);font-weight:var(--t-lead-weight)}
+.rich .p-bold,.viz-title .p-bold{font-family:var(--t-bodyBold-family);font-size:var(--t-bodyBold-size);line-height:var(--t-bodyBold-lh);font-weight:var(--t-bodyBold-weight)}
+.rich .p-small,.viz-title .p-small{font-family:var(--t-small-family);font-size:var(--t-small-size);line-height:var(--t-small-lh);font-weight:var(--t-small-weight)}
+.rich .p-quote,.viz-title .p-quote{font-family:var(--t-quote-family);font-size:var(--t-quote-size);line-height:var(--t-quote-lh);font-weight:var(--t-quote-weight);font-style:italic;border-left:2px solid var(--c-blue);padding-left:var(--s3)}
+.rich .p-label,.viz-title .p-label{font-family:var(--t-label-family);font-size:var(--t-label-size);line-height:var(--t-label-lh);font-weight:var(--t-label-weight);text-transform:uppercase;letter-spacing:.08em}
+.rich .p-source,.viz-title .p-source{font-family:var(--t-source-family);font-size:var(--t-source-size);line-height:var(--t-source-lh);font-weight:var(--t-source-weight);font-style:italic}
+.rich .p-note,.viz-title .p-note{font-family:var(--t-note-family);font-size:var(--t-note-size);line-height:var(--t-note-lh);font-weight:var(--t-note-weight)}
+.viz-title .p-h1{font-family:var(--t-section-family);font-size:var(--t-section-size);line-height:var(--t-section-lh);font-weight:var(--t-section-weight)}
+.viz-title .p-h2{font-family:var(--t-subsection-family);font-size:var(--t-subsection-size);line-height:var(--t-subsection-lh);font-weight:var(--t-subsection-weight)}
+.viz-title .p-body{font-family:var(--t-body-family);font-size:var(--t-body-size);line-height:var(--t-body-lh);font-weight:var(--t-body-weight)}
+.viz-title .p-fig{font-family:var(--t-figure-family);font-size:var(--t-figure-size);line-height:var(--t-figure-lh);font-weight:var(--t-figure-weight)}
+.viz-title .p-figsm{font-family:var(--t-figureSm-family);font-size:var(--t-figureSm-size);line-height:var(--t-figureSm-lh);font-weight:var(--t-figureSm-weight)}
+
+.rich .p-h1{font-size:var(--t-section-size);line-height:var(--t-section-lh);font-weight:var(--t-section-weight)}
+.rich .p-h2{font-size:var(--t-subsection-size);line-height:var(--t-subsection-lh);font-weight:var(--t-subsection-weight)}
+.rich .p-cap{font-size:var(--t-caption-size);line-height:var(--t-caption-lh);font-weight:var(--t-caption-weight)}
+.col-main{min-width:0}
+.col-free{min-width:0}
+.rich .p-fig{font-family:var(--t-figure-family);font-size:var(--t-figure-size);line-height:var(--t-figure-lh);font-weight:var(--t-figure-weight)}
+.rich .p-figsm{font-family:var(--t-figureSm-family);font-size:var(--t-figureSm-size);line-height:var(--t-figureSm-lh);font-weight:var(--t-figureSm-weight)}
+.col-text-free{box-sizing:border-box}
+.stage .col-text-free:hover{outline:1px dashed #F28C28;outline-offset:2px;cursor:move}
+.viz-title .p-h1{font-size:var(--t-section-size);line-height:var(--t-section-lh);font-weight:var(--t-section-weight)}
+.viz-title .p-h2{font-size:var(--t-subsection-size);line-height:var(--t-subsection-lh);font-weight:var(--t-subsection-weight)}
+.viz-title .p-cap{font-size:var(--t-caption-size);line-height:var(--t-caption-lh);font-weight:var(--t-caption-weight)}
+.viz-title .p-fig{font-family:var(--t-figure-family);font-size:var(--t-figure-size);line-height:var(--t-figure-lh);font-weight:var(--t-figure-weight)}
+.viz-title .p-figsm{font-family:var(--t-figureSm-family);font-size:var(--t-figureSm-size);line-height:var(--t-figureSm-lh);font-weight:var(--t-figureSm-weight)}
+.stage .side-split{cursor:col-resize;position:relative}.stage .side-split:hover::after{content:'';position:absolute;left:50%;top:0;bottom:0;width:2px;margin-left:-1px;background:#F28C28;border-radius:2px}
+.stage .col-split{cursor:col-resize;z-index:3}.stage .col-split:hover::after{content:'';position:absolute;left:50%;top:0;bottom:0;width:2px;margin-left:-1px;background:#F28C28;border-radius:2px}
+.stage .fig-split{cursor:col-resize;z-index:3}.stage .fig-split:hover::after{content:'';position:absolute;left:50%;top:0;bottom:0;width:2px;margin-left:-1px;background:#F28C28;border-radius:2px}
+.free-grip{position:absolute;right:-4px;top:0;bottom:0;width:8px}.stage .free-grip{cursor:ew-resize}.stage .free-grip:hover{background:#F28C28;opacity:.6;border-radius:2px}
+/* un SVG ne rogne jamais son contenu : un trait posé sur le bord (cercle, barre, case) serait coupé d'un demi-pixel au zoom (les icônes importées gardent leur rognage en ligne) */
+.page svg,.viz-sheet svg{overflow:visible}

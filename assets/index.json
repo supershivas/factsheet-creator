@@ -1,0 +1,16 @@
+{
+  "schemaVersion": 1,
+  "files": [
+    "header/default/factsheet_illu_lantern_default.svg",
+    "header/default/factsheet_illu_lantern_negative.svg",
+    "logos/gsc/ceu_default_h_rgb_en.svg",
+    "logos/gsc/ceu_mono_h_rgb_en.svg",
+    "logos/gsc/ceu_neg_h_rgb_en.svg",
+    "logos/gsc/ceu_white_h_rgb_en.svg",
+    "logos/pec/pec_default_h_rgb_en.svg",
+    "logos/pec/pec_mono_h_rgb_en.svg",
+    "logos/pec/pec_neg_h_rgb_en.svg",
+    "logos/pec/pec_white_h_rgb_en.svg",
+    "others/lantern-emblem.png"
+  ]
+}

@@ -1,0 +1,15 @@
+node_modules/
+tests/entry.bundle.js
+test-results/
+playwright-report/
+
+# Fichiers sensibles : ne jamais commiter
+.env
+.env.*
+*.pem
+*.key
+*.p12
+*.csv
+*credentials*
+*secret*
+.DS_Store

@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Atelier — Factsheet creator</title>
+<link rel="icon" href="favicon-atelier.svg" type="image/svg+xml">
+<link rel="icon" href="favicon-atelier-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Mono&family=Inter:wght@400;500;600&family=Playfair+Display:wght@700&display=swap">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.19.0/dist/tabler-icons.min.css">
+<link rel="stylesheet" href="css/tokens.css">
+<link rel="stylesheet" href="css/mobile.css">
+<link rel="stylesheet" href="css/shell.css">
+<link rel="stylesheet" href="css/atelier.css">
+</head>
+<body class="atelier">
+<header id="app-header"></header>
+<main id="atelier"></main>
+<script src="atelier.js"></script>
+<script type="module">
+import { initShell } from './js/shell.js';
+initShell({ sub: 'Atelier', homeUrl: new URL('index.html', location.href).href });
+</script>
+</body>
+</html>

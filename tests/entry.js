@@ -1,0 +1,54 @@
+/* Point d'entrée de test : compilé par esbuild en tests/entry.bundle.js (ignoré par git, voir `npm run test:build`).
+   Expose dans la page les briques qui fabriquent des documents. */
+import { defaultDoc, newSection, newSub, newCol, migrate, safeImgSrc } from '../src/state.js';
+import { newViz, switchKind, VIZ_TYPES, renderViz } from '../src/viz/index.js';
+import { DOCS, docEvilIcon } from './docs.js';
+import { renderDocument, measure } from '../src/render.js';
+import { groupOf, VALID_G } from '../src/vizgroups.js';
+import { heatCells, heatLegend } from '../src/viz/heatmap.js';
+import { logoFamilies, parseAssets } from '../src/assetlib.js';
+import * as dataparse from '../src/dataparse.js';
+import { tableAdapter, recordsAdapter } from '../src/vizdata.js';
+import * as table from '../src/table/model.js';
+import * as tablePaste from '../src/table/paste.js';
+import * as tableTabular from '../src/table/tabular.js';
+import { removeColor, colorUses } from '../src/state.js';
+import * as clip from '../src/editor/clip.js';
+import { renderCtx } from '../src/renderctx.js';
+import { inkOn } from '../src/viz/util.js';
+import { paletteOf } from '../src/tokens.js';
+
+window.FSTEST = {
+  defaultDoc,
+  migrate,
+  safeImgSrc,
+  logoFamilies,
+  parseAssets,
+  newSection,
+  newSub,
+  newCol,
+  newViz,
+  switchKind,
+  VIZ_TYPES,
+  docs: DOCS,
+  evilIcon: docEvilIcon,
+  renderDocument,
+  measure,
+  groupOf,
+  VALID_G: [...VALID_G],
+  heatCells,
+  heatLegend,
+  dataparse,
+  tableAdapter,
+  recordsAdapter,
+  table,
+  tablePaste,
+  tableTabular,
+  removeColor,
+  colorUses,
+  clip,
+  renderCtx,
+  renderViz,
+  inkOn,
+  paletteOf,
+};
