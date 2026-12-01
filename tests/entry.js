@@ -17,6 +17,7 @@ import * as clip from '../src/editor/clip.js';
 import { renderCtx } from '../src/renderctx.js';
 import { inkOn } from '../src/viz/util.js';
 import { paletteOf } from '../src/tokens.js';
+import { applyLookText } from '../src/look.js';
 
 window.FSTEST = {
   defaultDoc,
@@ -51,4 +52,5 @@ window.FSTEST = {
   renderViz,
   inkOn,
   paletteOf,
+  applyLookText,
 };

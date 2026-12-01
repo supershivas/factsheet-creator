@@ -138,7 +138,8 @@ export function applyTypeWeight(node, type) {
   return node;
 }
 /** Couleurs de texte du projet écrites sur le rendu d'une dataviz (attributs réels : lus par l'export PDF, PNG et SVG).
-    Un texte qui a déjà sa couleur (style posé dans l'aperçu, encre sur une barre foncée) la garde. */
+    Un texte qui a déjà sa couleur (style posé dans l'aperçu, blanc sur une barre foncée) la garde ; `currentColor` (« couleur du
+    texte », choisie par `inkOn` sur une barre claire) n'est pas une couleur posée : il prend celle du projet. */
 export function applyLookText(node, look) {
   const T = (look && look.text) || {};
   if (!node || !Object.keys(T).length) return node;
@@ -148,7 +149,7 @@ export function applyLookText(node, look) {
     return /captionNum/.test(st) ? 'captionNum' : /t-figure/.test(st) ? 'figure' : 'caption';
   };
   node.querySelectorAll('svg text').forEach((n) => {
-    if (n.hasAttribute('fill')) return;
+    if (n.hasAttribute('fill') && n.getAttribute('fill') !== 'currentColor') return;
     const c = pick(svgText(n));
     if (c) n.setAttribute('fill', ref(c));
   });
