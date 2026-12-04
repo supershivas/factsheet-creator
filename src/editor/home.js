@@ -4,7 +4,7 @@ import { renderCtx } from '../renderctx.js';
 import { migrate, uid } from '../state.js';
 import { readRecent } from '../wsstore.js';
 import { openVizProject, listVizProjects, deleteVizProject, duplicateVizProject } from '../vizsolo.js';
-import { VIZ_TYPES, renderVizFull } from '../viz/index.js';
+import { renderItem, itemColClass, itemTextType, layoutItems } from '../projitem.js';
 import { t, getLang } from '../i18n.js';
 import { confirmBox } from '../dialogs.js';
 
@@ -80,19 +80,21 @@ export function createHome({ ctx, ws, project }) {
       if (!box.isConnected) return void (box._job = job); // carte masquée (recherche, catégorie) : rendue quand elle reviendra
       try {
         const doc = solo.palette ? { ...ctx.getDoc(), ...solo.palette } : ctx.getDoc(), // couleurs du projet dataviz
-          r = renderVizFull(solo.viz, solo.width, {
+          tt = itemTextType(solo.item),
+          r = renderItem(solo.item, solo.width, {
             locale: doc.locale || 'en-GB',
             pal: paletteOf(doc.theme, doc.colors),
-            rc: renderCtx(doc).forType('viz'),
+            rc: renderCtx(doc).forType(tt),
           });
         if (!r || !r.node) throw new Error('rendu impossible');
         const sheet = h(
           'div',
           { class: 'page viz-sheet fh-scale', style: { width: solo.width + 24 + 'px', padding: '12px', transform: `scale(${k})` } },
-          h('div', { class: 'col col-viz', style: { width: solo.width + 'px' } }, r.node),
+          h('div', { class: itemColClass(solo.item), style: { width: solo.width + 'px' } }, r.node),
         );
-        applyVars(sheet, cssVars(doc.theme, doc.colors, doc.density, textSetFor(doc.textSet, 'viz')));
+        applyVars(sheet, cssVars(doc.theme, doc.colors, doc.density, textSetFor(doc.textSet, tt)));
         box.append(sheet);
+        layoutItems(sheet);
         box.style.height = Math.ceil(sheet.offsetHeight * k) + 'px'; // le cadre suit la hauteur du graphique
       } catch (e) {
         box.classList.add('empty');
@@ -242,7 +244,7 @@ export function createHome({ ctx, ws, project }) {
           cat: 'viz',
           name: p.name,
           sub: `${p.items.length} dataviz · ${when(p.at)}`,
-          thumb: () => vizThumb({ viz: it.viz, width: it.width || 454, palette: p.palette }),
+          thumb: () => vizThumb({ item: it, width: it.width || 454, palette: p.palette }),
           open: go(() => openVizProject(ctx, p.id)),
           dup: dupViz(p),
           delLabel: t('Supprimer ce projet dataviz'),

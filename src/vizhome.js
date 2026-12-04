@@ -5,7 +5,6 @@
    « Réinitialiser » et son « Reprendre… » (même catégorie d'un autre projet, ou de la factsheet ouverte pour couleurs et textes).
    Tout est enregistré dans le projet à chaque changement ; l'aperçu redessine les dataviz du projet (toutes, ou celle choisie).
    En refermant l'accueil, la dataviz se rouvre avec les nouveaux réglages. Ouvert par `openHome` (vizsolo.js), qui fournit `api`. */
-import { VIZ_TYPES, renderVizFull } from './viz/index.js';
 import { textSetOf, baseType, cssVars, applyVars, paletteOf, textSetFor, VIZ, TYPE, STYLE_WEIGHTS, WEIGHT_NAMES } from './tokens.js';
 import { renderCtx } from './renderctx.js';
 import { buildPalette } from './palette.js';
@@ -18,6 +17,7 @@ import { helpBtn } from './help.js';
 import { gridDemo } from './griddemo.js';
 import { UNITS } from './vizexport.js';
 import { h, ico } from './render.js';
+import { isTableItem, itemIcon, itemColClass, renderItem, layoutItems, vizItems } from './projitem.js';
 import { t } from './i18n.js';
 
 const TEXT_STYLES = [
@@ -145,7 +145,7 @@ export function openProjectHome(api) {
     },
     grid: () => {
       const c = commonGrid(
-        p.items.map((x) => x.viz),
+        vizItems(p.items).map((x) => x.viz),
         p.vizGrid,
       );
       if (!c.n) return h('span', { textContent: t('Aucune dataviz à grille') });
@@ -229,7 +229,7 @@ export function openProjectHome(api) {
       return drawSettings();
     } else if (k === 'grid') {
       p.vizGrid = gridOf(src.vizGrid);
-      p.items.forEach((x) => applyGrid(x.viz, p.vizGrid));
+      vizItems(p.items).forEach((x) => applyGrid(x.viz, p.vizGrid));
     } else if (k === 'bg') p.bg = src.bg || 'none';
     else if (k === 'export') {
       const E = lookOf(src.look).exp;
@@ -292,7 +292,7 @@ export function openProjectHome(api) {
 
   /* ---------- colonne des réglages ---------- */
   const set = h('section', { class: 'vh-set', 'aria-live': 'polite' });
-  const typeIco = (it) => ico((VIZ_TYPES[it.viz.kind] && VIZ_TYPES[it.viz.kind].icon) || 'chart-bar');
+  const typeIco = (it) => ico(itemIcon(it));
   const B = (icon, label, onclick, cls = 'mini') =>
     h('button', { type: 'button', class: cls, title: t(label), 'aria-label': t(label), onclick }, ico(icon));
 
@@ -373,7 +373,7 @@ export function openProjectHome(api) {
           'button',
           { type: 'button', class: 'pp-btn vh-new', onclick: () => api.add() },
           ico('plus'),
-          h('span', { textContent: t('Nouvelle dataviz') }),
+          h('span', { textContent: t('Nouvelle dataviz ou tableau') }),
         ),
       ];
     },
@@ -517,7 +517,7 @@ export function openProjectHome(api) {
       const rows = gridControls({
         h,
         t,
-        vizs: () => p.items.map((x) => x.viz),
+        vizs: () => vizItems(p.items).map((x) => x.viz),
         store: p.vizGrid,
         done: () => {
           changed();
@@ -702,7 +702,7 @@ export function openProjectHome(api) {
           k = Math.min(1, avail / (w + 24)),
           box = h('figure', { class: 'vh-pitem', 'data-id': it.id });
         try {
-          const r = renderVizFull(it.viz, w, env);
+          const r = renderItem(it, w, isTableItem(it) ? { ...env, rc: renderCtx(pdoc).forType('table') } : env);
           if (r && r.node) {
             const sheet = h(
               'div',
@@ -714,11 +714,14 @@ export function openProjectHome(api) {
                   background: p.bg && p.bg !== 'none' ? `var(--c-${p.bg})` : '#fff',
                 },
               },
-              h('div', { class: 'col col-viz', style: { width: w + 'px' } }, r.node),
+              h('div', { class: itemColClass(it), style: { width: w + 'px' } }, r.node),
             );
             const frame = h('div', { class: 'vh-frame', style: { width: Math.ceil((w + 24) * k) + 2 + 'px' } }, sheet);
             box.append(frame);
-            requestAnimationFrame(() => (frame.style.height = Math.ceil(sheet.offsetHeight * k) + 'px'));
+            requestAnimationFrame(() => {
+              layoutItems(sheet);
+              frame.style.height = Math.ceil(sheet.offsetHeight * k) + 'px';
+            });
           }
         } catch (e) {
           /* dataviz illisible : son nom suffit */

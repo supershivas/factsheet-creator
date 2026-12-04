@@ -1932,6 +1932,12 @@ const EN = {
   'L’image touche le bord de la carte au lieu de garder une marge.': 'The image touches the edge of the card instead of keeping a margin.',
   'Texte libre : « 5 000 », « 64 % », « €7,5 Md »… Dans un chiffre clé, un chiffre trop long rétrécit pour tenir sur une ligne.':
     'Free text: “5,000”, “64 %”, “€7.5 bn”… In a key figure, a figure that is too long shrinks to fit on one line.',
+  /* tableaux dans les projets dataviz (projitem.js, vizsolo.js, table/editor.js) */
+  'Nouvelle dataviz ou tableau': 'New dataviz or table',
+  'Exporter le tableau': 'Export the table',
+  'Exporter le tableau (PNG, JPG)': 'Export the table (PNG, JPG)',
+  'Largeur du tableau': 'Table width',
+  'Impossible d’exporter le tableau dans ce navigateur.': 'Unable to export the table in this browser.',
   /* export d'un élément dans un cadre (frame.js, props/frame-dialog.js) */
   /* infobulles animées de la carte « Grilles des dataviz » (vizgrid.js, griddemo.js) */
   'Couleur du document': 'Document colour',
@@ -2067,8 +2073,17 @@ function walk(root) {
 let observer = null,
   pending = new Set(),
   queued = false;
+const collect = (list) => {
+  for (const m of list) {
+    if (m.type === 'childList') m.addedNodes.forEach((n) => pending.add(n));
+    else pending.add(m.target);
+  }
+};
 function flush() {
   queued = false;
+  /* changements notés mais pas encore livrés (une fenêtre qui se ferme et un éditeur qui s'ouvre dans la même tâche) :
+     `disconnect` les jetterait, l'éditeur resterait en français */
+  collect(observer.takeRecords());
   const batch = pending;
   pending = new Set();
   observer.disconnect();
@@ -2083,10 +2098,7 @@ export function initI18n(onChange) {
   document.documentElement.lang = lang;
   walk(document.body);
   observer = new MutationObserver((list) => {
-    for (const m of list) {
-      if (m.type === 'childList') m.addedNodes.forEach((n) => pending.add(n));
-      else pending.add(m.type === 'attributes' ? m.target : m.target);
-    }
+    collect(list);
     if (!queued) {
       queued = true;
       queueMicrotask(flush);

@@ -36,10 +36,15 @@ import { createGridUi, selRect, cellName } from './grid-ui.js';
 import { createStylePanel } from './panel-style.js';
 import { tablePreview, fileMatrix, tableToMatrix, matrixToText, csvSep, downloadText } from './tabular.js';
 import { alertBox } from '../dialogs.js';
+import { openVizExport } from '../vizexport.js';
+import { renderTable } from './render.js';
 
 let current = null;
 
-export function openTableEditor({ col, bg, width, ctx, fileStem = (x) => 'tableau' + x }) {
+/** `solo` : tableau d'un projet dataviz, hors de toute colonne (src/vizsolo.js) — `{ save(table), side(), onClose() }` : chaque
+    modification est enregistrée aussitôt, la barre porte Exporter et Fermer (rien à annuler), la colonne de gauche liste le projet.
+    → { close(keep) } */
+export function openTableEditor({ col, bg, width, ctx, fileStem = (x) => 'tableau' + x, solo = null }) {
   if (current || !col.table) return;
   const doc = ctx.getDoc();
   const snapshot = JSON.stringify(col.table);
@@ -66,6 +71,8 @@ export function openTableEditor({ col, bg, width, ctx, fileStem = (x) => 'tablea
 
   /* ----- historique ----- */
   const hist = { s: [snapshot], i: 0 };
+  /* projet dataviz : enregistré à chaque étape, jamais une grille incohérente */
+  const soloSave = () => solo && !checkTable(col.table).length && solo.save(col.table);
   function commit() {
     const sn = JSON.stringify(col.table);
     if (sn !== hist.s[hist.i]) {
@@ -73,6 +80,7 @@ export function openTableEditor({ col, bg, width, ctx, fileStem = (x) => 'tablea
       hist.s.push(sn);
       if (hist.s.length > 100) hist.s.shift();
       hist.i = hist.s.length - 1;
+      soloSave();
     }
     draw();
   }
@@ -562,6 +570,22 @@ export function openTableEditor({ col, bg, width, ctx, fileStem = (x) => 'tablea
     else downloadText(matrixToText(m, csvSep(doc.locale)), fileStem('') + '.csv', 'text/csv');
   }
 
+  /* ----- export en image (projet dataviz) : la boîte d'export des dataviz, sans SVG (un tableau est du HTML) ----- */
+  function exportImage() {
+    if (editing) endEdit(true);
+    openVizExport({
+      root,
+      viz: { kind: 'table' },
+      doc,
+      defaults: doc.look && doc.look.exp,
+      width,
+      bgCss: bg && bg !== 'none' ? `var(--c-${bg})` : '#fff',
+      render: (v, w = width) => ({ node: renderTable(col.table, { rc: renderCtx(doc).forType('table') }) }),
+      fileStem,
+      table: true,
+    });
+  }
+
   /* ----- panneau ----- */
   const btn = (icon, label, fn, key) =>
     h('button', { type: 'button', class: 'te-act', dataset: { act: key }, onclick: fn }, ico(icon), h('span', { textContent: label }));
@@ -699,7 +723,9 @@ export function openTableEditor({ col, bg, width, ctx, fileStem = (x) => 'tablea
     if (opener && opener.isConnected && opener.focus) opener.focus();
     current = null;
     document.body.classList.remove('ve-open');
+    if (solo) solo.save(col.table);
     ctx.restructure();
+    if (solo && solo.onClose) solo.onClose();
   };
   const onKey = async (e) => {
     const tg = e.target,
@@ -726,6 +752,7 @@ export function openTableEditor({ col, bg, width, ctx, fileStem = (x) => 'tablea
       leaving = true;
       try {
         if (
+          solo || // projet dataviz : tout est déjà enregistré
           JSON.stringify(col.table) === snapshot ||
           (await confirmBox(t('Abandonner les modifications du tableau ?'), { ok: t('Abandonner'), danger: true }))
         )
@@ -854,13 +881,25 @@ export function openTableEditor({ col, bg, width, ctx, fileStem = (x) => 'tablea
     h(
       'div',
       { class: 've-bar' },
-      h('div', { class: 've-bl' }, h('strong', { textContent: 'Éditeur de tableau' }), undoBtn, redoBtn),
+      h('div', { class: 've-bl' }, h('strong', { textContent: solo ? 'Tableau' : 'Éditeur de tableau' }), undoBtn, redoBtn),
       h('div'),
       h(
         'div',
         { class: 've-br' },
-        h('button', { type: 'button', textContent: 'Annuler', onclick: () => close(false) }),
-        h('button', { type: 'button', class: 'primary', textContent: 'Terminer', onclick: () => close(true) }),
+        ...(solo
+          ? [
+              h(
+                'button',
+                { type: 'button', class: 've-exp primary', title: t('Exporter le tableau (PNG, JPG)'), onclick: exportImage },
+                ico('download'),
+                h('span', { textContent: t('Exporter') }),
+              ),
+              h('button', { type: 'button', class: 've-close', textContent: 'Fermer', onclick: () => close(true) }),
+            ]
+          : [
+              h('button', { type: 'button', textContent: 'Annuler', onclick: () => close(false) }),
+              h('button', { type: 'button', class: 'primary', textContent: 'Terminer', onclick: () => close(true) }),
+            ]),
       ),
     ),
     h(
@@ -884,6 +923,12 @@ export function openTableEditor({ col, bg, width, ctx, fileStem = (x) => 'tablea
       form,
     ),
   );
+  /* projet dataviz : ses éléments dans une colonne à gauche (vizsolo.js), comme l'éditeur de dataviz */
+  if (solo && solo.side) {
+    const body = root.querySelector('.ve-body');
+    body.prepend(h('aside', { class: 've-side' }, solo.side()));
+    body.classList.add('has-side');
+  }
   window.addEventListener('keydown', onKey, true);
   document.addEventListener('copy', onCopy, true);
   document.addEventListener('cut', onCopy, true);
@@ -903,4 +948,5 @@ export function openTableEditor({ col, bg, width, ctx, fileStem = (x) => 'tablea
   loadFonts().then(() => {
     if (current === root && !editing) draw();
   });
+  return { close };
 }

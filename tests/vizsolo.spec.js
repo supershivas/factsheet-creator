@@ -444,3 +444,58 @@ test('accueil du projet : graisse de chaque style, appliquée aux textes des dat
   await expect.poll(() => page.locator('.ve').evaluate((n) => n.style.getPropertyValue('--t-section-weight').trim())).toBe('400');
   expect(errors).toEqual([]);
 });
+
+/* Tableau dans un projet dataviz : proposé par la fenêtre de choix, ouvert dans l'éditeur de tableau avec la colonne du projet,
+   enregistré à chaque saisie, exporté en image (sans SVG), montré par l'accueil du projet et l'écran d'accueil. */
+test('projet dataviz : un tableau à côté des dataviz', async ({ page }) => {
+  const errors = watchErrors(page);
+  await openApp(page, 'default');
+  await menu(page, 'New dataviz project…');
+  await page.locator('.vtp-opt[data-kind="bars"]').click();
+  const side = page.locator('.ve-side');
+  await side.getByRole('button', { name: 'New dataviz or table' }).click();
+  await expect(page.locator('.vtp-opt[data-kind="table"] .tbl')).toHaveCount(1); // vignette du tableau
+  await page.locator('.vtp-opt[data-kind="table"]').click();
+  await expect(page.locator('.ve.te')).toBeVisible();
+  await expect(side.locator('.vp-list li')).toHaveCount(2);
+  await expect(side.locator('.vp-cur input')).toHaveValue('Table 2');
+  // saisie dans une cellule : enregistrée dans le projet
+  const cell = page.locator('.te .tbl-cell').nth(3);
+  await cell.click();
+  await page.keyboard.type('Belgium');
+  await page.keyboard.press('Enter');
+  await expect
+    .poll(async () => {
+      const [p] = await projects(page);
+      const tb = p && p.items.find((x) => x.type === 'table');
+      return tb ? tb.table.cells.some((c) => c.text === 'Belgium') : false;
+    })
+    .toBe(true);
+  // export : formats image seulement
+  await page.locator('.te .ve-exp').click();
+  const dlg = page.locator('dialog.vexp');
+  await expect(dlg.locator('h3')).toHaveText('Export the table');
+  await expect(dlg.getByText('SVG', { exact: false })).toHaveCount(0);
+  const png = await exportDl(page);
+  expect(png.name).toMatch(/^Table-2_\d{6}_\d{4}\.png$/);
+  expect(png.bytes.length).toBeGreaterThan(2000);
+  // passer à la dataviz puis revenir au tableau
+  await side.locator('button.vp-item', { hasText: 'Dataviz 1' }).click();
+  await expect(page.locator('.ve:not(.te)')).toBeVisible();
+  await side.locator('button.vp-item', { hasText: 'Table 2' }).click();
+  await expect(page.locator('.te .tbl-cell', { hasText: 'Belgium' })).toHaveCount(1);
+  // accueil du projet : le tableau est dans la liste et dans l'aperçu
+  await side.locator('.vp-home-btn').click();
+  await expect(page.locator('.vp-home .vh-item', { hasText: 'Table 2' })).toHaveCount(1);
+  await expect(page.locator('.vp-home .vh-pitem .tbl')).toHaveCount(1);
+  await page.locator('.vp-home .vh-back').click();
+  await page.locator('.te .ve-close').click();
+  // rechargement : gardé ; l'écran d'accueil montre le tableau (dernier élément ouvert)
+  await page.reload();
+  await page.locator('.fs-tab-home').click();
+  const card = page.locator('.fs-home .fh-card', { hasText: /_dataviz/ });
+  await expect(card.locator('.tbl')).toHaveCount(1);
+  await card.dblclick();
+  await expect(page.locator('.te .tbl-cell', { hasText: 'Belgium' })).toHaveCount(1);
+  expect(errors).toEqual([]);
+});

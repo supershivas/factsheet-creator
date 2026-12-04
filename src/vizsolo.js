@@ -1,6 +1,7 @@
 /* Projets dataviz : des dataviz sans factsheet, ouvertes dans l'éditeur de dataviz (option `solo` d'`openVizEditor`).
    Un projet = { id, schemaVersion, name, at, active, palette, items: [{ id, name, width, viz }] } : plusieurs dataviz nommées, chacune
-   avec sa largeur. `palette` = { theme, colors, colorNames, cmyk } : les couleurs du projet, enregistrées avec lui (copiées du document
+   avec sa largeur. Un élément peut aussi être un tableau `{ id, name, width, type: 'table', table }` (projitem.js), ouvert dans
+   l'éditeur de tableau (option `solo` d'`openTableEditor`). `palette` = { theme, colors, colorNames, cmyk } : les couleurs du projet, enregistrées avec lui (copiées du document
    actif à la création, ou à la première ouverture d'un projet d'avant) ; « Couleurs du document » de l'éditeur les modifie, jamais la
    factsheet ouverte. Police, densité et réglages du texte : ceux du document actif.
    Enregistrement : chaque modification écrit le projet dans IndexedDB (magasin `vizprojects` de `factsheet-creator`, wsstore.js),
@@ -11,6 +12,9 @@
 import { newViz, VIZ_TYPES } from './viz/index.js';
 import { migrateViz, uid } from './state.js';
 import { openVizEditor } from './vizeditor.js';
+import { openTableEditor } from './table/editor.js';
+import { newTable, repairTable } from './table/model.js';
+import { isTableItem, itemIcon } from './projitem.js';
 import { pickVizType } from './viztypepicker.js';
 import { colWidth, densityGaps, textSetOf } from './tokens.js';
 import { lookOf } from './look.js';
@@ -30,6 +34,14 @@ const SAVE_DELAY = 300;
 
 /* ---------- Lecture et migration ---------- */
 function migrateItem(it, i) {
+  if (it && typeof it === 'object' && it.type === 'table')
+    return {
+      id: typeof it.id === 'string' && it.id ? it.id : uid('v'),
+      type: 'table',
+      name: String(it.name || '').trim() || `${t('Tableau')} ${i + 1}`,
+      width: +it.width > 0 ? +it.width : null,
+      table: repairTable(it.table),
+    };
   if (!it || typeof it !== 'object' || !it.viz || !VIZ_TYPES[it.viz.kind]) return null;
   return {
     id: typeof it.id === 'string' && it.id ? it.id : uid('v'),
@@ -202,8 +214,9 @@ function makeProject(items, palette = null, textSet = null) {
   };
 }
 const defaultWidth = (ctx) => colWidth('1-1', 0, densityGaps(ctx.getDoc().density).columns);
-/** nouvelle dataviz ; `grid` = grilles réglées pour tout le projet (vizgrid.js) */
+/** nouvelle dataviz ; `grid` = grilles réglées pour tout le projet (vizgrid.js) ; `kind` 'table' = un tableau */
 const newItem = (n, width, kind = 'bars', grid = {}) => {
+  if (kind === 'table') return { id: uid('v'), type: 'table', name: `${t('Tableau')} ${n}`, width, table: newTable() };
   const viz = newViz(kind);
   applyGrid(viz, grid);
   return { id: uid('v'), name: `Dataviz ${n}`, width, viz };
@@ -226,7 +239,10 @@ const clean = (s) =>
 const itemStem =
   (it) =>
   (suffix = '') =>
-    (clean(it.name) || clean(it.viz.head && it.viz.head.title) || 'dataviz') + String(suffix).replace(/^_dataviz/, '') + '_' + stamp();
+    (clean(it.name) || clean(it.viz && it.viz.head && it.viz.head.title) || (isTableItem(it) ? 'tableau' : 'dataviz')) +
+    String(suffix).replace(/^_dataviz/, '') +
+    '_' +
+    stamp();
 
 /* ---------- Session ouverte ---------- */
 let session = null; // { ctx, p, ed, timer, switching }
@@ -278,7 +294,7 @@ export async function openVizProject(ctx, id = null, { item } = {}) {
   let fresh = false;
   if (!p) {
     /* nouveau projet : on choisit d'abord le type de la 1re dataviz (Annuler = pas de projet) */
-    const kind = await pickVizType({ doc: ctx.getDoc() });
+    const kind = await pickVizType({ doc: ctx.getDoc(), table: true });
     if (!kind || document.querySelector('.ve')) return;
     const grid = gridOf(ctx.getDoc().vizGrid); // grilles de la factsheet ouverte, comme ses couleurs et ses textes
     p = makeProject([newItem(1, defaultWidth(ctx), kind, grid)], palOf(ctx.getDoc()), ctx.getDoc().textSet);
@@ -303,13 +319,43 @@ export async function openLastVizProject(ctx) {
   return openVizProject(ctx, all[0] ? all[0].id : null);
 }
 
+const kindOf = (it) => (isTableItem(it) ? 'table' : it.viz.kind);
+/* fermeture de l'éditeur ouvert (dataviz ou tableau) : tout est déjà enregistré */
+function onEditorClose() {
+  home = null;
+  if (session && session.switching) return;
+  const { ctx } = session || {};
+  flush();
+  session = null;
+  if (ctx && ctx.workspace && ctx.workspace.empty() && ctx.home) ctx.home.show(); // aucun document ouvert : retour à l'accueil
+}
 function openItem(itemId, startTab = null) {
   const { ctx, vctx, p } = session;
   const it = p.items.find((x) => x.id === itemId) || p.items[0];
   p.active = it.id;
   if (!it.width) it.width = defaultWidth(ctx);
-  const col = { type: 'viz', viz: it.viz };
   touch();
+  if (isTableItem(it)) {
+    const col = { type: 'table', table: it.table };
+    session.ed = openTableEditor({
+      col,
+      bg: p.bg || 'none',
+      width: it.width,
+      ctx: vctx,
+      fileStem: (x) => itemStem(it)(x),
+      solo: {
+        save: (tb, w) => {
+          it.table = tb;
+          if (w) it.width = w;
+          touch();
+        },
+        side: () => sidebar(it),
+        onClose: onEditorClose,
+      },
+    });
+    return;
+  }
+  const col = { type: 'viz', viz: it.viz };
   session.ed = openVizEditor({
     col,
     bg: p.bg || 'none',
@@ -324,13 +370,7 @@ function openItem(itemId, startTab = null) {
         touch();
       },
       side: () => sidebar(it),
-      onClose: () => {
-        home = null;
-        if (session && session.switching) return;
-        flush();
-        session = null;
-        if (ctx.workspace && ctx.workspace.empty() && ctx.home) ctx.home.show(); // aucun document ouvert : retour à l'accueil
-      },
+      onClose: onEditorClose,
     },
   });
 }
@@ -357,7 +397,7 @@ function sidebar(cur) {
       touch();
     },
   });
-  const typeIco = (it) => ico((VIZ_TYPES[it.viz.kind] && VIZ_TYPES[it.viz.kind].icon) || 'chart-bar');
+  const typeIco = (it) => ico(itemIcon(it));
   const row = (it) => {
     if (it !== cur)
       return h(
@@ -388,7 +428,7 @@ function sidebar(cur) {
           },
           onchange: (e) => {
             if (!e.target.value.trim()) {
-              it.name = `Dataviz ${p.items.indexOf(it) + 1}`;
+              it.name = `${isTableItem(it) ? t('Tableau') : 'Dataviz'} ${p.items.indexOf(it) + 1}`;
               e.target.value = it.name;
               touch();
             }
@@ -454,7 +494,7 @@ function sidebar(cur) {
         type: 'button',
         class: 'pp-btn',
         onclick: async () => {
-          const kind = await pickVizType({ doc: session.vctx.getDoc(), current: cur.viz.kind }); // couleurs du projet
+          const kind = await pickVizType({ doc: session.vctx.getDoc(), current: kindOf(cur), table: true }); // couleurs du projet
           if (!kind || !session) return;
           const it = newItem(p.items.length + 1, newWidth(p, cur), kind, p.vizGrid || {});
           p.items.push(it);
@@ -463,7 +503,7 @@ function sidebar(cur) {
         },
       },
       ico('plus'),
-      h('span', { textContent: t('Nouvelle dataviz') }),
+      h('span', { textContent: t('Nouvelle dataviz ou tableau') }),
     ),
   );
 }
@@ -514,7 +554,7 @@ function openHome(cur) {
       refreshSide(cur);
     },
     add: async () => {
-      const kind = await pickVizType({ doc: vctx.getDoc(), current: cur.viz.kind });
+      const kind = await pickVizType({ doc: vctx.getDoc(), current: kindOf(cur), table: true });
       if (!kind || !session) return;
       const it = newItem(p.items.length + 1, newWidth(p, cur), kind, p.vizGrid || {});
       p.items.push(it);

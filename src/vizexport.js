@@ -6,6 +6,7 @@ import { h, ico } from './render.js';
 import { cssVars, textSetFor, colWidth, densityGaps } from './tokens.js';
 import { rasterizeNode, XML_BAD } from './raster.js';
 import { alertBox } from './dialogs.js';
+import { layoutItems } from './projitem.js';
 import { t } from './i18n.js';
 
 const MARGIN = 4; // px CSS autour du dessin : les traits de bord (légende, axes) ne sont pas rognés
@@ -256,13 +257,18 @@ function vizToSvg(node, unit = 'px') {
 /** Ouvre la boîte d'export. `render(viz, w)` → { node } : rendu de l'éditeur (sans `ui`) à la largeur `w` (px CSS, défaut : celle de l'aperçu) ;
     `bgCss` : fond de la colonne (`var(--c-…)` ou blanc). La largeur se choisit au millième, en px, pt, mm ou cm : la dataviz est
     recomposée à cette largeur (les textes gardent leur corps), le SVG porte cette taille exacte. */
-export function openVizExport({ root, viz, doc, width, bgCss, render, fileStem, defaults }) {
+export function openVizExport({ root, viz, doc, width, bgCss, render, fileStem, defaults, table = false }) {
+  /* `table` : tableau d'un projet dataviz (table/editor.js) — images seulement (un tableau est du HTML, pas de SVG vectoriel) */
+  const formats = table ? Object.fromEntries(Object.entries(FORMATS).filter(([, o]) => o.ext !== 'svg')) : FORMATS;
   const p = pref(defaults),
-    hasHead = !!((viz.head && viz.head.title) || (viz.head && viz.head.source)),
-    vars = cssVars(doc.theme, doc.colors, doc.density, textSetFor(doc.textSet, 'viz'));
+    hasHead = !table && !!((viz.head && viz.head.title) || (viz.head && viz.head.source)),
+    colClass = table ? 'col col-table' : 'col col-viz',
+    vars = cssVars(doc.theme, doc.colors, doc.density, textSetFor(doc.textSet, table ? 'table' : 'viz'));
+  if (!formats[p.format]) p.format = 'png-t';
   let W = round(width); // largeur du dessin, px CSS
   let H = null; // hauteur mesurée à cette largeur
-  const dlg = h('dialog', { class: 'vexp', 'aria-label': t('Exporter la dataviz') });
+  const title = table ? 'Exporter le tableau' : 'Exporter la dataviz';
+  const dlg = h('dialog', { class: 'vexp', 'aria-label': t(title) });
   const go = h('button', { type: 'button', class: 'primary' });
   const info = h('p', { class: 'tip', role: 'status' });
   const vOf = (o = p) => {
@@ -278,10 +284,11 @@ export function openVizExport({ root, viz, doc, width, bgCss, render, fileStem, 
     const stage = h(
       'div',
       { class: 'page', style: { position: 'absolute', left: '-20000px', top: '0', width: W + 'px', height: 'auto' } },
-      h('div', { class: 'col col-viz', style: { width: W + 'px' } }, r.node),
+      h('div', { class: colClass, style: { width: W + 'px' } }, r.node),
     );
     Object.entries(vars).forEach(([k, x]) => stage.style.setProperty(k, x));
     document.body.append(stage);
+    layoutItems(stage);
     try {
       return fn(r.node);
     } finally {
@@ -384,12 +391,12 @@ export function openVizExport({ root, viz, doc, width, bgCss, render, fileStem, 
     syncW();
     dlg.replaceChildren(
       ...[
-        h('h3', { textContent: t('Exporter la dataviz') }),
+        h('h3', { textContent: t(title) }),
         h('h4', { textContent: t('Format du fichier') }),
-        ...Object.entries(FORMATS).map(([k, o]) =>
+        ...Object.entries(formats).map(([k, o]) =>
           opt('vexp-f', k === p.format, () => ((p.format = k), savePref(p), measure(), build()), o.label, o.note),
         ),
-        h('h4', { textContent: t('Largeur de la dataviz') }),
+        h('h4', { textContent: t(table ? 'Largeur du tableau' : 'Largeur de la dataviz') }),
         h('div', { class: 'vexp-size' }, wIn, uSel),
         h(
           'div',
@@ -476,7 +483,7 @@ export function openVizExport({ root, viz, doc, width, bgCss, render, fileStem, 
     go.textContent = t('Génération…');
     try {
       const v = vOf();
-      const name = fileStem('_dataviz-' + viz.kind) + '.' + f.ext;
+      const name = fileStem(table ? '' : '_dataviz-' + viz.kind) + '.' + f.ext;
       // couleur réelle du fond de la colonne (la variable CSS n'existe pas hors de l'app)
       const probe = h('div', { style: { background: bgCss, display: 'none' } });
       Object.entries(vars).forEach(([k, x]) => probe.style.setProperty(k, x));
@@ -491,7 +498,14 @@ export function openVizExport({ root, viz, doc, width, bgCss, render, fileStem, 
       } else {
         const r = render(v, W);
         if (!r || !r.node) throw new Error('rendu impossible');
-        const { canvas } = await rasterizeNode(r.node, { width: W, vars, scale: p.dpi / 96, fill: solid, margin: p.margin ? MARGIN : 0 });
+        const { canvas } = await rasterizeNode(r.node, {
+          width: W,
+          vars,
+          scale: p.dpi / 96,
+          fill: solid,
+          margin: p.margin ? MARGIN : 0,
+          colClass,
+        });
         const jpg = f.ext === 'jpg';
         const blob = await toBlob(canvas, jpg ? 'image/jpeg' : 'image/png', 0.95);
         const bytes = new Uint8Array(await blob.arrayBuffer());
@@ -500,7 +514,12 @@ export function openVizExport({ root, viz, doc, width, bgCss, render, fileStem, 
       dlg.close();
     } catch (e) {
       console.error('export dataviz', e);
-      await alertBox(t('Impossible d’exporter la dataviz dans ce navigateur.') + ' (' + (e && e.message) + ')');
+      await alertBox(
+        t(table ? 'Impossible d’exporter le tableau dans ce navigateur.' : 'Impossible d’exporter la dataviz dans ce navigateur.') +
+          ' (' +
+          (e && e.message) +
+          ')',
+      );
     } finally {
       go.disabled = false;
       go.innerHTML = label;

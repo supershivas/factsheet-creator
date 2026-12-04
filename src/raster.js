@@ -5,6 +5,7 @@ import { PAGE, cssVars } from './tokens.js';
 import { renderDocument, measure, h } from './render.js';
 import { bleedSides } from './bleed.js';
 import { frameLayout } from './frame.js';
+import { layoutTable } from './table/render.js';
 import { loadFonts } from './viz/util.js';
 
 const linkHref = (name) => {
@@ -207,7 +208,7 @@ export async function rasterizeDocument(doc, scale = 2) {
 
 /** Un élément du document (une dataviz) → { canvas, width, height }, à `scale` × sa taille en px CSS (1 px CSS = 1/96 pouce).
     `fill` : couleur de fond (sinon transparent). `node` est déplacé dans un conteneur éphémère hors écran. */
-export async function rasterizeNode(node, { width, vars, scale = 2, fill = null, margin = 0 }) {
+export async function rasterizeNode(node, { width, vars, scale = 2, fill = null, margin = 0, colClass = 'col col-viz' }) {
   await loadFonts();
   const css = await documentCss();
   const wrap = h(
@@ -224,10 +225,11 @@ export async function rasterizeNode(node, { width, vars, scale = 2, fill = null,
         background: 'none',
       },
     },
-    h('div', { class: 'col col-viz', style: { width: width + 'px' } }, node),
+    h('div', { class: colClass, style: { width: width + 'px' } }, node),
   );
   for (const [k, v] of Object.entries(vars)) wrap.style.setProperty(k, v);
   document.body.append(wrap);
+  wrap.querySelectorAll('.tbl').forEach(layoutTable); // tableau : traits calés sur sa mise en page réelle
   try {
     await inlineImages(wrap);
     const W = width + 2 * margin,
