@@ -1932,6 +1932,28 @@ const EN = {
   'L’image touche le bord de la carte au lieu de garder une marge.': 'The image touches the edge of the card instead of keeping a margin.',
   'Texte libre : « 5 000 », « 64 % », « €7,5 Md »… Dans un chiffre clé, un chiffre trop long rétrécit pour tenir sur une ligne.':
     'Free text: “5,000”, “64 %”, “€7.5 bn”… In a key figure, a figure that is too long shrinks to fit on one line.',
+  /* export d'un élément dans un cadre (frame.js, props/frame-dialog.js) */
+  'Taille actuelle': 'Current size',
+  '16:9 paysage': '16:9 landscape',
+  '4:3 paysage': '4:3 landscape',
+  '1:1 carré': '1:1 square',
+  '4:5 portrait': '4:5 portrait',
+  '9:16 story': '9:16 story',
+  'A4 paysage': 'A4 landscape',
+  Marge: 'Margin',
+  'Haut gauche': 'Top left',
+  'Haut droite': 'Top right',
+  'Bas gauche': 'Bottom left',
+  'Bas droite': 'Bottom right',
+  'Aucun (transparent)': 'None (transparent)',
+  'Exporter dans un cadre': 'Export in a frame',
+  'Aperçu et téléchargement…': 'Preview and download…',
+  'marge, alignement et fond dans l’aperçu.': 'margin, alignment and background in the preview.',
+  'Plus petit texte une fois exporté :': 'Smallest text once exported:',
+  'difficile à lire. Réduisez la marge ou choisissez un cadre plus proche de la forme de l’élément.':
+    'hard to read. Reduce the margin or choose a frame closer to the shape of the element.',
+  'Aperçu indisponible dans ce navigateur.': 'Preview unavailable in this browser.',
+  'Une page de la taille du cadre, textes et formes vectoriels.': 'One page the size of the frame, vector text and shapes.',
 };
 export const DICT = { en: EN }; // exporté pour scripts/check-i18n.mjs
 

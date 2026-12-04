@@ -4,6 +4,7 @@ import { t } from '../i18n.js';
 import { rasterizeDocument, rasterizeElement, elementSvg } from '../raster.js';
 import { pngDpi, jpgDpi, download, toBlob } from '../vizexport.js';
 import { alertBox, confirmBox } from '../dialogs.js';
+import { frameSize, frameBgCss, FRAMES, PX_FRAME_DPI } from '../frame.js';
 
 /* Export : nom des fichiers, fenêtre d'export PDF (CMJN ou RVB, tous écrits par pdfexport.js) et aperçu 3D
    (les pages sont dessinées ici, la scène three.js est dans viewer3d.js, chargé à la première ouverture).
@@ -241,14 +242,35 @@ export function createExport(ctx) {
       (n.length ? '-' + n.map((x) => +x + 1).join('-') : '')
     );
   };
-  /** Export d'un élément (header, section, sous-section, colonne) : opts = { format: png-t|png|jpg|svg|pdf, dpi, profile } */
+  /** Cadre de l'export (frame.js) d'après les réglages de la carte : → { w, h, margin, ax, ay, bg, raster, unit, ow, oh } ou null (taille actuelle).
+      Pas de transparence en JPG ni en « PNG avec fond » : le fond « aucun » y devient blanc. */
+  const frameOf = (doc, opts) => {
+    const size = frameSize(opts, opts.dpi || 300);
+    if (!size) return null;
+    const opaque = opts.format === 'jpg' || opts.format === 'png';
+    return {
+      ...size,
+      margin: opts.margin ?? 0.06,
+      ax: opts.ax ?? 0.5,
+      ay: opts.ay ?? 0.5,
+      bg: frameBgCss(doc, opts.bg) || (opaque ? '#ffffff' : null),
+    };
+  };
+  /** suffixe du nom de fichier : le cadre (`-16x9`, `-a4l`, `-1200x800px`) */
+  const frameSuffix = (opts, fr) => (!fr ? '' : '-' + (opts.frame === 'custom' ? `${fr.ow}x${fr.oh}${fr.unit}` : opts.frame));
+
+  /** Export d'un élément (header, section, sous-section, colonne) : opts = { format: png-t|png|jpg|svg|pdf, dpi, profile, bleed,
+      frame (clé de FRAMES), cw, ch, cunit (cadre personnalisé), margin, ax, ay, bg (cadre) } */
   async function exportElement(path, opts) {
     const f = opts.format,
-      base = '_' + elementSlug(path);
+      fr = FRAMES[opts.frame] ? frameOf(ctx.getDoc(), opts) : null,
+      bleed = !fr && !!opts.bleed,
+      base = '_' + elementSlug(path) + frameSuffix(opts, fr);
+    opts = { ...opts, bleed };
     if (f === 'pdf') {
       if (!window.FSPDF) await loadBundle('pdfexport.js');
       const profile = PDF_PROFILES[opts.profile] ? opts.profile : 'x4';
-      const { bytes, missing } = await window.FSPDF.build(ctx.getDoc(), 'net', { profile, only: path, bleed: !!opts.bleed });
+      const { bytes, missing } = await window.FSPDF.build(ctx.getDoc(), 'net', { profile, only: path, bleed, frame: fr });
       if (
         missing.length &&
         !(await confirmBox(
@@ -269,20 +291,21 @@ export function createExport(ctx) {
     }
     const doc = ctx.getDoc();
     if (f === 'svg') {
-      const { svg } = await elementSvg(doc, path, { transparent: true, bleed: !!opts.bleed });
+      const { svg } = await elementSvg(doc, path, { transparent: true, bleed, frame: fr });
       download(
         new Blob(['<?xml version="1.0" encoding="UTF-8"?>\n' + svg], { type: 'image/svg+xml' }),
         fileStem(base + (opts.bleed ? '-bleed' : '')) + '.svg',
       );
       return true;
     }
-    const dpi = opts.dpi || 300,
+    /* cadre en pixels : l'image fait exactement ses pixels (le dpi écrit dans le fichier ne sert qu'à sa taille à l'import) */
+    const dpi = fr && fr.unit === 'px' ? PX_FRAME_DPI : opts.dpi || 300,
       jpg = f === 'jpg';
     const { canvas } = await rasterizeElement(doc, path, {
-      scale: dpi / 96,
-      fill: f === 'png-t' ? null : '#ffffff',
-      transparent: f === 'png-t',
-      bleed: !!opts.bleed,
+      scale: fr ? fr.raster : dpi / 96,
+      fill: fr ? null : f === 'png-t' ? null : '#ffffff',
+      transparent: fr ? true : f === 'png-t',
+      frame: fr,
     });
     const blob = await toBlob(canvas, jpg ? 'image/jpeg' : 'image/png', 0.95);
     const raw = new Uint8Array(await blob.arrayBuffer());
@@ -293,5 +316,5 @@ export function createExport(ctx) {
     return true;
   }
 
-  return { fileStem, loadBundle, openExport, open3d, exportElement };
+  return { fileStem, loadBundle, openExport, open3d, exportElement, frameOf };
 }

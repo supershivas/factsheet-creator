@@ -4,6 +4,7 @@
 import { PAGE, cssVars } from './tokens.js';
 import { renderDocument, measure, h } from './render.js';
 import { bleedSides } from './bleed.js';
+import { frameLayout } from './frame.js';
 import { loadFonts } from './viz/util.js';
 
 const linkHref = (name) => {
@@ -255,10 +256,30 @@ export async function rasterizeNode(node, { width, vars, scale = 2, fill = null,
   }
 }
 
+/** Corps du plus petit texte visible d'un élément (px CSS), ou 0 s'il n'a pas de texte : alerte de lisibilité de l'export dans un cadre */
+function smallestText(root) {
+  let min = Infinity;
+  const tw = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+  for (let n = tw.nextNode(); n; n = tw.nextNode()) {
+    if (!n.data.trim() || !n.parentElement) continue;
+    const cs = getComputedStyle(n.parentElement);
+    if (cs.display === 'none' || cs.visibility === 'hidden') continue;
+    /* texte d'un SVG mis à l'échelle (dataviz) : taille affichée = corps × échelle de l'écran */
+    let size = parseFloat(cs.fontSize) || 0;
+    const svgEl = n.parentElement.closest('svg');
+    if (svgEl && n.parentElement.getScreenCTM) {
+      const m = n.parentElement.getScreenCTM();
+      if (m) size *= Math.sqrt(Math.abs(m.a * m.d - m.b * m.c));
+    }
+    if (size > 0) min = Math.min(min, size);
+  }
+  return min === Infinity ? 0 : min;
+}
+
 /** Un élément du document (en-tête, section, sous-section, colonne) → SVG autonome de sa taille exacte (`data-sel`, ex. `sec:0`).
     La page est rendue comme à l'écran, puis décalée pour que seul l'élément reste visible ; `transparent` retire le fond de la page.
     → { svg, width, height } (px CSS) */
-export async function elementSvg(doc, path, { transparent = false, bleed = false } = {}) {
+export async function elementSvg(doc, path, { transparent = false, bleed = false, frame = null } = {}) {
   await loadFonts();
   const css = await documentCss();
   const stage = h('div', { style: { position: 'absolute', left: '-20000px', top: '0' } });
@@ -285,18 +306,32 @@ export async function elementSvg(doc, path, { transparent = false, bleed = false
       .replace(/&/g, '&amp;')
       .replace(/"/g, '&quot;');
     const inner = new XMLSerializer().serializeToString(page.el);
+    const minFont = smallestText(target);
+    if (frame) {
+      /* cadre (frame.js) : l'élément, rogné à son rectangle, mis à l'échelle et placé sur le fond du cadre */
+      const ew = Math.max(1, Math.ceil(r.width)),
+        eh = Math.max(1, Math.ceil(r.height)),
+        L = frameLayout(ew, eh, frame),
+        fw = Math.round(L.w),
+        fh = Math.round(L.h);
+      const body =
+        `<div xmlns="http://www.w3.org/1999/xhtml" style="position:relative;width:${fw}px;height:${fh}px;overflow:hidden;background:${frame.bg || 'transparent'}">` +
+        `<div style="position:absolute;left:${L.x}px;top:${L.y}px;width:${ew}px;height:${eh}px;overflow:hidden;transform:scale(${L.s});transform-origin:0 0">` +
+        `<div style="position:absolute;left:${P.left - r.left}px;top:${P.top - r.top}px;width:${P.width}px;height:${P.height}px">${inner}</div></div></div>`;
+      return { svg: pageSvg(vars, css, body, fw, fh), width: fw, height: fh, minFont, layout: L, ew, eh };
+    }
     const body =
       `<div xmlns="http://www.w3.org/1999/xhtml" style="position:relative;width:${width}px;height:${height}px;overflow:hidden;background:${fillBleed}">` +
       `<div style="position:absolute;left:${P.left - r.left + bl.l}px;top:${P.top - r.top + bl.t}px;width:${P.width}px;height:${P.height}px">${inner}</div></div>`;
-    return { svg: pageSvg(vars, css, body, width, height), width, height };
+    return { svg: pageSvg(vars, css, body, width, height), width, height, minFont };
   } finally {
     stage.remove();
   }
 }
 
 /** Idem, en image : → { canvas, width, height } à `scale` × la taille en px CSS ; `fill` : couleur de fond (sinon transparent) */
-export async function rasterizeElement(doc, path, { scale = 2, fill = null, transparent = false } = {}) {
-  const { svg, width, height } = await elementSvg(doc, path, { transparent });
+export async function rasterizeElement(doc, path, { scale = 2, fill = null, transparent = false, frame = null } = {}) {
+  const { svg, width, height } = await elementSvg(doc, path, { transparent, frame });
   const im = await loadImage('data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg));
   if (im.decode) await im.decode().catch(() => {});
   const canvas = document.createElement('canvas');

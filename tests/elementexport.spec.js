@@ -6,7 +6,7 @@ const { openApp, watchErrors } = require('./helpers');
 async function exportOf(page, format) {
   const card = page.locator('#props .pp-card', { has: page.locator('.pp-card-h b', { hasText: /^(Exporter|Export)$/ }) });
   if (!(await card.locator('button.primary').isVisible())) await card.locator('.pp-card-h').click();
-  await card.locator('.cs').click();
+  await card.locator('.cs').first().click();
   await page.locator('[role=option]').nth(['png-t', 'png', 'jpg', 'svg', 'pdf'].indexOf(format)).click();
   const [dl] = await Promise.all([
     page.waitForEvent('download'),
@@ -58,5 +58,43 @@ test('export d’un élément : PNG, SVG, PDF', async ({ page }) => {
   const sec = await exportOf(page, 'png');
   expect(sec.name).toMatch(/_section-1_\d{6}_\d{4}\.png$/);
   expect(sec.bytes.length).toBeGreaterThan(5000);
+  expect(errors).toEqual([]);
+});
+
+/* Export dans un cadre : le choix « Cadre » change le bouton en « Aperçu et téléchargement… », la fenêtre d'aperçu télécharge
+   une image aux pixels exacts du cadre, un PDF de la forme du cadre, et dit la taille du plus petit texte. */
+test('export d’un élément dans un cadre 16:9', async ({ page }) => {
+  const errors = watchErrors(page);
+  await openApp(page, 'default');
+  await page.locator('#tree .tn[data-path="sec:0"]').first().click();
+  const card = page.locator('#props .pp-card', { has: page.locator('.pp-card-h b', { hasText: /^(Exporter|Export)$/ }) });
+  if (!(await card.locator('button.primary').isVisible())) await card.locator('.pp-card-h').click();
+  const pick = async (n, i) => {
+    await card.locator('.cs').nth(n).click();
+    await page.locator('[role=option]').nth(i).click();
+  };
+  const viaDialog = async () => {
+    await card.locator('button.primary', { hasText: /Aperçu|Preview/ }).click();
+    const dlg = page.locator('dialog.dg-frame');
+    await expect(dlg.locator('.fr-warn')).toContainText(/px/);
+    const [dl] = await Promise.all([page.waitForEvent('download'), dlg.locator('button.primary').click()]);
+    await expect(dlg).toHaveCount(0);
+    const path = test.info().outputPath(dl.suggestedFilename());
+    await dl.saveAs(path);
+    return { name: dl.suggestedFilename(), bytes: fs.readFileSync(path) };
+  };
+  await pick(0, 0); // PNG transparent
+  await pick(1, 1); // 16:9
+  const png = await viaDialog();
+  expect(png.name).toMatch(/_section-1-16x9-transparent_\d{6}_\d{4}\.png$/);
+  expect([png.bytes.readUInt32BE(16), png.bytes.readUInt32BE(20)]).toEqual([1920, 1080]);
+  await pick(0, 4); // PDF
+  const pdf = await viaDialog();
+  expect(pdf.name).toMatch(/_section-1-16x9-x4_\d{6}_\d{4}\.pdf$/);
+  const [, , mw, mh] = (pdf.bytes.toString('latin1').match(/\/MediaBox\s*\[([^\]]+)\]/) || [])[1].trim().split(/\s+/).map(Number);
+  expect(mw / mh).toBeCloseTo(16 / 9, 2);
+  /* retour à la taille actuelle : le bouton télécharge directement */
+  await pick(1, 0);
+  await expect(card.locator('button.primary')).toHaveText(/Télécharger PDF|Download PDF/);
   expect(errors).toEqual([]);
 });

@@ -51,6 +51,7 @@ import { cleanSvgTree } from '../viz/picto.js';
 import { makeCmykResolver } from '../cmyk.js';
 import { bleedSides } from '../bleed.js';
 import { EXPORT_MODES, PDF_PROFILES, A4, BLEED_MM, sheetSize } from '../export.js';
+import { frameLayout, hexRgb } from '../frame.js';
 
 const PT_PER_MM = 72 / 25.4;
 const KX = (A4.w * PT_PER_MM) / PAGE.w,
@@ -387,7 +388,9 @@ const xmlEsc = (t) => String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;').rep
 export async function buildPdf(doc, mode = 'net', opts = {}) {
   /* opts.only : chemin d'un élément (`header`, `sec:0`, `sub:0:1`, `col:0:1:2`) → une seule page de la taille de l'élément, sans fond perdu ni repères */
   const only = opts.only || null;
-  if (only) mode = opts.bleed ? 'bleed' : 'net';
+  /* opts.frame (avec only) : l'élément placé dans un cadre { w, h (px CSS), margin, ax, ay, bg (#hex ou null) }, sans fond perdu (frame.js) */
+  const frame = only && opts.frame ? opts.frame : null;
+  if (only) mode = opts.bleed && !frame ? 'bleed' : 'net';
   const profile = PDF_PROFILES[opts.profile] ? opts.profile : 'none',
     flat = profile === 'x1a',
     pdfx = !!PDF_PROFILES[profile].icc,
@@ -493,15 +496,36 @@ export async function buildPdf(doc, mode = 'net', opts = {}) {
       const root = only ? p.root : p.el,
         P = root.getBoundingClientRect();
       /* un élément seul : la page est la sienne, agrandie du fond perdu là où son fond touche le bord de la feuille */
-      const bl = (only && opts.bleed && bleedSides(root, p.el)) || { l: 0, r: 0, t: 0, b: 0 },
+      const bl = (only && !frame && opts.bleed && bleedSides(root, p.el)) || { l: 0, r: 0, t: 0, b: 0 },
         offX = only ? bl.l * KX : off,
         offY = only ? bl.t * KY : off;
-      const Wp = only ? (P.width + bl.l + bl.r) * KX : sheetW,
-        Hp = only ? (P.height + bl.t + bl.b) * KY : sheetH,
+      const fl = frame ? frameLayout(P.width, P.height, frame) : null;
+      const Wp = fl ? fl.w * KX : only ? (P.width + bl.l + bl.r) * KX : sheetW,
+        Hp = fl ? fl.h * KY : only ? (P.height + bl.t + bl.b) * KY : sheetH,
         gsCache = new Map(),
         page = pdf.addPage([Wp, Hp]);
       /* repères : px relatifs à la page du document → points sur la feuille */
-      const base = [KX, 0, 0, -KY, offX, Hp - offY];
+      const He = fl ? P.height * KY : Hp,
+        base = [KX, 0, 0, -KY, offX, He - offY];
+      /* cadre : fond, puis tout le dessin de l'élément (pdf-lib compris) sous une matrice qui le met à l'échelle et le place,
+         rogné à son rectangle comme l'image exportée */
+      const fm = fl ? [fl.s, 0, 0, fl.s, fl.x * KX, Hp - fl.y * KY - fl.s * He] : null;
+      if (fl) {
+        const bgc = hexRgb(frame.bg);
+        const pre = [pushGraphicsState()];
+        if (bgc) pre.push(ink.fill(resolve(bgc)), moveTo(0, 0), lineTo(Wp, 0), lineTo(Wp, Hp), lineTo(0, Hp), closePath(), fill());
+        pre.push(
+          concatTransformationMatrix(...fm),
+          moveTo(0, 0),
+          lineTo(P.width * KX, 0),
+          lineTo(P.width * KX, He),
+          lineTo(0, He),
+          closePath(),
+          clip(),
+          endPath(),
+        );
+        page.pushOperators(...pre);
+      }
       const ops = [];
       const push = (...o) => ops.push(...o);
       const flush = () => {
@@ -1255,9 +1279,12 @@ export async function buildPdf(doc, mode = 'net', opts = {}) {
       flush();
       await flushText();
       flush();
+      if (fl) page.pushOperators(popGraphicsState());
+      /* les zones de lien sont dans le repère de la page, hors matrice du cadre */
+      const linkPt = (x, y) => (fm ? apply(fm, ...toPt(x, y)) : toPt(x, y));
       for (const l of links) {
-        const [x1, y1] = toPt(l.x, l.y + l.h),
-          [x2, y2] = toPt(l.x + l.w, l.y);
+        const [x1, y1] = linkPt(l.x, l.y + l.h),
+          [x2, y2] = linkPt(l.x + l.w, l.y);
         const ref = pdf.context.register(
           pdf.context.obj({
             Type: 'Annot',
@@ -1290,7 +1317,10 @@ export async function buildPdf(doc, mode = 'net', opts = {}) {
         mk.push(popGraphicsState());
         page.pushOperators(...mk);
       }
-      if (only) {
+      if (fl) {
+        page.setTrimBox(0, 0, Wp, Hp);
+        page.setBleedBox(0, 0, Wp, Hp);
+      } else if (only) {
         page.setTrimBox(offX, bl.b * KY, P.width * KX, P.height * KY);
         page.setBleedBox(0, 0, Wp, Hp);
       } else {

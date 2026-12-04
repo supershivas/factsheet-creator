@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.1.0 — 2026-12-04
+- Exporter un header, une section ou une colonne dans un cadre standard (16:9, 4:3, carré, 4:5, story, A4 paysage ou sur mesure)
+- Une fenêtre d'aperçu règle la marge, l'alignement et le fond avant le téléchargement, et signale un texte devenu trop petit
+
 ## 1.0.1 — 2026-12-01
 - Projets dataviz : la couleur choisie pour les valeurs (chiffres des graphiques) s'applique aussi aux valeurs écrites dans une barre claire, qui restaient à la couleur du texte par défaut
 
