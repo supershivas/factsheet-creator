@@ -281,8 +281,9 @@ const EN = {
   'Brouillon du document actif seulement (IndexedDB indisponible)': 'Draft of the active document only (IndexedDB unavailable)',
   'Les brouillons restent dans ce navigateur. Fichier › Enregistrer dans le navigateur, ou un fichier (.json) pour garder une copie ailleurs.':
     'Drafts stay in this browser. File › Save in the browser, or save a file (.json) to keep a copy elsewhere.',
-  'Ce document a été modifié depuis le dernier export (.json). Fermer l’onglet quand même ? Son brouillon sera supprimé.':
-    'This document has been modified since the last export (.json). Close the tab anyway? Its draft will be deleted.',
+  'Impossible de garder une copie dans ce navigateur (stockage indisponible ou plein). Fermer l’onglet quand même ? Son brouillon sera supprimé.':
+    'Could not keep a copy in this browser (storage unavailable or full). Close the tab anyway? Its draft will be deleted.',
+  'gardé dans ce navigateur (accueil › Enregistrés).': 'kept in this browser (home › Saved).',
   'Ce fichier est déjà ouvert : son onglet est affiché.': 'This file is already open: showing its tab.',
   'Ce fichier est déjà ouvert dans un onglet, avec un contenu différent. Ouvrir aussi cette version dans un nouvel onglet ?':
     'This file is already open in a tab, with different content. Also open this version in a new tab?',

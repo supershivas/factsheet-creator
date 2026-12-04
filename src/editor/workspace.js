@@ -255,14 +255,17 @@ export function createWorkspace(ctx, init, { onSwitch, onStatus, onEmpty }) {
       return tab;
     },
     newBlank: () => ws.add(blankDoc()),
-    /** ferme un onglet (confirmation s'il est modifié depuis le dernier export) ; le dernier onglet fermé laisse place à l'accueil (onglet fantôme) */
+    /** ferme un onglet : une copie est gardée dans ce navigateur (« Enregistrés » de l'accueil, jamais évincée) ;
+        confirmation seulement si cette copie échoue et que l'onglet est modifié. Le dernier onglet fermé laisse place à l'accueil (onglet fantôme) */
     async close(id = activeId) {
       const tab = get(id);
       if (!tab || tab.ghost || ws.busy()) return false;
+      const kept = await ws.remember(tab.doc, { saved: true });
       if (
+        !kept &&
         isDirty(tab) &&
         !(await confirmBox(
-          `« ${nameOf(tab)} » — ${t('Ce document a été modifié depuis le dernier export (.json). Fermer l’onglet quand même ? Son brouillon sera supprimé.')}`,
+          `« ${nameOf(tab)} » — ${t('Impossible de garder une copie dans ce navigateur (stockage indisponible ou plein). Fermer l’onglet quand même ? Son brouillon sera supprimé.')}`,
           { ok: t('Fermer l’onglet'), danger: true },
         ))
       )
@@ -282,6 +285,7 @@ export function createWorkspace(ctx, init, { onSwitch, onStatus, onEmpty }) {
       }
       await flush([id]);
       onStatus();
+      if (kept) ctx.note(`« ${nameOf(tab)} » — ${t('gardé dans ce navigateur (accueil › Enregistrés).')}`);
       if (last && onEmpty) onEmpty(); // dernier onglet fermé : retour à l'accueil
       return true;
     },

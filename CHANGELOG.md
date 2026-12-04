@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.2.1 — 2026-12-04
+- Fermer un onglet garde automatiquement une copie du document dans ce navigateur (accueil › Enregistrés), même un nouveau projet à son nom temporaire
+
 ## 1.2.0 — 2026-12-04
 - Les projets dataviz peuvent aussi contenir des tableaux, à éditer et exporter en image comme les dataviz
 - Dupliquer une factsheet ou un projet dataviz depuis l'écran d'accueil

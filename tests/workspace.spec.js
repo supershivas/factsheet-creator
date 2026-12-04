@@ -2,7 +2,7 @@ const { test, expect } = require('@playwright/test');
 const { openApp, watchErrors, settle, DOC_KEY } = require('./helpers');
 
 /* Espace de travail (editor/workspace.js) : onglets isolés, brouillons IndexedDB restaurés au rechargement, migration de
-   l'ancienne clé `factsheet-creator-v1`, confirmation à la fermeture d'un onglet modifié, fichiers récents, repli sans IndexedDB. */
+   l'ancienne clé `factsheet-creator-v1`, copie gardée à la fermeture d'un onglet, fichiers récents, repli sans IndexedDB. */
 
 const tabs = (page) => page.locator('#fsTabs .fs-tab');
 const names = (page) => page.locator('#fsTabs .fs-tab-name').allTextContents();
@@ -115,27 +115,25 @@ test('restauration après rechargement : onglets, onglet actif, indicateur « mo
   expect(errors).toEqual([]);
 });
 
-test('fermer un onglet modifié demande confirmation ; un onglet non modifié se ferme tout de suite', async ({ page }) => {
+test('fermer un onglet : copie gardée dans « Enregistrés », sans question', async ({ page }) => {
   const errors = watchErrors(page);
   await openApp(page, 'default');
   await page.locator('#fsTabs .fs-tab-add').click();
   await rename(page, 'À fermer');
   await page.locator('#fsTabs .fs-tab.on .fs-tab-x').click();
-  const dlg = page.locator('dialog[open]');
-  await expect(dlg).toContainText('modified since the last export');
-  await dlg.getByRole('button', { name: 'Cancel' }).click();
-  await expect(tabs(page)).toHaveCount(2);
-  await page.locator('#fsTabs .fs-tab.on .fs-tab-x').click();
-  await page.locator('dialog[open] button.primary').click();
+  await expect(page.locator('dialog[open]')).toHaveCount(0);
+  await expect(page.locator('.fs-toast').first()).toContainText('kept in this browser');
   await expect(tabs(page)).toHaveCount(1);
   expect(await activeName(page)).toBe('factsheet');
   await drafted(page, (db) => db.tabs.length).toBe(1);
-  // non modifié : pas de question
+  await drafted(page, (db) => db.recents.filter((r) => r.saved).map((r) => r.name)).toEqual(['À fermer']);
+  // nouveau projet non modifié, nom temporaire : gardé aussi
   await page.keyboard.press('Alt+n');
   await expect(tabs(page)).toHaveCount(2);
   await page.keyboard.press('Alt+w');
   await expect(page.locator('dialog[open]')).toHaveCount(0);
   await expect(tabs(page)).toHaveCount(1);
+  await drafted(page, (db) => db.recents.filter((r) => r.saved && /^\d{6}_factsheet$/.test(r.name)).length).toBe(1);
   // le dernier onglet fermé : plus aucun onglet, l'accueil s'affiche, rien n'est enregistré pour le fantôme
   await page.keyboard.press('Alt+w');
   await expect(tabs(page)).toHaveCount(0);

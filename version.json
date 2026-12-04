@@ -1,9 +1,7 @@
 {
-  "version": "1.2.0",
+  "version": "1.2.1",
   "date": "2026-12-04",
   "changes": [
-    "Les projets dataviz peuvent aussi contenir des tableaux, à éditer et exporter en image comme les dataviz",
-    "Dupliquer une factsheet ou un projet dataviz depuis l'écran d'accueil",
-    "Infobulles animées sur les réglages des grilles des dataviz ; corrige l'enregistrement d'un projet dataviz juste avant un rechargement"
+    "Fermer un onglet garde automatiquement une copie du document dans ce navigateur (accueil › Enregistrés), même un nouveau projet à son nom temporaire"
   ]
 }
