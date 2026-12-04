@@ -80,7 +80,10 @@ test('tableau : marges intérieures côté par côté (10 px à droite), préré
   await expect.poll(pr).toBe('10px');
   await expect(page.locator('.te [data-k="pad-reset"]')).toBeVisible();
   await page.locator('.te .ve-br button', { hasText: 'Done' }).click();
-  /* dans la page : 10 px à droite, les autres côtés gardent la marge normale */
+  /* dans la page : 10 px à droite, les autres côtés gardent la marge normale (attendre le nouveau rendu après la fermeture) */
+  await expect
+    .poll(() => page.evaluate(() => [...document.querySelectorAll('#stage .page:not(.ovf-clone) .tbl-cell')].some((n) => n.style.padding)))
+    .toBe(true);
   const pad = await page.evaluate(() => {
     const c = [...document.querySelectorAll('#stage .page:not(.ovf-clone) .tbl-cell')].find((n) => n.style.padding);
     const cs = getComputedStyle(c);
