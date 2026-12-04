@@ -162,3 +162,33 @@ test('accueil : projets dataviz avec aperçu', async ({ page }) => {
   await expect(page.locator('.ve-bar')).toBeVisible();
   expect(errors).toEqual([]);
 });
+
+/* Dupliquer depuis l'accueil : une factsheet ouverte devient une copie enregistrée dans ce navigateur, un projet dataviz un second
+   projet ; la copie reste sur l'accueil, sélectionnée. */
+test('accueil : dupliquer une factsheet et un projet dataviz', async ({ page }) => {
+  const errors = watchErrors(page);
+  await openApp(page, 'default');
+  await page.locator('.menu-btn', { hasText: 'File' }).click();
+  await page.locator('.menu-pop:not([hidden]) .menu-item', { hasText: 'New dataviz project…' }).click();
+  await page.locator('.vtp-opt[data-kind="bars"]').click();
+  await page.locator('.ve-close').click();
+  await page.locator('.fs-tab-home').click();
+  const home = page.locator('.fs-home');
+  const tabCard = home.locator('.fh-cell', { has: page.locator('.fh-card[data-key^="tab:"]') }).first();
+  const name = (await tabCard.locator('.fh-name').textContent()).trim();
+  await tabCard.hover();
+  await tabCard.locator('.fh-dup').click();
+  const copy = home.locator('.fh-card[data-key^="rec:"]', { hasText: `${name} (copy)` });
+  await expect(copy).toHaveCount(1);
+  await expect(copy).toHaveClass(/on/);
+  await expect(home.locator('.fh-side')).toContainText(`${name} (copy)`);
+  // projet dataviz : par le panneau de droite
+  await home.locator('.fh-card[data-key^="viz:"]').first().click();
+  await home.locator('.fh-side button', { hasText: 'Duplicate' }).click();
+  await expect(home.locator('.fh-card[data-key^="viz:"]')).toHaveCount(2);
+  await expect(home.locator('.fh-card[data-key^="viz:"].on')).toContainText('(copy)');
+  // la copie s'ouvre comme un projet ordinaire
+  await home.locator('.fh-card[data-key^="rec:"]', { hasText: '(copy)' }).dblclick();
+  await expect(page.locator('.fs-tab.on .fs-tab-name')).toHaveText(`${name} (copy)`);
+  expect(errors).toEqual([]);
+});

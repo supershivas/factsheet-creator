@@ -76,7 +76,11 @@ export function commonGrid(vizs, store) {
   return out;
 }
 
-/** contrôles de la carte : [{ k, label, node }] ; `set(patch)` écrit dans toutes les dataviz et dans `store`, puis prévient `done` */
+/** texte de l'aide générale de la carte (« ? » de la phrase d'introduction, avec l'animation `all` de griddemo.js) */
+export const GRID_INTRO =
+  'Les grilles sont les lignes fines derrière les barres, barres horizontales, courbes et nuages de points. Un choix ici s’écrit tout de suite dans toutes ces dataviz, et vaut pour les nouvelles ; chacune reste réglable à part dans son éditeur (« Mixte » = elles diffèrent).';
+
+/** contrôles de la carte : [{ k, label, help, node }] ; `set(patch)` écrit dans toutes les dataviz et dans `store`, puis prévient `done` */
 export function gridControls({ h, t, vizs, store, done, palOpts, colorPick }) {
   const cur = commonGrid(vizs(), store);
   const set = (patch) => {
@@ -104,14 +108,31 @@ export function gridControls({ h, t, vizs, store, done, palOpts, colorPick }) {
     {
       k: 'grid',
       label: 'Grille',
+      help: 'Lignes fines derrière les barres et les courbes, qui aident à lire les valeurs. Affichée ou masquée dans toutes les dataviz à grille.',
       node: sel('grid', { true: 'Affichée', false: 'Masquée' }, (v) => v === 'true'),
     },
-    { k: 'gridStyle', label: 'Style des lignes', node: sel('gridStyle', { solid: 'Plein', dashed: 'Tirets', dotted: 'Pointillé' }) },
-    { k: 'gridTone', label: 'Intensité', node: sel('gridTone', { light: 'Discrète', normal: 'Normale', strong: 'Marquée' }) },
-    { k: 'gridCount', label: 'Nombre de lignes de la grille', node: sel('gridCount', { 0: 'Auto', 3: '3', 5: '5', 10: '10' }) },
+    {
+      k: 'gridStyle',
+      label: 'Style des lignes',
+      help: 'Trait plein, tirets ou pointillé pour les lignes de la grille.',
+      node: sel('gridStyle', { solid: 'Plein', dashed: 'Tirets', dotted: 'Pointillé' }),
+    },
+    {
+      k: 'gridTone',
+      label: 'Intensité',
+      help: 'Plus ou moins visible : la grille reste derrière les données, en teinte de l’encre du texte.',
+      node: sel('gridTone', { light: 'Discrète', normal: 'Normale', strong: 'Marquée' }),
+    },
+    {
+      k: 'gridCount',
+      label: 'Nombre de lignes de la grille',
+      help: 'Nombre approximatif de lignes : elles tombent toujours sur des nombres ronds. Auto choisit selon la hauteur.',
+      node: sel('gridCount', { 0: 'Auto', 3: '3', 5: '5', 10: '10' }),
+    },
     {
       k: 'color',
       label: 'Couleur de la grille',
+      help: 'Couleur des lignes : celle du texte par défaut, ou une couleur du document.',
       node: colorPick(cur.color === null ? null : cur.color || '', (c) => set({ color: c || '' }), palOpts),
     },
   ];

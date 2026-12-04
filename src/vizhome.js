@@ -13,7 +13,9 @@ import { lookOf, expOf, PROJECT_OPTS, LOOK_TEXT_KEYS } from './look.js';
 import { paletteOptions } from './editor.js';
 import { richSelect } from './colorselect.js';
 import { alertBox, confirmBox, chooseBox, promptBox } from './dialogs.js';
-import { gridControls, gridColorPick, commonGrid, gridOf, applyGrid } from './vizgrid.js';
+import { gridControls, gridColorPick, commonGrid, gridOf, applyGrid, GRID_INTRO } from './vizgrid.js';
+import { helpBtn } from './help.js';
+import { gridDemo } from './griddemo.js';
 import { UNITS } from './vizexport.js';
 import { h, ico } from './render.js';
 import { t } from './i18n.js';
@@ -525,8 +527,25 @@ export function openProjectHome(api) {
         colorPick: gridColorPick({ h, t, richSelect }),
       });
       return [
-        hint('S’applique tout de suite à toutes les dataviz à grille du projet et aux nouvelles ; chacune reste réglable à part.'),
-        ...rows.map((r) => row(r.label, r.node, { 'data-grid-row': r.k })),
+        h(
+          'p',
+          { class: 'hint vg-intro' },
+          t('S’applique tout de suite à toutes les dataviz à grille du projet et aux nouvelles ; chacune reste réglable à part.'),
+          helpBtn('Grilles des dataviz', GRID_INTRO, () => gridDemo('all')),
+        ),
+        ...rows.map((r) =>
+          h(
+            'div',
+            { class: 'vh-row', 'data-grid-row': r.k },
+            h(
+              'span',
+              {},
+              t(r.label),
+              helpBtn(r.label, r.help, () => gridDemo(r.k)),
+            ),
+            r.node,
+          ),
+        ),
       ];
     },
     bg() {

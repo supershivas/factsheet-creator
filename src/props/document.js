@@ -8,7 +8,9 @@ import { convertDocNumbers } from '../table/tabular.js';
 import { LOCALES, useLogoFamily, useHeaderImage } from '../state.js';
 import { withAssets, logoFamilies, logoVariantOf } from '../assetlib.js';
 import { assetBrowser, assetDialog, localEntries } from './assetgrid.js';
-import { gridControls, gridColorPick, gridOf } from '../vizgrid.js';
+import { gridControls, gridColorPick, gridOf, GRID_INTRO } from '../vizgrid.js';
+import { helpBtn } from '../help.js';
+import { gridDemo } from '../griddemo.js';
 import { richSelect } from '../colorselect.js';
 import { paletteOptions } from '../editor.js';
 
@@ -140,14 +142,26 @@ export function documentPanel(k) {
       colorPick: gridColorPick({ h, t, richSelect }),
     });
     return [
+      h(
+        'p',
+        { class: 'hint vg-intro' },
+        t('S’applique tout de suite à toutes les dataviz à grille du document et aux nouvelles ; chacune reste réglable à part.'),
+        helpBtn('Grilles des dataviz', GRID_INTRO, () => gridDemo('all')),
+      ),
       /* jamais un bouton (choix de couleur) dans un <label> : rangées en div */
-      ...rows.map((r) => h('div', { class: 'f', 'data-grid-row': r.k }, h('div', { class: 'hint', textContent: t(r.label) }), r.node)),
-      h('p', {
-        class: 'hint',
-        textContent: t(
-          'S’applique tout de suite à toutes les dataviz à grille du document et aux nouvelles ; chacune reste réglable à part.',
+      ...rows.map((r) =>
+        h(
+          'div',
+          { class: 'f', 'data-grid-row': r.k },
+          h(
+            'div',
+            { class: 'hint' },
+            t(r.label),
+            helpBtn(r.label, r.help, () => gridDemo(r.k)),
+          ),
+          r.node,
         ),
-      }),
+      ),
     ];
   };
 

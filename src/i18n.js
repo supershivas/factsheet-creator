@@ -1933,6 +1933,25 @@ const EN = {
   'Texte libre : « 5 000 », « 64 % », « €7,5 Md »… Dans un chiffre clé, un chiffre trop long rétrécit pour tenir sur une ligne.':
     'Free text: “5,000”, “64 %”, “€7.5 bn”… In a key figure, a figure that is too long shrinks to fit on one line.',
   /* export d'un élément dans un cadre (frame.js, props/frame-dialog.js) */
+  /* infobulles animées de la carte « Grilles des dataviz » (vizgrid.js, griddemo.js) */
+  'Couleur du document': 'Document colour',
+  '3 lignes': '3 lines',
+  '5 lignes': '5 lines',
+  '10 lignes': '10 lines',
+  'Autre couleur': 'Another colour',
+  'Un seul réglage, toutes les dataviz à grille changent ensemble.': 'One setting: all dataviz with a grid change together.',
+  'Les grilles sont les lignes fines derrière les barres, barres horizontales, courbes et nuages de points. Un choix ici s’écrit tout de suite dans toutes ces dataviz, et vaut pour les nouvelles ; chacune reste réglable à part dans son éditeur (« Mixte » = elles diffèrent).':
+    'Grids are the thin lines behind bars, horizontal bars, lines and scatter plots. A choice here is written at once into all these dataviz, and applies to new ones; each can still be set on its own in its editor (“Mixed” = they differ).',
+  'Lignes fines derrière les barres et les courbes, qui aident à lire les valeurs. Affichée ou masquée dans toutes les dataviz à grille.':
+    'Thin lines behind bars and lines that help read the values. Shown or hidden in all dataviz with a grid.',
+  'Trait plein, tirets ou pointillé pour les lignes de la grille.': 'Solid, dashed or dotted grid lines.',
+  'Plus ou moins visible : la grille reste derrière les données, en teinte de l’encre du texte.':
+    'More or less visible: the grid stays behind the data, in a tint of the text ink.',
+  'Nombre approximatif de lignes : elles tombent toujours sur des nombres ronds. Auto choisit selon la hauteur.':
+    'Approximate number of lines: they always fall on round numbers. Auto chooses according to the height.',
+  'Couleur des lignes : celle du texte par défaut, ou une couleur du document.':
+    'Line colour: the text colour by default, or a document colour.',
+  'Copie enregistrée dans ce navigateur.': 'Copy saved in this browser.',
   'Taille actuelle': 'Current size',
   '16:9 paysage': '16:9 landscape',
   '4:3 paysage': '4:3 landscape',

@@ -153,6 +153,14 @@ export async function vizProjectsExport() {
 export async function deleteVizProject(id) {
   await rawDelete(id);
 }
+/** Copie d'un projet (écran d'accueil) : nouvel identifiant, nom suivi de « (copie) », date du jour → le projet copié */
+export async function duplicateVizProject(id) {
+  const src = (await listVizProjects()).find((x) => x.id === id);
+  if (!src) return null;
+  const p = { ...JSON.parse(JSON.stringify(src)), id: uid('p'), name: `${src.name} (${t('copie')})`, at: Date.now() };
+  await rawPut(p);
+  return p;
+}
 
 /* ---------- Couleurs du projet ---------- */
 const PAL_KEYS = ['theme', 'colors', 'colorNames', 'cmyk'];
@@ -222,13 +230,20 @@ const itemStem =
 
 /* ---------- Session ouverte ---------- */
 let session = null; // { ctx, p, ed, timer, switching }
+/* projet dont la dernière écriture IndexedDB n'est pas finie : une fermeture de page à ce moment la perdrait, `stash` le recopie */
+let writing = null;
 function flush() {
   if (!session) return;
   clearTimeout(session.timer);
   session.timer = 0;
-  session.p.at = Date.now();
+  const p = session.p;
+  p.at = Date.now();
   session.dirty = false;
-  return rawPut(session.p).then(() => {
+  writing = p;
+  const at = p.at;
+  return rawPut(p).then(() => {
+    if (writing !== p || p.at !== at) return; // modifié depuis : une autre écriture suit
+    writing = null;
     try {
       localStorage.removeItem(PENDING_KEY);
     } catch (e) {}
@@ -245,10 +260,11 @@ const touch = (now = false) => {
    localStorage ; `listVizProjects` la reprend si elle est plus récente que la base (puis l'efface). */
 const PENDING_KEY = 'factsheet-creator-dataviz-pending';
 const stash = () => {
-  if (!session || !session.dirty) return;
+  const p = session && session.dirty ? session.p : writing;
+  if (!p) return;
   try {
-    session.p.at = Date.now();
-    localStorage.setItem(PENDING_KEY, JSON.stringify(session.p));
+    p.at = Date.now();
+    localStorage.setItem(PENDING_KEY, JSON.stringify(p));
   } catch (e) {}
 };
 window.addEventListener('pagehide', stash);

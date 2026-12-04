@@ -37,6 +37,9 @@
   --shade-strong: #0004;
   --shadow-pop: 0 12px 40px var(--shade-strong);       /* fenêtres et panneaux flottants */
   --shadow-bar: 0 3px 14px var(--shade);
+  --demo-bar: #a9b4c2;                                 /* animations des infobulles (griddemo.js) : barres miniatures */
+  --demo-c1: #3b6fd8;                                  /* … couleur « du document » */
+  --demo-c2: #d97706;                                  /* … autre couleur */
   --radius-xs: 4px;                                    /* petites pastilles, puces */
   --radius-doc: 3px;                                   /* même coin que les cadres du document (STROKE.radius) */
   --radius-pill: 999px;

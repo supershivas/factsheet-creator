@@ -107,12 +107,13 @@ const place = (btn) => {
   if (y + hgt > window.innerHeight - 8) y = r.top - hgt - 8;
   Object.assign(tip.style, { left: x + 'px', top: y + 'px' });
 };
-const show = (btn, msg) => {
+const show = (btn, msg, demo) => {
   if (!tip) {
     tip = h('div', { class: 'hlp-tip', role: 'tooltip' });
     document.body.append(tip);
   }
-  tip.textContent = t(msg);
+  tip.replaceChildren(h('span', { textContent: t(msg) }), ...(demo ? [demo()] : []));
+  tip.classList.toggle('has-demo', !!demo);
   tip.style.display = 'block';
   place(btn);
 };
@@ -121,19 +122,20 @@ const hide = () => {
 };
 window.addEventListener('scroll', hide, true);
 
-/** « ? » pour un libellé (ou pour un texte donné) ; null s'il n'y a rien à dire */
-export function helpBtn(label, text) {
+/** « ? » pour un libellé (ou pour un texte donné) ; null s'il n'y a rien à dire. `demo` : fonction qui rend une petite animation
+    montrée sous le texte (griddemo.js), recréée à chaque ouverture pour repartir du début. */
+export function helpBtn(label, text, demo) {
   const msg = text || HELP[label];
   if (!msg) return null;
   const b = h('button', { type: 'button', class: 'hlp', 'aria-label': t('Aide'), tabindex: 0 }, ico('help-circle'));
-  b.addEventListener('pointerenter', () => show(b, msg));
+  b.addEventListener('pointerenter', () => show(b, msg, demo));
   b.addEventListener('pointerleave', hide);
-  b.addEventListener('focus', () => show(b, msg));
+  b.addEventListener('focus', () => show(b, msg, demo));
   b.addEventListener('blur', hide);
   b.addEventListener('click', (e) => {
     e.preventDefault();
     e.stopPropagation();
-    tip && tip.style.display === 'block' ? hide() : show(b, msg);
+    tip && tip.style.display === 'block' ? hide() : show(b, msg, demo);
   });
   return b;
 }

@@ -1,9 +1,9 @@
 import { h, ico, renderDocument, measure } from '../render.js';
 import { PAGE, cssVars, applyVars, paletteOf, textSetFor } from '../tokens.js';
 import { renderCtx } from '../renderctx.js';
-import { migrate } from '../state.js';
+import { migrate, uid } from '../state.js';
 import { readRecent } from '../wsstore.js';
-import { openVizProject, listVizProjects, deleteVizProject } from '../vizsolo.js';
+import { openVizProject, listVizProjects, deleteVizProject, duplicateVizProject } from '../vizsolo.js';
 import { VIZ_TYPES, renderVizFull } from '../viz/index.js';
 import { t, getLang } from '../i18n.js';
 import { confirmBox } from '../dialogs.js';
@@ -161,6 +161,28 @@ export function createHome({ ctx, ws, project }) {
      fichier n'est lu (le changement d'onglet le referme), et il revient après la dataviz seule (vizsolo.js) */
   const keep = (fn) => () => (ws.empty() ? fn() : go(fn)());
 
+  /* ---------- copies : la copie reste sur l'accueil, sélectionnée (factsheet : copie enregistrée dans ce navigateur, sinon nouvel onglet) ---------- */
+  const copyName = (name) => `${name || t('Sans titre')} (${t('copie')})`;
+  const dupDoc = (name, getDoc) => async () => {
+    const d = await getDoc();
+    if (!d) return;
+    const copy = migrate(JSON.parse(JSON.stringify(d)));
+    copy.fileId = uid('f');
+    copy.name = copyName(name);
+    if (ws.recentsOk() && (await ws.remember(copy, { saved: true }))) {
+      selKey = 'rec:' + copy.fileId;
+      if (root) build();
+      ctx.note('Copie enregistrée dans ce navigateur.');
+    } else go(() => ws.add(copy, { clean: false }))();
+  };
+  const dupViz = (p) => async () => {
+    const copy = await duplicateVizProject(p.id);
+    if (!copy) return;
+    projects = await listVizProjects();
+    selKey = 'viz:' + copy.id;
+    if (root) build();
+  };
+
   /* ---------- les projets de ce navigateur : une liste de fiches { key, cat, name, sub, badge, thumb, open, del } ---------- */
   function entries() {
     const act = ws.active(),
@@ -177,6 +199,7 @@ export function createHome({ ctx, ws, project }) {
           : '',
       thumb: () => thumb(() => tab.doc),
       open: go(() => ws.activate(tab.id)),
+      dup: dupDoc(ws.nameOf(tab), () => tab.doc),
     }));
     const openIds = new Set(ws.tabs.map((x) => x.doc.fileId));
     const recents = (ws.recentsOk() ? ws.recents() : []).filter((r) => !openIds.has(r.fileId));
@@ -191,6 +214,10 @@ export function createHome({ ctx, ws, project }) {
           return x && x.doc ? migrate(x.doc) : null;
         }),
       open: go(() => ws.openRecent(r.fileId)),
+      dup: dupDoc(r.name, async () => {
+        const x = await readRecent(r.fileId);
+        return x && x.doc ? x.doc : null;
+      }),
       delLabel: t('Supprimer cette copie locale'),
       del: async () => {
         if (
@@ -217,6 +244,7 @@ export function createHome({ ctx, ws, project }) {
           sub: `${p.items.length} dataviz · ${when(p.at)}`,
           thumb: () => vizThumb({ viz: it.viz, width: it.width || 454, palette: p.palette }),
           open: go(() => openVizProject(ctx, p.id)),
+          dup: dupViz(p),
           delLabel: t('Supprimer ce projet dataviz'),
           del: async () => {
             if (
@@ -265,12 +293,25 @@ export function createHome({ ctx, ws, project }) {
         e.badge ? h('span', { class: 'fh-badge', textContent: e.badge }) : null,
       ),
     );
-    if (!e.del) return c;
+    if (!e.del && !e.dup) return c;
     return h(
       'div',
       { class: 'fh-cell' },
       c,
-      h('button', { type: 'button', class: 'fh-del', title: e.delLabel, 'aria-label': e.delLabel, onclick: e.del }, ico('trash')),
+      h(
+        'div',
+        { class: 'fh-cell-acts' },
+        e.dup
+          ? h(
+              'button',
+              { type: 'button', class: 'fh-dup', title: t('Dupliquer'), 'aria-label': t('Dupliquer'), onclick: e.dup },
+              ico('copy'),
+            )
+          : null,
+        e.del
+          ? h('button', { type: 'button', class: 'fh-del', title: e.delLabel, 'aria-label': e.delLabel, onclick: e.del }, ico('trash'))
+          : null,
+      ),
     );
   };
 
@@ -301,6 +342,7 @@ export function createHome({ ctx, ws, project }) {
           'div',
           { class: 'fh-side-acts' },
           h('button', { type: 'button', class: 'primary', onclick: e.open }, ico('folder-open'), h('span', { textContent: t('Ouvrir') })),
+          e.dup ? h('button', { type: 'button', onclick: e.dup }, ico('copy'), h('span', { textContent: t('Dupliquer') })) : null,
           e.del
             ? h('button', { type: 'button', class: 'danger', onclick: e.del }, ico('trash'), h('span', { textContent: t('Supprimer') }))
             : null,

@@ -59,8 +59,20 @@ test('barre de mise en forme d’un libellé : gras, taille, couleur, Échap', a
   const italic = page.locator('.vt-bar button[aria-label="Italic"]');
   await italic.click();
   await expect(italic).toHaveAttribute('aria-pressed', 'true');
-  const n = await page.locator('.ve-stage [data-text^="rows."]').count();
-  await expect(page.locator('.ve-stage [data-text^="rows."] tspan[font-style="italic"]')).toHaveCount(n);
+  /* chaque libellé est en italique, sur toutes ses lignes (un libellé long passe sur deux lignes selon les polices de la machine :
+     on compte les libellés, pas les tspan) */
+  await expect
+    .poll(() =>
+      page.locator('.ve-stage [data-text^="rows."]').evaluateAll(
+        (ls) =>
+          ls.length > 0 &&
+          ls.every((l) => {
+            const ts = [...l.querySelectorAll('tspan')];
+            return ts.length > 0 && ts.every((t) => t.getAttribute('font-style') === 'italic');
+          }),
+      ),
+    )
+    .toBe(true);
   // rétablir l'origine : plus aucun style
   await page.locator('.vt-bar button[aria-label="Restore the original style of all labels"]').click();
   await expect(page.locator('.ve-stage [data-text^="rows."] tspan[font-style="italic"]')).toHaveCount(0);

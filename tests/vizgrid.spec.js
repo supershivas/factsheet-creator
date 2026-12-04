@@ -86,3 +86,18 @@ test('projet dataviz : catégorie Grilles, appliquée aux dataviz du projet et a
   expect(all.length).toBe(1);
   expect(errors).toEqual([]);
 });
+
+/* Infobulles de la carte : un « ? » par réglage et un pour la carte, avec une animation miniature et l'état en cours. */
+test('factsheet : infobulles animées des grilles des dataviz', async ({ page }) => {
+  const errors = watchErrors(page);
+  await openApp(page, 'default');
+  const card = await gridCard(page);
+  await card.locator('.vg-intro .hlp').hover();
+  await expect(page.locator('.hlp-tip .gd-all svg')).toHaveCount(2);
+  for (const k of ['grid', 'gridStyle', 'gridTone', 'gridCount', 'color']) {
+    await card.locator(`[data-grid-row=${k}] .hlp`).hover();
+    await expect(page.locator('.hlp-tip .gd-' + k + ' svg')).toHaveCount(1);
+    await expect(page.locator('.hlp-tip .gd-st').first()).not.toHaveText('');
+  }
+  expect(errors).toEqual([]);
+});
