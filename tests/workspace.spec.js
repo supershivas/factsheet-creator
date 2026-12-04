@@ -155,7 +155,7 @@ test('enregistrer (.json) : indicateur remis à zéro, fichier récent, réouver
   await drafted(page, (db) => db.recents.map((r) => r.name)).toEqual(['Rapport']);
   // le menu liste la copie locale
   await page.locator('.menu-btn', { hasText: 'File' }).click();
-  await expect(page.locator('.menu-pop:not([hidden])')).toContainText('Open recent (local copy)');
+  await expect(page.locator('.menu-pop:not([hidden])')).toContainText('Recent factsheets');
   await expect(page.locator('.menu-pop:not([hidden]) .menu-item', { hasText: 'Rapport' })).toHaveCount(1);
   await page.keyboard.press('Escape');
   // rouvrir le fichier enregistré depuis un autre onglet : on revient sur son onglet
@@ -174,10 +174,10 @@ test('enregistrer (.json) : indicateur remis à zéro, fichier récent, réouver
   await page.locator('.menu-pop:not([hidden]) .menu-item', { hasText: 'Rapport' }).click();
   await expect.poll(() => activeName(page)).toBe('Rapport');
   await expect(tabs(page)).toHaveCount(2);
-  // vider la liste
+  // plus de « Vider la liste » : ce serait effacer toutes les factsheets gardées (suppression une à une sur l'accueil)
   await page.locator('.menu-btn', { hasText: 'File' }).click();
-  await page.locator('.menu-pop:not([hidden]) .menu-item', { hasText: 'Clear the list' }).click();
-  await drafted(page, (db) => db.recents.length).toBe(0);
+  await expect(page.locator('.menu-pop:not([hidden]) .menu-item', { hasText: 'Clear the list' })).toHaveCount(0);
+  await page.keyboard.press('Escape');
   expect(errors).toEqual([]);
 });
 

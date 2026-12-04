@@ -111,8 +111,8 @@ export async function readRecents() {
   const all = await req(db.transaction('recents').objectStore('recents').getAll());
   return all.sort((a, b) => b.at - a.at);
 }
-/** Ajoute ou met à jour un fichier récent ; garde les `MAX_RECENTS` plus récents, plus tous ceux « enregistrés dans le navigateur »
-    (`saved: true`, jamais évincés ; le drapeau est gardé quand le même fichier repasse sans lui). Renvoie la liste à jour (avec les documents). */
+/** Ajoute ou met à jour une factsheet gardée dans ce navigateur (copie locale) ; aucune n'est évincée : elles ne disparaissent
+    que supprimées à la main sur l'accueil. `saved` (ancien drapeau « Enregistrés ») est gardé tel quel. Renvoie la liste à jour, la plus récente d'abord. */
 export async function pushRecent(entry) {
   const db = await openDb();
   const tx = db.transaction('recents', 'readwrite'),
@@ -121,10 +121,8 @@ export async function pushRecent(entry) {
   if (prev && prev.saved && entry.saved == null) entry.saved = true;
   st.put(entry);
   const all = (await req(st.getAll())).sort((a, b) => b.at - a.at);
-  const kept = all.filter((r) => r.saved || all.filter((x) => !x.saved).indexOf(r) < MAX_RECENTS);
-  all.filter((r) => !kept.includes(r)).forEach((r) => st.delete(r.fileId));
   await done(tx);
-  return kept;
+  return all;
 }
 /** Supprime une copie locale (fichier récent ou enregistré dans le navigateur) */
 export async function deleteRecent(fileId) {

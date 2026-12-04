@@ -8,6 +8,7 @@ import { openTextStyles } from './textstyles-ui.js';
 import { fitText, pctLabel } from './fit.js';
 import { MAC, MOD, TAB_KEYS } from './keys.js';
 import { openVizProject, openLastVizProject, vizProjectsExport } from '../vizsolo.js';
+import { MAX_RECENTS } from '../wsstore.js';
 
 /* Langue de l'interface (anglais par défaut) : sélecteur des réglages, renvoyé pour `declareMenus` */
 export function initLang(ctx) {
@@ -82,14 +83,15 @@ export function declareMenus({ ctx, history, historyUi, preview, spacing, hand, 
     if (!ws.recentsOk()) return [{ label: 'Fichiers récents indisponibles dans ce navigateur', icon: 'clock-off', disabled: () => true }];
     const list = ws.recents();
     if (!list.length) return [{ label: 'Aucun fichier récent', icon: 'clock', disabled: () => true }];
+    /* les plus récentes seulement : toutes les factsheets gardées sont sur l'accueil (pas de « Vider la liste » : ce serait toutes les effacer) */
     return [
-      ...list.map((r) => ({
+      ...list.slice(0, MAX_RECENTS).map((r) => ({
         label: r.name || 'Sans titre',
         icon: 'file-time',
         hint: when(r.at),
         run: () => ws.openRecent(r.fileId),
       })),
-      { label: 'Vider la liste', icon: 'trash', run: () => ws.clearRecents() },
+      ...(list.length > MAX_RECENTS ? [{ label: 'Toutes les factsheets…', icon: 'layout-grid', run: () => home && home.show() }] : []),
     ];
   };
   const zoomItem = (label, v) => ({
@@ -113,7 +115,7 @@ export function declareMenus({ ctx, history, historyUi, preview, spacing, hand, 
           { label: 'Nouveau projet dataviz…', icon: 'chart-bar', run: () => !ws.busy() && openVizProject(ctx) },
           { label: 'Reprendre le dernier projet dataviz', icon: 'chart-arrows', run: () => !ws.busy() && openLastVizProject(ctx) },
           { label: 'Ouvrir…', icon: 'folder-open', run: project.open },
-          { heading: 'Ouvrir récent (copie locale)' },
+          { heading: 'Factsheets récentes' },
           ...recentItems(),
           '-',
           { label: 'Enregistrer dans le navigateur', icon: 'device-floppy', hint: MOD + 'S', run: () => ws.saveLocal() },

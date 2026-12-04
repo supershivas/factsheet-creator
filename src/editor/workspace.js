@@ -255,7 +255,7 @@ export function createWorkspace(ctx, init, { onSwitch, onStatus, onEmpty }) {
       return tab;
     },
     newBlank: () => ws.add(blankDoc()),
-    /** ferme un onglet : une copie est gardée dans ce navigateur (« Enregistrés » de l'accueil, jamais évincée) ;
+    /** ferme un onglet : une copie est gardée dans ce navigateur (« Factsheets » de l'accueil, jamais évincée) ;
         confirmation seulement si cette copie échoue et que l'onglet est modifié. Le dernier onglet fermé laisse place à l'accueil (onglet fantôme) */
     async close(id = activeId) {
       const tab = get(id);
@@ -285,7 +285,7 @@ export function createWorkspace(ctx, init, { onSwitch, onStatus, onEmpty }) {
       }
       await flush([id]);
       onStatus();
-      if (kept) ctx.note(`« ${nameOf(tab)} » — ${t('gardé dans ce navigateur (accueil › Enregistrés).')}`);
+      if (kept) ctx.note(`« ${nameOf(tab)} » — ${t('gardé dans ce navigateur (accueil › Factsheets).')}`);
       if (last && onEmpty) onEmpty(); // dernier onglet fermé : retour à l'accueil
       return true;
     },

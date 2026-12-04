@@ -92,11 +92,11 @@ test('enregistrer dans le navigateur : copie gardée, indicateur remis à zéro,
   await expect(page.locator('.fs-tab.on .fs-tab-dot')).toHaveCount(0);
   await expect(page.locator('.fs-toast, .toast').first()).toContainText('Saved in this browser');
 
-  // onglet fermé sans confirmation (rien à perdre) : la copie est sur l'accueil, section « Enregistrés »
+  // onglet fermé sans confirmation (rien à perdre) : la copie est sur l'accueil, section « Factsheets »
   await page.locator('.fs-tab-x').click();
   const home = page.locator('.fs-home');
   await expect(home).toBeVisible();
-  await expect(home.locator('h2', { hasText: 'Saved in this browser' })).toHaveCount(1);
+  await expect(home.locator('h2', { hasText: 'Factsheets kept in this browser' })).toHaveCount(1);
   const cell = home.locator('.fh-cell', { hasText: 'factsheet' });
   await expect(cell).toHaveCount(1);
   // supprimer la copie

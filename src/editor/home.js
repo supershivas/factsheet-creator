@@ -12,7 +12,9 @@ import { confirmBox } from '../dialogs.js';
    Affiché au lancement (case « Afficher l'accueil au lancement », `localStorage` `factsheet-creator-home` = '0' pour ne plus
    l'afficher), et depuis le menu Fichier ou l'icône maison de la barre d'onglets.
    - « Ouverts » : les onglets de l'espace de travail (un clic bascule sur l'onglet) ;
-   - « Récents » : les copies locales des fichiers récents qui ne sont pas ouverts (un clic les ouvre dans un onglet) ;
+   - « Factsheets » : toutes les factsheets gardées dans ce navigateur (copies locales, la plus récente d'abord, jamais évincées)
+     qui ne sont pas ouvertes (un clic les ouvre dans un onglet) ;
+   - « Projets dataviz » ;
    - la dernière dataviz seule, et les gestes de départ (nouvelle factsheet, nouvelle dataviz, ouvrir un fichier).
    Vignette : le recto rendu par `renderDocument` à l'échelle (une par image d'animation, pour ne pas figer l'écran).
    Superposé sous l'en-tête : la barre d'onglets et l'éditeur sont inertes tant qu'il est ouvert ; il se referme dès que l'onglet
@@ -117,15 +119,13 @@ export function createHome({ ctx, ws, project }) {
   const CATS = [
     ['all', 'layout-grid', 'Tout'],
     ['open', 'files', 'Ouverts'],
-    ['saved', 'device-floppy', 'Enregistrés'],
+    ['saved', 'file-text', 'Factsheets'],
     ['viz', 'chart-bar', 'Projets dataviz'],
-    ['recent', 'history', 'Récents'],
   ];
   const SECTION = {
     open: 'Ouverts',
-    saved: 'Enregistrés dans ce navigateur',
+    saved: 'Factsheets gardées dans ce navigateur',
     viz: 'Projets dataviz',
-    recent: 'Récents (copies locales)',
   };
   let cat = 'all',
     query = '',
@@ -133,7 +133,8 @@ export function createHome({ ctx, ws, project }) {
     thumbs = new Map(); // vignettes déjà rendues, gardées d'un affichage à l'autre (recherche, catégorie)
   try {
     const v = JSON.parse(localStorage.getItem(VIEW) || '{}');
-    if (CATS.some(([k]) => k === v.cat)) cat = v.cat;
+    const c = v.cat === 'recent' ? 'saved' : v.cat; // ancienne catégorie « Récents », fondue dans « Factsheets »
+    if (CATS.some(([k]) => k === c)) cat = c;
   } catch (e) {
     /* préférence non lue */
   }
@@ -207,7 +208,7 @@ export function createHome({ ctx, ws, project }) {
     const recents = (ws.recentsOk() ? ws.recents() : []).filter((r) => !openIds.has(r.fileId));
     const local = (r) => ({
       key: 'rec:' + r.fileId,
-      cat: r.saved ? 'saved' : 'recent',
+      cat: 'saved',
       name: r.name || t('Sans titre'),
       sub: when(r.at),
       thumb: () =>
@@ -234,7 +235,7 @@ export function createHome({ ctx, ws, project }) {
         if (root) build();
       },
     });
-    out.push(...recents.filter((r) => r.saved).map(local));
+    out.push(...recents.map(local));
     /* projets dataviz : vignette de la dernière dataviz ouverte, nombre de dataviz ; supprimables */
     out.push(
       ...projects.map((p) => {
@@ -264,7 +265,6 @@ export function createHome({ ctx, ws, project }) {
         };
       }),
     );
-    out.push(...recents.filter((r) => !r.saved).map(local));
     return out;
   }
 
@@ -361,7 +361,7 @@ export function createHome({ ctx, ws, project }) {
       shown = list.filter((e) => (cat === 'all' || e.cat === cat) && (!q || e.name.toLowerCase().includes(q)));
     const parts = [];
     if (cat === 'all')
-      for (const k of ['open', 'saved', 'viz', 'recent']) {
+      for (const k of ['open', 'saved', 'viz']) {
         const xs = shown.filter((e) => e.cat === k);
         if (xs.length) parts.push(h('h2', { textContent: t(SECTION[k]) }), h('div', { class: 'fh-grid' }, ...xs.map(cardOf)));
       }

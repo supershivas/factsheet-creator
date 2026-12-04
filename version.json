@@ -1,7 +1,7 @@
 {
-  "version": "1.2.1",
+  "version": "1.2.2",
   "date": "2026-12-04",
   "changes": [
-    "Fermer un onglet garde automatiquement une copie du document dans ce navigateur (accueil › Enregistrés), même un nouveau projet à son nom temporaire"
+    "L'accueil range toutes les factsheets gardées dans ce navigateur dans une seule catégorie « Factsheets » (fin de « Récents » et « Enregistrés ») ; aucune n'est plus effacée automatiquement"
   ]
 }

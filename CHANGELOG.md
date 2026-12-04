@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.2.2 — 2026-12-04
+- L'accueil range toutes les factsheets gardées dans ce navigateur dans une seule catégorie « Factsheets » (fin de « Récents » et « Enregistrés ») ; aucune n'est plus effacée automatiquement
+
 ## 1.2.1 — 2026-12-04
 - Fermer un onglet garde automatiquement une copie du document dans ce navigateur (accueil › Enregistrés), même un nouveau projet à son nom temporaire
 
