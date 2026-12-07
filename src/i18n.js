@@ -1247,6 +1247,7 @@ const EN = {
   'Écart en %': 'Gap in %',
   'Coins des cases': 'Cell corners',
   Arrondis: 'Rounded',
+  'Arrondis aux deux bouts': 'Rounded at both ends',
   'Coins des barres': 'Bar corners',
   'Épaisseur de l’anneau': 'Ring thickness',
   'Séparation des segments': 'Segment separation',

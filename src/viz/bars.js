@@ -196,7 +196,7 @@ export default {
       label: 'Unité après la valeur (%, M€…)',
     },
     ...calloutFields(),
-    { t: 'table', k: 'rows', series: 'series', maxSeries: 4, label: 'Données', icons: true, softBreak: true, rich: true },
+    { t: 'table', k: 'rows', series: 'series', maxSeries: 8, label: 'Données', icons: true, softBreak: true, rich: true },
     {
       t: 'node',
       g: 'data',

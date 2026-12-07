@@ -60,6 +60,15 @@ const hPath = (x, y, w, h, r) => {
   r = Math.max(0, Math.min(r, h / 2, w));
   return `M${x},${y}H${x + w - r}A${r},${r} 0 0 1 ${x + w},${y + r}V${y + h - r}A${r},${r} 0 0 1 ${x + w - r},${y + h}H${x}Z`;
 };
+/** barre arrondie à gauche (`rl`) et à droite (`rr`) : bouts d'une barre « Arrondis aux deux bouts » */
+const pPath = (x, y, w, h, rl, rr) => {
+  rl = Math.max(0, Math.min(rl, h / 2, w / 2));
+  rr = Math.max(0, Math.min(rr, h / 2, w - rl));
+  return (
+    `M${x + rl},${y}H${x + w - rr}A${rr},${rr} 0 0 1 ${x + w},${y + rr}V${y + h - rr}A${rr},${rr} 0 0 1 ${x + w - rr},${y + h}` +
+    `H${x + rl}A${rl},${rl} 0 0 1 ${x},${y + h - rl}V${y + rl}A${rl},${rl} 0 0 1 ${x + rl},${y}Z`
+  );
+};
 
 export default {
   label: 'Barres horizontales',
@@ -153,7 +162,7 @@ export default {
       g: 'dims',
       t: 'select',
       label: 'Coins des barres',
-      options: { round: 'Arrondis', square: 'Droits' },
+      options: { round: 'Arrondis', both: 'Arrondis aux deux bouts', square: 'Droits' },
       def: 'round',
     },
     {
@@ -239,7 +248,7 @@ export default {
       label: 'Unité après la valeur (%, M€…)',
     },
     ...calloutFields((o) => o.style !== 'panels', 'L’accolade n’existe pas dans la structure « En panneaux ».'),
-    { t: 'table', k: 'rows', series: 'series', maxSeries: 4, label: 'Données', icons: true, softBreak: true, rich: true },
+    { t: 'table', k: 'rows', series: 'series', maxSeries: 8, label: 'Données', icons: true, softBreak: true, rich: true },
     {
       t: 'node',
       g: 'data',
@@ -287,7 +296,9 @@ export default {
       ? icW
       : share
         ? Math.max(icW + VIZ.iconGap + 20, W * share)
-        : Math.min(W * 0.4, Math.max(0, ...rows.map(natW)) + VIZ.iconGap) + icW;
+        : rows.some((r) => stripMk(r.label || '').trim())
+          ? Math.min(W * 0.4, Math.max(0, ...rows.map(natW)) + VIZ.iconGap) + icW
+          : icW; // aucun libellé : la barre part du bord gauche
     /* libellés à gauche : sur plusieurs lignes s'il le faut (retours saisis, puis largeur), jamais coupés ni réduits */
     const labLh = labelLh(capPx),
       labMax = Math.max(10, labW - icW - VIZ.iconGap),
@@ -331,7 +342,8 @@ export default {
     const axV = !!o.axisValues,
       grid = gridOn(o),
       base = (o.baseline ?? ORIGIN.baseline) && !o.labelIn,
-      square = o.corners === 'square'; // coins droits (def : arrondis)
+      square = o.corners === 'square', // coins droits (def : arrondis)
+      both = o.corners === 'both'; // arrondis aux deux bouts (barre seule, « pilule »)
     const tk = grid || axV ? ticks(0, max, gridN(o, Math.max(3, Math.floor(span / 80)))) : null,
       tickTxt = (v) => tickFmt(v, tk, env.locale, o.decimals) + suffix,
       axH = axV ? Math.round(capPx * 1.4 + 3) : 0;
@@ -452,7 +464,12 @@ export default {
             s('path', {
               'data-color': env.ui ? `rows.${i}.colors.${j}` : null,
               'data-color-base': env.ui ? `series.${j}.color` : null,
-              d: acc >= total(r) && !square ? hPath(xa, y, w, bh, radiusOf(env)) : `M${xa},${y}h${w}v${bh}h${-w}Z`,
+              d: (() => {
+                const last = acc >= total(r) && !square,
+                  first = both && acc === v; // 1er segment non nul : bout gauche arrondi
+                if (first) return pPath(xa, y, w, bh, radiusOf(env), last ? radiusOf(env) : 0);
+                return last ? hPath(xa, y, w, bh, radiusOf(env)) : `M${xa},${y}h${w}v${bh}h${-w}Z`;
+              })(),
               fill: colorRef(elColor(r, j, sr)),
               ...lineAttrs(o, env),
               'stroke-linejoin': 'round',
@@ -510,7 +527,9 @@ export default {
               'data-color-base': env.ui ? `series.${j}.color` : null,
               d: square
                 ? `M${x0},${yy}h${Math.max(w, 0.0001)}v${bh}h${-Math.max(w, 0.0001)}Z`
-                : hPath(x0, yy, Math.max(w, 0.0001), bh, radiusOf(env)),
+                : both
+                  ? pPath(x0, yy, Math.max(w, 0.0001), bh, radiusOf(env), radiusOf(env))
+                  : hPath(x0, yy, Math.max(w, 0.0001), bh, radiusOf(env)),
               fill: colorRef(elColor(r, j, sr)),
               ...lineAttrs(o, env),
               'stroke-linejoin': 'round',

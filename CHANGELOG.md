@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.2.3 — 2026-12-07
+- Barres horizontales et verticales : jusqu'à 8 colonnes de données (4 auparavant), pour une barre empilée à plusieurs segments
+- Barres horizontales : coins « Arrondis aux deux bouts », et sans libellé la barre part du bord gauche
+
 ## 1.2.2 — 2026-12-04
 - L'accueil range toutes les factsheets gardées dans ce navigateur dans une seule catégorie « Factsheets » (fin de « Récents » et « Enregistrés ») ; aucune n'est plus effacée automatiquement
 
