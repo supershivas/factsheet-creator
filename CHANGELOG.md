@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.2.4 — 2026-12-07
+- Barres horizontales : rayon des coins réglable (6, 10, 16 px ou demi-cercle)
+- Coins « Arrondis aux deux bouts » : plus de trait de ligne de base sur le bout gauche de la barre
+
 ## 1.2.3 — 2026-12-07
 - Barres horizontales et verticales : jusqu'à 8 colonnes de données (4 auparavant), pour une barre empilée à plusieurs segments
 - Barres horizontales : coins « Arrondis aux deux bouts », et sans libellé la barre part du bord gauche

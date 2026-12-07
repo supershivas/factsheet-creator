@@ -1248,6 +1248,12 @@ const EN = {
   'Coins des cases': 'Cell corners',
   Arrondis: 'Rounded',
   'Arrondis aux deux bouts': 'Rounded at both ends',
+  'Rayon des coins': 'Corner radius',
+  'Celui du projet': 'Project default',
+  'Demi-cercle': 'Semicircle',
+  'Choisissez des coins arrondis pour régler leur rayon.': 'Choose rounded corners to set their radius.',
+  'Désactivez « Libellés dans les barres » et choisissez d’autres coins que « Arrondis aux deux bouts » pour afficher la ligne de base.':
+    'Turn off “Labels inside bars” and choose corners other than “Rounded at both ends” to show the baseline.',
   'Coins des barres': 'Bar corners',
   'Épaisseur de l’anneau': 'Ring thickness',
   'Séparation des segments': 'Segment separation',

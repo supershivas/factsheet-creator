@@ -60,6 +60,8 @@ const hPath = (x, y, w, h, r) => {
   r = Math.max(0, Math.min(r, h / 2, w));
   return `M${x},${y}H${x + w - r}A${r},${r} 0 0 1 ${x + w},${y + r}V${y + h - r}A${r},${r} 0 0 1 ${x + w - r},${y + h}H${x}Z`;
 };
+/** rayon des coins : `cornerR` (px, ou `pill` = demi-hauteur), sinon celui du projet */
+const cornerRad = (o, bh, env) => (o.cornerR === 'pill' ? bh / 2 : +o.cornerR > 0 ? +o.cornerR : radiusOf(env));
 /** barre arrondie à gauche (`rl`) et à droite (`rr`) : bouts d'une barre « Arrondis aux deux bouts » */
 const pPath = (x, y, w, h, rl, rr) => {
   rl = Math.max(0, Math.min(rl, h / 2, w / 2));
@@ -166,6 +168,16 @@ export default {
       def: 'round',
     },
     {
+      k: 'cornerR',
+      g: 'dims',
+      t: 'select',
+      label: 'Rayon des coins',
+      options: { '': 'Celui du projet', 6: '6 px', 10: '10 px', 16: '16 px', pill: 'Demi-cercle' },
+      def: '',
+      when: (o) => o.corners !== 'square',
+      why: 'Choisissez des coins arrondis pour régler leur rayon.',
+    },
+    {
       k: 'rowSpace',
       g: 'dims',
       t: 'select',
@@ -202,8 +214,8 @@ export default {
     },
     ...axesFields(ORIGIN, {
       baselineWhen: {
-        when: (o) => !o.labelIn,
-        why: 'Désactivez « Libellés dans les barres » pour afficher la ligne de base.',
+        when: (o) => !o.labelIn && o.corners !== 'both',
+        why: 'Désactivez « Libellés dans les barres » et choisissez d’autres coins que « Arrondis aux deux bouts » pour afficher la ligne de base.',
       },
     }),
     ...refFields(),
@@ -341,9 +353,10 @@ export default {
     /* graduations : grille (verticale) et valeurs de l'axe (sous les barres, réserve comptée dans la hauteur) */
     const axV = !!o.axisValues,
       grid = gridOn(o),
-      base = (o.baseline ?? ORIGIN.baseline) && !o.labelIn,
       square = o.corners === 'square', // coins droits (def : arrondis)
-      both = o.corners === 'both'; // arrondis aux deux bouts (barre seule, « pilule »)
+      both = o.corners === 'both', // arrondis aux deux bouts (barre seule, « pilule ») : pas de ligne de base sur le bout arrondi
+      base = (o.baseline ?? ORIGIN.baseline) && !o.labelIn && !both,
+      rad = (bh) => cornerRad(o, bh, env);
     const tk = grid || axV ? ticks(0, max, gridN(o, Math.max(3, Math.floor(span / 80)))) : null,
       tickTxt = (v) => tickFmt(v, tk, env.locale, o.decimals) + suffix,
       axH = axV ? Math.round(capPx * 1.4 + 3) : 0;
@@ -467,8 +480,8 @@ export default {
               d: (() => {
                 const last = acc >= total(r) && !square,
                   first = both && acc === v; // 1er segment non nul : bout gauche arrondi
-                if (first) return pPath(xa, y, w, bh, radiusOf(env), last ? radiusOf(env) : 0);
-                return last ? hPath(xa, y, w, bh, radiusOf(env)) : `M${xa},${y}h${w}v${bh}h${-w}Z`;
+                if (first) return pPath(xa, y, w, bh, rad(bh), last ? rad(bh) : 0);
+                return last ? hPath(xa, y, w, bh, rad(bh)) : `M${xa},${y}h${w}v${bh}h${-w}Z`;
               })(),
               fill: colorRef(elColor(r, j, sr)),
               ...lineAttrs(o, env),
@@ -528,8 +541,8 @@ export default {
               d: square
                 ? `M${x0},${yy}h${Math.max(w, 0.0001)}v${bh}h${-Math.max(w, 0.0001)}Z`
                 : both
-                  ? pPath(x0, yy, Math.max(w, 0.0001), bh, radiusOf(env), radiusOf(env))
-                  : hPath(x0, yy, Math.max(w, 0.0001), bh, radiusOf(env)),
+                  ? pPath(x0, yy, Math.max(w, 0.0001), bh, rad(bh), rad(bh))
+                  : hPath(x0, yy, Math.max(w, 0.0001), bh, rad(bh)),
               fill: colorRef(elColor(r, j, sr)),
               ...lineAttrs(o, env),
               'stroke-linejoin': 'round',
@@ -725,7 +738,10 @@ function renderPanels(o, W, env) {
         s('path', {
           'data-color': env.ui ? `rows.${i}.colors.${j}` : null,
           'data-color-base': env.ui ? `series.${j}.color` : null,
-          d: square || w < 1 ? `M${x},${y}h${Math.max(w, 0.0001)}v${bh}h${-Math.max(w, 0.0001)}Z` : hPath(x, y, w, bh, radiusOf(env)),
+          d:
+            square || w < 1
+              ? `M${x},${y}h${Math.max(w, 0.0001)}v${bh}h${-Math.max(w, 0.0001)}Z`
+              : hPath(x, y, w, bh, cornerRad(o, bh, env)),
           fill: colorRef(key),
           ...lineAttrs(o, env),
           'stroke-linejoin': 'round',
