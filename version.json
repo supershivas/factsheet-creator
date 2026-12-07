@@ -1,8 +1,7 @@
 {
-  "version": "1.2.4",
+  "version": "1.2.5",
   "date": "2026-12-07",
   "changes": [
-    "Barres horizontales : rayon des coins réglable (6, 10, 16 px ou demi-cercle)",
-    "Coins « Arrondis aux deux bouts » : plus de trait de ligne de base sur le bout gauche de la barre"
+    "Coins « Arrondis aux deux bouts » : plus de trait de grille au départ ni au bout de la barre"
   ]
 }

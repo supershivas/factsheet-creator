@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.2.5 — 2026-12-07
+- Coins « Arrondis aux deux bouts » : plus de trait de grille au départ ni au bout de la barre
+
 ## 1.2.4 — 2026-12-07
 - Barres horizontales : rayon des coins réglable (6, 10, 16 px ou demi-cercle)
 - Coins « Arrondis aux deux bouts » : plus de trait de ligne de base sur le bout gauche de la barre

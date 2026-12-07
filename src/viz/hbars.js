@@ -397,7 +397,8 @@ export default {
     if (tk)
       tk.out.forEach((v) => {
         const x = x0 + (v / max) * span;
-        if (grid && !(base && v === 0)) svg.append(gridLine(o, x, 0, x, bodyH, env));
+        /* arrondis aux deux bouts : ni trait au départ ni au bout de l'échelle, qui dépasseraient des bouts arrondis */
+        if (grid && !((base || both) && v === 0) && !(both && v >= max)) svg.append(gridLine(o, x, 0, x, bodyH, env));
         if (axV) {
           const txt = tickTxt(v),
             w = mw(txt, 400, SANS, capPx),
