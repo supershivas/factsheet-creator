@@ -61,6 +61,23 @@ export function initHover({ stage, getDoc, ctx, select, canShow }) {
     const col = getDoc().sections[it.si].subs[it.bi].cols[it.ci];
     return col.type === 'viz' && col.viz && (VIZ_TYPES[col.viz.kind] || {}).heights ? col : null;
   };
+  /* Les éléments flottants (position fixe) ne sont pas rognés par la zone d'aperçu qui défile : on les rogne nous-mêmes à son rectangle
+     visible, sinon une page défilée ou zoomée les fait passer sur les panneaux de gauche et de droite. */
+  const fit = (...els) => {
+    const st = stage.getBoundingClientRect(),
+      L = st.left + stage.clientLeft,
+      T = st.top + stage.clientTop,
+      R = L + stage.clientWidth,
+      B = T + stage.clientHeight;
+    for (const el of els) {
+      if (el.style.display === 'none') continue;
+      const r = el.getBoundingClientRect();
+      const cut = [T - r.top, r.right - R, r.bottom - B, L - r.left].map((v) => Math.max(0, Math.ceil(v)));
+      const gone = cut[1] + cut[3] >= r.width || cut[0] + cut[2] >= r.height;
+      el.style.visibility = gone ? 'hidden' : '';
+      el.style.clipPath = cut.some((v) => v > 0) ? `inset(${cut.join('px ')}px)` : '';
+    }
+  };
   const colOf = (it) => getDoc().sections[it.si].subs[it.bi].cols[it.ci];
   const placeGrip = (it) => {
     const el = document.querySelector(`[data-sel="${it.path}"]`),
@@ -72,6 +89,7 @@ export function initHover({ stage, getDoc, ctx, select, canShow }) {
     const r = nd.getBoundingClientRect();
     Object.assign(grip.style, { display: 'flex', left: r.left + r.width / 2 - 18 + 'px', top: r.bottom - 8 + 'px' });
     grip._at = it;
+    fit(grip);
   };
   grip.addEventListener('dblclick', () => {
     const it = grip._at;
@@ -123,6 +141,7 @@ export function initHover({ stage, getDoc, ctx, select, canShow }) {
               top: r.top + neigh * sc + 'px',
               borderTopStyle: snapped ? 'solid' : 'dashed',
             });
+            fit(guide);
           }
         }),
       );
@@ -175,6 +194,7 @@ export function initHover({ stage, getDoc, ctx, select, canShow }) {
               top: r.top + neigh * sc + 'px',
               borderTopStyle: snapped ? 'solid' : 'dashed',
             });
+            fit(guide);
           }
         }),
       );
@@ -440,6 +460,7 @@ export function initHover({ stage, getDoc, ctx, select, canShow }) {
           top: top + 'px',
           height: hh + 'px',
         });
+        fit(addSecBtn);
         cur = 'empty:' + pageEl.dataset.page;
       }
       return;
@@ -537,6 +558,7 @@ export function initHover({ stage, getDoc, ctx, select, canShow }) {
       width: r.width + 2 * gx + 'px',
       height: r.height + 2 * GAPX + 'px',
     });
+    fit(out, addSubBtn, addSecBtn);
   });
   stage.addEventListener('pointerleave', later);
   for (const el of [bar, addSubBtn, addSecBtn, grip]) {

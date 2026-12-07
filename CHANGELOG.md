@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.3.1 — 2026-12-07
+- Survol de l'aperçu : les boutons « + Section » et « + Sous-section » ne passent plus sur le panneau de gauche quand l'aperçu est zoomé ou défilé
+
 ## 1.3.0 — 2026-12-07
 - Anneau et camembert : décalage vertical par rapport aux textes (champ ou poignée du centre, à tirer aussi en hauteur)
 - Panneaux de réglages : plus aucun texte ni champ coupé à droite des cartes
