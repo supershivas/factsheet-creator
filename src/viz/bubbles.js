@@ -1,5 +1,5 @@
 /* Bulles hiérarchiques (pack) : un cercle par feuille, proportionnel à sa valeur, regroupé dans le cercle de son parent. */
-import { layoutLegend, drawLegendWrap, typeIn } from './util.js';
+import { layoutLegend, drawLegendWrap, typeIn, withUnit } from './util.js';
 import { pack } from 'd3-hierarchy';
 import { VIZ } from '../tokens.js';
 import { s, SW, colorRef, pxOf, fmt, mw, SANS, drawLegend, fitText, heightOf, inkOn } from './util.js';
@@ -65,6 +65,14 @@ export default {
       label: 'Décimales des valeurs',
       min: 0,
       max: 4,
+    },
+    {
+      k: 'prefix',
+      g: 'labels',
+      when: (o) => !!o.showValues,
+      why: 'Activez « Afficher les valeurs » pour régler ce format.',
+      t: 'text',
+      label: 'Unité avant la valeur (€, $…)',
     },
     {
       k: 'suffix',
@@ -142,7 +150,7 @@ export default {
                 fill: ink,
                 style: { fontFamily: 'var(--t-captionNum-family)' },
               },
-              fmt(n.value, env.locale, o.decimals) + (o.suffix || ''),
+              withUnit(o, fmt(n.value, env.locale, o.decimals)),
             ),
           );
       }

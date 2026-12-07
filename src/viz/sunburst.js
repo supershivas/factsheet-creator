@@ -1,5 +1,5 @@
 /* Sunburst : anneaux concentriques, un par niveau de la hiérarchie ; la couleur est celle du niveau 1, de plus en plus claire vers l'extérieur. */
-import { layoutLegend, drawLegendWrap, typeIn } from './util.js';
+import { layoutLegend, drawLegendWrap, typeIn, withUnit } from './util.js';
 import { partition } from 'd3-hierarchy';
 import { VIZ } from '../tokens.js';
 import { s, SW, colorRef, pxOf, fmt, mw, SANS, drawLegend, fitText, heightOf, inkOn } from './util.js';
@@ -87,6 +87,14 @@ export default {
       max: 4,
     },
     {
+      k: 'prefix',
+      g: 'labels',
+      when: (o) => !!o.showTotal,
+      why: 'Activez « Afficher le total au centre » pour régler ce format.',
+      t: 'text',
+      label: 'Unité avant la valeur (€, $…)',
+    },
+    {
       k: 'suffix',
       g: 'labels',
       when: (o) => !!o.showTotal,
@@ -165,7 +173,7 @@ export default {
     svg.append(g);
     g.append(labels);
     if (o.showTotal && hole > 28) {
-      const total = fmt(root.value, env.locale, o.decimals) + (o.suffix || ''),
+      const total = withUnit(o, fmt(root.value, env.locale, o.decimals)),
         f = fitText(total, 700, SANS, pxOf(T.captionNum.size) * 1.2, hole * 1.7, 0.5);
       g.append(s('text', { x: 0, y: 0.33 * f.size, 'text-anchor': 'middle', 'font-size': f.size, 'font-weight': 700 }, f.text));
     }

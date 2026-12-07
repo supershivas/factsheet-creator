@@ -1,5 +1,5 @@
 /* Treemap : rectangles proportionnels aux valeurs, groupés par niveau 1 (étiquette de groupe en tête). */
-import { layoutLegend, drawLegendWrap, typeIn, radiusOf } from './util.js';
+import { layoutLegend, drawLegendWrap, typeIn, radiusOf, withUnit } from './util.js';
 import { treemap, treemapSquarify } from 'd3-hierarchy';
 import { VIZ } from '../tokens.js';
 import { s, SW, colorRef, pxOf, fmt, mw, SANS, drawLegend, fitText, heightOf, inkOn, round3 } from './util.js';
@@ -71,6 +71,14 @@ export default {
       label: 'Décimales des valeurs',
       min: 0,
       max: 4,
+    },
+    {
+      k: 'prefix',
+      g: 'labels',
+      when: (o) => !!o.showValues,
+      why: 'Activez « Afficher les valeurs » pour régler ce format.',
+      t: 'text',
+      label: 'Unité avant la valeur (€, $…)',
     },
     {
       k: 'suffix',
@@ -167,7 +175,7 @@ export default {
                 fill: ink,
                 style: { fontFamily: 'var(--t-captionNum-family)' },
               },
-              fmt(n.value, env.locale, o.decimals) + (o.suffix || ''),
+              withUnit(o, fmt(n.value, env.locale, o.decimals)),
             ),
           );
       }

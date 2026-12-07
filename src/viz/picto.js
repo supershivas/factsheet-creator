@@ -1,7 +1,7 @@
 /* Pictogrammes : quatre variantes (barres, barres verticales, simple vertical, simple horizontal), un pictogramme au choix
    (bibliothèque ou SVG importé, stocké dans le JSON de la dataviz). */
 import { VIZ } from '../tokens.js';
-import { reorderHit, s, el, SW, colorRef, pxOf, fmt, SANS, drawLegend, fitText, mw, heightOf, round3, typeIn } from './util.js';
+import { reorderHit, s, el, SW, colorRef, pxOf, fmt, SANS, drawLegend, fitText, mw, heightOf, round3, typeIn, withUnit } from './util.js';
 import { ICONS, customList, customChoices, ctxIcons } from './icons.js';
 import { iconSelect } from '../iconselect.js';
 import { t } from '../i18n.js';
@@ -309,6 +309,7 @@ function make(variant) {
       { k: 'hideLabels', g: 'labels', t: 'bool', label: 'Masquer les libellés' },
       { k: 'showValues', g: 'labels', t: 'bool', label: 'Afficher les valeurs' },
       { k: 'decimals', g: 'labels', t: 'number', label: 'Décimales des valeurs', min: 0, max: 4 },
+      { k: 'prefix', g: 'labels', t: 'text', label: 'Unité avant la valeur (€, $…)' },
       { k: 'suffix', g: 'labels', t: 'text', label: 'Unité après la valeur (%, M€…)' },
     ].concat(
       multi
@@ -358,7 +359,7 @@ function make(variant) {
         suffix = o.suffix || '',
         per = +o.perIcon > 0 ? +o.perIcon : 1,
         G = ICON_GAP[o.iconGap] ?? ICON_GAP.normal; // écart entre pictogrammes (def 3 px)
-      const val = (v) => fmt(v, env.locale, o.decimals) + suffix,
+      const val = (v) => withUnit(o, fmt(v, env.locale, o.decimals)),
         valTxt = (x, y, v, anchor = 'start') =>
           s(
             'text',

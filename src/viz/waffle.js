@@ -1,7 +1,7 @@
 /* Grille de pourcentage (« waffle chart ») : une grille de cases (10 × 10 par défaut), les premières sont remplies à hauteur de la valeur,
    en lisant ligne par ligne. Une catégorie = une couleur ; un repère (croix, point, coche) peut marquer les cases pleines. */
 import { VIZ } from '../tokens.js';
-import { s, SW, colorRef, layoutLegend, drawLegendWrap, typeIn, fmt, radiusOf } from './util.js';
+import { s, SW, colorRef, layoutLegend, drawLegendWrap, typeIn, fmt, radiusOf, withUnit } from './util.js';
 import { ICONS, customChoices } from './icons.js';
 import { iconNode } from './picto.js';
 import { t } from '../i18n.js';
@@ -76,6 +76,14 @@ export default {
       max: 4,
     },
     {
+      k: 'prefix',
+      g: 'labels',
+      when: (o) => !!o.legend && !!o.showValues,
+      why: 'Activez « Valeurs dans la légende » pour régler ce format.',
+      t: 'text',
+      label: 'Unité avant la valeur (€, $…)',
+    },
+    {
       k: 'suffix',
       g: 'labels',
       when: (o) => !!o.legend && !!o.showValues,
@@ -142,7 +150,7 @@ export default {
         o.legend && cats.length > 1
           ? layoutLegend(
               cats.map((c, i) => ({
-                name: o.showValues ? `${c.label} ${fmt(c.value, env.locale, o.decimals)}${o.suffix || ''}`.trim() : c.label,
+                name: o.showValues ? `${c.label} ${withUnit(o, fmt(c.value, env.locale, o.decimals))}`.trim() : c.label,
                 color: c.color,
                 st: styleOf(o, o.rows[i]), // style posé dans l'aperçu (barre de mise en forme)
                 text: env.ui ? `rows.${i}` : null,

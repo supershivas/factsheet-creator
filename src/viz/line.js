@@ -32,6 +32,7 @@ import {
   tagOpt,
   lineInk,
   pickLine,
+  withUnit,
 } from './util.js';
 import { axesFields, axisTitleFields, refFields } from './axes.js';
 import { t } from '../i18n.js';
@@ -201,6 +202,14 @@ export default {
       max: 4,
     },
     {
+      k: 'prefix',
+      g: 'labels',
+      when: (o) => !!o.showValues || !!o.axisValues,
+      why: 'Activez « Afficher les valeurs » ou « Valeurs de l’axe » pour régler ce format.',
+      t: 'text',
+      label: 'Unité avant la valeur (€, $…)',
+    },
+    {
       k: 'suffix',
       g: 'labels',
       when: (o) => !!o.showValues || !!o.axisValues,
@@ -257,7 +266,7 @@ export default {
       grid = gridOn(o),
       base = o.baseline ?? ORIGIN.baseline;
     const tk = grid || axV ? ticks(lo, hi, gridN(o, 5)) : null,
-      tickTxt = (v) => tickFmt(v, tk, env.locale, o.decimals) + suffix;
+      tickTxt = (v) => withUnit(o, tickFmt(v, tk, env.locale, o.decimals));
     const px0 = axV ? Math.max(0, ...tk.out.map((v) => mw(tickTxt(v), 400, SANS, capPx))) + 8 : 0;
     /* réserve à droite pour les noms : le dernier point est déjà à une demi-case du bord, la réserve ne compte que ce qui dépasse */
     let endR = 0;
@@ -355,7 +364,7 @@ export default {
             }),
           );
         if (o.showValues) {
-          const f = fitText(fmt(numVal(r, j), env.locale, o.decimals) + suffix, 700, SERIF, numPx, slot - 2, 0.5);
+          const f = fitText(withUnit(o, fmt(numVal(r, j), env.locale, o.decimals)), 700, SERIF, numPx, slot - 2, 0.5);
           svg.append(
             editVal(
               s(

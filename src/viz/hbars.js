@@ -44,6 +44,7 @@ import {
   CORNER_R_FIELD,
   lineInk,
   pickLine,
+  withUnit,
 } from './util.js';
 import { styleOf, needsRich, styledLines, styledW, drawStyled, tagText } from './labelstyle.js';
 import { iconNode, iconImportPanel } from './picto.js';
@@ -250,6 +251,14 @@ export default {
       max: 4,
     },
     {
+      k: 'prefix',
+      g: 'labels',
+      when: (o) => !!o.showValues || !!o.axisValues,
+      why: 'Activez « Afficher les valeurs » ou « Valeurs de l’axe » pour régler ce format.',
+      t: 'text',
+      label: 'Unité avant la valeur (€, $…)',
+    },
+    {
       k: 'suffix',
       g: 'labels',
       when: (o) => !!o.showValues || !!o.axisValues,
@@ -329,7 +338,7 @@ export default {
     const total = (r) => series.reduce((a, _, j) => a + numVal(r, j), 0);
     const valW =
       o.showValues && !o.valuesIn
-        ? mw(fmt(1000, env.locale, o.decimals) + suffix, 700, '"Source Serif 4", serif', numPx) + VIZ.barGap * 2
+        ? mw(withUnit(o, fmt(1000, env.locale, o.decimals)), 700, '"Source Serif 4", serif', numPx) + VIZ.barGap * 2
         : 0;
     /* accolade « évolution » à droite, de la 1re à la dernière ligne (comme les barres) : bande réservée de `calloutW` */
     const co = o.callout && o.callout.on && rows.length > 1 ? o.callout : null,
@@ -358,7 +367,7 @@ export default {
       base = (o.baseline ?? ORIGIN.baseline) && !o.labelIn && !both,
       rad = (bh) => cornerRad(o, bh, env);
     const tk = grid || axV ? ticks(0, max, gridN(o, Math.max(3, Math.floor(span / 80)))) : null,
-      tickTxt = (v) => tickFmt(v, tk, env.locale, o.decimals) + suffix,
+      tickTxt = (v) => withUnit(o, tickFmt(v, tk, env.locale, o.decimals)),
       axH = axV ? Math.round(capPx * 1.4 + 3) : 0;
     const GF = { none: 0, tight: 0.5, normal: 1, loose: 2 },
       rGap = VIZ.hRowGap * (GF[o.rowSpace] ?? 1),
@@ -491,7 +500,7 @@ export default {
           );
           /* valeur de chaque segment, centrée, si elle rentre (encre lisible sur la couleur du segment) */
           if (segVals && o.showValues) {
-            const vt = fmt(v, env.locale, o.decimals) + suffix;
+            const vt = withUnit(o, fmt(v, env.locale, o.decimals));
             if (w >= mw(vt, 700, '"Source Serif 4", serif', numPx) + VIZ.iconGap)
               svg.append(
                 s(
@@ -528,7 +537,7 @@ export default {
           y,
           end - x0,
           o.labelIn ? stripMk(r.label) : '',
-          o.showValues && !segVals ? fmt(total(r), env.locale, o.decimals) + suffix : '',
+          o.showValues && !segVals ? withUnit(o, fmt(total(r), env.locale, o.decimals)) : '',
         );
       } else
         series.forEach((sr, j) => {
@@ -549,7 +558,7 @@ export default {
               'stroke-linejoin': 'round',
             }),
           );
-          const vTxt = fmt(numVal(r, j), env.locale, o.decimals) + suffix;
+          const vTxt = withUnit(o, fmt(numVal(r, j), env.locale, o.decimals));
           const ins = decor(
             yy,
             w,
@@ -571,7 +580,7 @@ export default {
                     'font-weight': 700,
                     style: { fontFamily: 'var(--t-captionNum-family)' },
                   },
-                  fmt(numVal(r, j), env.locale, o.decimals) + suffix,
+                  withUnit(o, fmt(numVal(r, j), env.locale, o.decimals)),
                 ),
                 env,
                 i,
@@ -579,7 +588,8 @@ export default {
               ),
             );
         });
-      if (stacked) rowEnd[i] = o.showValues && !inside && !segVals ? valRight(end, fmt(total(r), env.locale, o.decimals) + suffix) : end;
+      if (stacked)
+        rowEnd[i] = o.showValues && !inside && !segVals ? valRight(end, withUnit(o, fmt(total(r), env.locale, o.decimals))) : end;
       if (stacked && o.showValues && !inside && !segVals)
         svg.append(
           s(
@@ -591,7 +601,7 @@ export default {
               'font-weight': 700,
               style: { fontFamily: 'var(--t-captionNum-family)' },
             },
-            fmt(total(r), env.locale, o.decimals) + suffix,
+            withUnit(o, fmt(total(r), env.locale, o.decimals)),
           ),
         );
     });
@@ -751,7 +761,7 @@ function renderPanels(o, W, env) {
         }),
       );
       if (!o.showValues) return;
-      const txt = fmt(v, env.locale, o.decimals) + suffix,
+      const txt = withUnit(o, fmt(v, env.locale, o.decimals)),
         tw = mw(txt, 700, '"Source Serif 4", serif', numPx),
         pad = VIZ.iconGap * 0.67; // 6 px
       if (w >= tw + pad * 1.5)

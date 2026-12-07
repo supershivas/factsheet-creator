@@ -17,6 +17,7 @@ import {
   inkOn,
   typeIn,
   radiusOf,
+  withUnit,
 } from './util.js';
 import { t } from '../i18n.js';
 import { nodeLabel } from './labelstyle.js';
@@ -100,6 +101,14 @@ export default {
       max: 4,
     },
     {
+      k: 'prefix',
+      g: 'labels',
+      when: (o) => !!o.showValues,
+      why: 'Activez « Afficher les valeurs » pour régler ce format.',
+      t: 'text',
+      label: 'Unité avant la valeur (€, $…)',
+    },
+    {
       k: 'suffix',
       g: 'labels',
       when: (o) => !!o.showValues,
@@ -147,7 +156,7 @@ export default {
     let g;
     /* texte d'un nœud : nom (sauf « Masquer les noms ») et valeur ; vide = ni texte ni marge */
     const lab = (name, v) =>
-      [o.hideLabels ? '' : name, o.showValues ? `${fmt(v, env.locale, o.decimals)}${suffix}` : ''].filter(Boolean).join(' · ');
+      [o.hideLabels ? '' : name, o.showValues ? `${withUnit(o, fmt(v, env.locale, o.decimals))}` : ''].filter(Boolean).join(' · ');
     const probe = sankey()
       .nodeId((d) => d.name)
       .nodeWidth(+o.nodeW || 12)

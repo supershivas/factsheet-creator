@@ -26,6 +26,7 @@ import {
   tagOpt,
   lineInk,
   pickLine,
+  withUnit,
 } from './util.js';
 import { axesFields, axisTitleFields, refFieldsXY } from './axes.js';
 import { t } from '../i18n.js';
@@ -119,6 +120,7 @@ export default {
       options: { bottom: 'En bas', top: 'En haut' },
     },
     { k: 'decimals', g: 'labels', t: 'number', label: 'Décimales des axes', min: 0, max: 4 },
+    { k: 'prefix', g: 'labels', t: 'text', label: 'Unité avant la valeur (€, $…)' },
     { k: 'suffix', g: 'labels', t: 'text', label: 'Unité après la valeur (%, M€…)' },
   ],
   data: {
@@ -196,7 +198,7 @@ export default {
       base = o.baseline ?? ORIGIN.baseline;
     const X = ticks(xl, xh, gridN(o, Math.max(3, Math.floor(W / 80)))),
       Y = ticks(yl, yh, gridN(o, 5));
-    const f = (v, tk) => tickFmt(v, tk, env.locale, o.decimals);
+    const f = (v, tk) => withUnit(o, tickFmt(v, tk, env.locale, o.decimals));
     const valsH = axV ? capPx * 1.4 : 0; // ligne des valeurs sous l'axe horizontal
     const ml = axV ? Math.max(...Y.out.map((v) => mw(f(v, Y), 400, SANS, capPx))) + 8 : 6,
       mb = valsH + (o.xTitle ? capPx * 1.5 : 0) + 6,

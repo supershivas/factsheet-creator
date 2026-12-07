@@ -1429,6 +1429,7 @@ const EN = {
   'Afficher les valeurs': 'Show values',
   'Afficher les valeurs (empilées : total)': 'Show values (stacked: total)',
   'Décimales des valeurs': 'Value decimals',
+  'Unité avant la valeur (€, $…)': 'Unit before the value (€, $…)',
   'Unité après la valeur (%, M€…)': 'Unit after the value (%, M€…)',
   'Afficher l’accolade « évolution »': 'Show the “change” bracket',
   'Valeur de l’accolade (ex. +64 %)': 'Bracket value (e.g. +64 %)',

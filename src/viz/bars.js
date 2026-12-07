@@ -46,6 +46,7 @@ import {
   tagOpt,
   lineInk,
   pickLine,
+  withUnit,
 } from './util.js';
 import { styleOf, needsRich, styledLines, drawStyled, tagText } from './labelstyle.js';
 import { axesFields, axisTitleFields, refFields } from './axes.js';
@@ -207,6 +208,14 @@ export default {
       max: 4,
     },
     {
+      k: 'prefix',
+      g: 'labels',
+      when: (o) => !!o.showValues || !!o.axisValues,
+      why: 'Activez « Afficher les valeurs » ou « Valeurs de l’axe » pour régler ce format.',
+      t: 'text',
+      label: 'Unité avant la valeur (€, $…)',
+    },
+    {
       k: 'suffix',
       g: 'labels',
       when: (o) => !!o.showValues || !!o.axisValues,
@@ -272,7 +281,7 @@ export default {
       both = o.corners === 'both', // arrondis aux deux bouts : pas de ligne de base sous le bout arrondi
       base = (o.baseline ?? ORIGIN.baseline) && !both;
     const tk = grid || axV ? ticks(0, max, gridN(o, 5)) : null,
-      tickTxt = (v) => tickFmt(v, tk, env.locale, o.decimals) + suffix;
+      tickTxt = (v) => withUnit(o, tickFmt(v, tk, env.locale, o.decimals));
     const px0 = axV ? Math.max(0, ...tk.out.map((v) => mw(tickTxt(v), 400, SANS, capPx))) + 8 : 0;
     const slot = (x1 - px0) / n;
     /* noms des catégories : sur plusieurs lignes s'il le faut (retours saisis, puis largeur de la case), jamais coupés ni réduits */
@@ -443,7 +452,7 @@ export default {
       let top = yT + 3,
         bot = baseY - 3;
       if (o.valuesIn && o.showValues) {
-        const f = fitIn(fmt(v, env.locale, o.decimals) + suffix, 700, SERIF, numPx);
+        const f = fitIn(withUnit(o, fmt(v, env.locale, o.decimals)), 700, SERIF, numPx);
         if (hh >= f.size + 8) {
           svg.append(
             editVal(
@@ -508,7 +517,7 @@ export default {
     });
     const vMax = slot / (stacked ? 1 : k) - 2;
     const valText = (x, y, v, i, j) => {
-      const f = fitText(fmt(v, env.locale, o.decimals) + suffix, 700, SERIF, numPx, vMax, 0.5);
+      const f = fitText(withUnit(o, fmt(v, env.locale, o.decimals)), 700, SERIF, numPx, vMax, 0.5);
       svg.append(
         editVal(
           s(

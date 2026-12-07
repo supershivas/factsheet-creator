@@ -246,7 +246,7 @@ export function calloutAuto(o, locale) {
     b = m(rows[rows.length - 1]),
     sign = (x, txt) => (x > 0 ? '+' : x < 0 ? '−' : '') + txt,
     co = o.callout || {};
-  if (co.calc === 'abs') return sign(b - a, fmt(Math.abs(b - a), locale, o.decimals) + (o.suffix || ''));
+  if (co.calc === 'abs') return sign(b - a, withUnit(o, fmt(Math.abs(b - a), locale, o.decimals)));
   if (!a) return '';
   const p = ((b - a) / Math.abs(a)) * 100;
   return sign(p, fmt(Math.abs(p), locale, 0) + (/^fr/i.test(locale || '') ? '\u202f%' : '%'));
@@ -438,6 +438,8 @@ export function drawRich(lines, x, y0, align = 'start') {
 }
 
 /* ---------- Nombres ---------- */
+/** Valeur écrite avec ses unités, exactement comme saisies : « avant » (`prefix`, ex. €) + nombre + « après » (`suffix`, ex. billion) */
+export const withUnit = (o, txt) => `${(o && o.prefix) || ''}${txt}${(o && o.suffix) || ''}`;
 /** Nombre au format du document, `decimals` décimales ; un nombre rond une fois arrondi s'écrit sans décimales (23.0 → 23),
     sauf `keep` (graduations d'un axe à pas décimal : 0.5, 1.0, 1.5 restent alignées) */
 export function fmt(v, locale, decimals, keep = false) {

@@ -28,7 +28,7 @@ export const FIELD_ORDER = [
   'refLine', 'refValue', 'refAvg', 'refLineX', 'refX', 'refAvgX', 'refTextX', 'refLineY', 'refY', 'refAvgY', 'refTextY',
   // Étiquettes
   'legend', 'legendPos', 'legendNote', 'legendNoteText', 'showPercent', 'segValues', 'segDecimals', 'segPrefix', 'segSuffix', 'showValues', 'stackValues', 'showPct', 'showDelta', 'valuesIn', 'hideLabels', 'labelIn', 'showLabels', 'groupLabels', 'showDates', 'showTotal',
-  'cmpLegend', 'cmpTitle1', 'cmpTitle2', 'layout', 'leading', 'totalTpl', 'refText', 'pendingText', 'decimals', 'suffix',
+  'cmpLegend', 'cmpTitle1', 'cmpTitle2', 'layout', 'leading', 'totalTpl', 'refText', 'pendingText', 'decimals', 'prefix', 'suffix',
   // (suite des Étiquettes) styles de paragraphe des libellés, place et passage à la ligne des noms et en-têtes.
   // La carte Textes ne porte que les textes : le style des libellés se règle dans l'aperçu (viz/labelstyle.js).
   'labelTitle', 'labelText', 'cmpTitleStyle', 'totalStyle', 'nameWidth', 'nameWrap', 'nameAlign', 'headWrap',
@@ -76,7 +76,7 @@ const SUB_OF = {
   legend: 'legend', legendPos: 'legend', legendNote: 'legend', legendNoteText: 'legend', showPercent: 'legend',
   showValues: 'values', valuesIn: 'values', segValues: 'values', segDecimals: 'values', segPrefix: 'values', segSuffix: 'values', showTotal: 'values', showPct: 'values', showDelta: 'values',
   showLabels: 'names', groupLabels: 'names', showDates: 'names', layout: 'names', leading: 'names', totalTpl: 'names', cmpLegend: 'legend', cmpTitle1: 'names', cmpTitle2: 'names', refText: 'names', pendingText: 'names',
-  labelIn: 'inbars', decimals: 'numbers', suffix: 'numbers',
+  labelIn: 'inbars', decimals: 'numbers', prefix: 'numbers', suffix: 'numbers',
   style: 'shape', orient: 'orient', largestAngle: 'orient', startAngle: 'orient', ringAlign: 'position', ringX: 'position', ringY: 'position', compare: 'shape', cmpScale: 'shape',
   grid: 'grid', gridStyle: 'grid', gridTone: 'grid', segments: 'grid',
   axisValues: 'axis', baseline: 'axis', baseWidth: 'axis', xTitle: 'axis', yTitle: 'axis', showRowNames: 'axis', showColNames: 'axis',

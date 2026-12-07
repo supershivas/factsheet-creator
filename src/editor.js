@@ -829,9 +829,9 @@ export function buildFields(spec, obj, ctx, palOpts, h2, root = obj) {
         ),
       );
     else if (f.t === 'text') {
-      const plain = f.fmt === 'plain' || f.k === 'suffix'; // texte dessiné tel quel : ni lien ni mise en forme
+      const plain = f.fmt === 'plain' || f.k === 'suffix' || f.k === 'prefix'; // texte dessiné tel quel : ni lien ni mise en forme
       const field =
-        f.k === 'suffix' || f.single
+        f.k === 'suffix' || f.k === 'prefix' || f.single
           ? h2('input', {
               type: 'text',
               value: getP(obj, f.k) ?? '',
@@ -862,11 +862,16 @@ export function buildFields(spec, obj, ctx, palOpts, h2, root = obj) {
             plain ? null : linkButton(() => field),
           ),
           field,
-          f.k === 'suffix'
-            ? unitChips(h2, field, (v) => {
-                setP(obj, f.k, v);
-                ctx.changed();
-              })
+          f.k === 'suffix' || f.k === 'prefix'
+            ? unitChips(
+                h2,
+                field,
+                (v) => {
+                  setP(obj, f.k, v);
+                  ctx.changed();
+                },
+                f.k === 'prefix' ? ['€', '$', '£'] : undefined,
+              )
             : null,
         ),
       );

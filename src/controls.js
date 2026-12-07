@@ -256,12 +256,12 @@ export function autoControl(h2, id, label, { min, max, step }, current, commit) 
   };
 }
 
-/** Unités courantes à portée de clic sous le champ « Unité après la valeur » (le champ reste libre) */
-export function unitChips(h2, input, commit) {
+/** Unités courantes à portée de clic sous les champs « Unité après / avant la valeur » (le champ reste libre) */
+export function unitChips(h2, input, commit, list = ['%', 'M€', 'Md€', '€', 'k€']) {
   return h2(
     'div',
     { class: 'pp-chips' },
-    ['%', 'M€', 'Md€', '€', 'k€'].map((u) =>
+    list.map((u) =>
       h2('button', {
         type: 'button',
         class: 'mini',

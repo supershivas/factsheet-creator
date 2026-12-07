@@ -26,6 +26,7 @@ import {
   typeIn,
   radiusOf,
   stripMk,
+  withUnit,
 } from './util.js';
 
 const NEUTRAL = 'grey'; // couleur neutre de la palette : cases de référence et écart nul
@@ -169,7 +170,7 @@ export function heatLegend(o, loc) {
   if (!cells.flat().some((c) => c.kind === 'val' && !c.hidden) || !(sc.hi > sc.lo)) return null;
   const pct = mode === 'pct',
     unit = pct ? pctSign(loc) : o.suffix || '',
-    num = (x) => fmt(Math.abs(x), loc, dec, true) + unit;
+    num = (x) => (pct ? '' : o.prefix || '') + fmt(Math.abs(x), loc, dec, true) + unit;
   const out = { cells: [], labels: [], note: '' };
   const edge = (i) => sc.lo + (i * (sc.hi - sc.lo)) / nc;
   for (let i = 0; i <= nc; i++) out.labels.push(mode === 'value' ? num(edge(i)) : signed(edge(i), num(edge(i))));
@@ -188,7 +189,7 @@ export function heatLegend(o, loc) {
   }
   /* un seul sens dans les données : la légende ne montre que lui (classe neutre comprise), à partir de 0 */
   if (mode !== 'value' && sc.up !== sc.down) {
-    const zero = fmt(0, loc, dec, true) + unit;
+    const zero = (pct ? '' : o.prefix || '') + fmt(0, loc, dec, true) + unit;
     if (sc.up) {
       out.cells = out.cells.slice(h);
       out.labels = [zero, ...out.labels.slice(h + 1)];
@@ -520,6 +521,7 @@ export default {
       def: LOOK.valueSize,
     },
     { k: 'decimals', g: 'labels', t: 'number', label: 'Décimales des valeurs', min: 0, max: 4 },
+    { k: 'prefix', g: 'labels', t: 'text', label: 'Unité avant la valeur (€, $…)' },
     { k: 'suffix', g: 'labels', t: 'text', label: 'Unité après la valeur (%, M€…)' },
     { k: 'refText', g: 'labels', t: 'text', fmt: 'plain', label: 'Texte des cases de référence', when: hasRef },
     { k: 'pendingText', g: 'labels', t: 'text', fmt: 'plain', label: 'Texte des cases vides (en attente)' },
@@ -768,7 +770,7 @@ export default {
     /* lignes de texte d'une case : valeur (chiffre des graphiques), puis écarts plus petits */
     const linesOf = (c) => {
       if (c.kind === 'pending') return [{ txt: o.pendingText ?? t('en attente'), small: true }];
-      const out = [{ txt: fmt(c.v, loc, dec) + suffix, num: true }];
+      const out = [{ txt: withUnit(o, fmt(c.v, loc, dec)), num: true }];
       if (c.kind === 'ref') {
         const rt = String(o.refText ?? t('référence')).trim();
         if (rt) out.push({ txt: rt, small: true });
@@ -777,7 +779,7 @@ export default {
       if (ref >= 0 && o.showPct !== false && c.pct != null)
         out.push({ txt: signed(c.pct, fmt(Math.abs(c.pct), loc, dec) + pctSign(loc)), small: true });
       if (ref >= 0 && o.showDelta !== false && c.delta != null)
-        out.push({ txt: signed(c.delta, fmt(Math.abs(c.delta), loc, dec) + suffix), small: true });
+        out.push({ txt: signed(c.delta, withUnit(o, fmt(Math.abs(c.delta), loc, dec))), small: true });
       return out;
     };
     const sizeK = SIZE_K[o.valueSize] ?? 1;

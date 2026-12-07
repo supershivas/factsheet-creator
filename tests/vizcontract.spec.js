@@ -388,3 +388,22 @@ test('anneau : décalage vertical (ringY) par rapport aux textes, textes descend
   expect(r.up.cy).toBeCloseTo(r.base.cy, 1);
   expect(r.up.top).toBeGreaterThan(r.base.top + 60);
 });
+
+test('unité avant la valeur (prefix) : écrite telle quelle dans chaque type qui a le champ', async ({ page }) => {
+  await page.goto('/tests/blank.html');
+  await page.addScriptTag({ url: '/tests/entry.bundle.js' });
+  const r = await page.evaluate(() => {
+    const { VIZ_TYPES, renderCtx, defaultDoc } = window.FSTEST;
+    const rc = renderCtx(defaultDoc()).forType('viz');
+    const out = {};
+    for (const [k, ty] of Object.entries(VIZ_TYPES)) {
+      if (!(ty.fields || []).some((f) => f.k === 'prefix')) continue;
+      const o = { ...ty.defaults(), prefix: '¤P', suffix: ' bn', showValues: true, legend: true, showTotal: true, axisValues: true };
+      const txt = ty.render(o, 500, { locale: 'en-GB', rc }).node.textContent;
+      out[k] = /¤P[−+-]?\d[\d.,  ]* bn/.test(txt);
+    }
+    return out;
+  });
+  expect(Object.keys(r).length).toBeGreaterThanOrEqual(11);
+  expect(Object.entries(r).filter(([, ok]) => !ok)).toEqual([]);
+});
