@@ -3,9 +3,11 @@
    dont la topologie vient du modèle (`tableSegments`) et la position de la mise en page réelle (`layoutTable`, appelé par measure()).
    Tout est un vrai élément HTML/SVG : l'export PDF et l'aperçu 3D le lisent tels quels. */
 import { h, richText } from '../render.js';
-import { s } from '../viz/util.js';
+import { s, stripMk } from '../viz/util.js';
 import { fillOf, fgOf, headCount, tableSegments, padOf, ahOf, isNumCol } from './model.js';
 import { prefixOf, parseLine } from '../textstyles.js';
+import { trimZeroDecimals } from './tabular.js';
+import { decimalOf } from '../dataparse.js';
 
 const PX = 96 / 72; // pt → px
 const AV = { top: 'flex-start', center: 'center', bottom: 'flex-end' };
@@ -35,6 +37,13 @@ function padStyle(cl, py, px) {
   return { padding: `${T} ${R} ${B} ${L}`, minHeight: `calc(var(--t-small-lh) + ${T} + ${B})` };
 }
 
+/** Texte affiché d'une cellule : hors en-tête, un nombre rond perd ses décimales nulles (23.0 → 23) ; le texte saisi n'est pas modifié */
+function shown(cl, kind, env) {
+  const text = cl.text || '';
+  if (kind === 'head' || !text || text !== stripMk(text)) return text;
+  return trimZeroDecimals(text, decimalOf((env && env.rc && env.rc.locale) || 'en-GB'));
+}
+
 /** Nœud du tableau, à la largeur de sa colonne */
 export function renderTable(tb, env) {
   const grid = h('div', {
@@ -61,7 +70,7 @@ export function renderTable(tb, env) {
         },
         dataset: { cell: cl.id },
       },
-      richText(styled(cl.text, cl.st), ahOf(tb, cl), cl.adv || null, env),
+      richText(styled(shown(cl, kind, env), cl.st), ahOf(tb, cl), cl.adv || null, env),
     );
     if (cl.ind > 0) el.style.paddingLeft = `calc(${sideCss(cl, 'l', px, 'var(--s2)')} + ${cl.ind} * var(--s3))`; // retrait (niveau 4)
     if (fill !== 'none') el.style.background = `var(--c-${fill})`;

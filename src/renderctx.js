@@ -17,6 +17,7 @@ export function renderCtx(doc) {
     typo: Object.freeze({ fr: !!d.frTypo, ord: !!d.ordinals }), // typographie automatique (inlineMk)
     icons: Array.isArray(d.customIcons) ? d.customIcons : [], // icônes importées du document (customList, iconNode)
     uid: (prefix) => `${prefix}${tag}-${++n}`, // identifiant d'élément SVG (clipPath…)
+    locale: d.locale || 'en-GB', // format des nombres du document (décimales nulles retirées des tableaux)
     look: Object.freeze(lookOf(d.look)), // apparence d'un projet dataviz (couleurs de texte, contours, arrondis) ; vide pour une factsheet
   };
   const ts = Object.freeze(textSetOf(d.textSet));

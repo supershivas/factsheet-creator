@@ -6,6 +6,29 @@ const { openApp, watchErrors, addBundle, DOC_KEY } = require('./helpers');
 /* Tableau (phase 4) : style de paragraphe, couleur, marges, alignements, colonne numérique par cellule ; import CSV / TSV avec aperçu
    (séparateur décimal fr / en-GB) ; export TSV / CSV ; PDF. */
 
+test('nombre rond : décimales nulles retirées à l’affichage, texte saisi intact', async ({ page }) => {
+  await page.goto('/tests/blank.html');
+  const r = await page.evaluate(() => {
+    const X = window.FSTEST.tableTabular,
+      z = (v, d) => X.trimZeroDecimals(v, d);
+    return [
+      z('23.0', '.'),
+      z('23,00', ','),
+      z('12,0 %', ','),
+      z('€ 1,200.00', '.'),
+      z('-4.0', '.'),
+      z('23.5', '.'),
+      z('23.50', '.'),
+      z('1.000', ','),
+      z('abc 0.0', '.'),
+      z('3.0 kg', '.'),
+      z('Note 2.0\nsuite', '.'),
+      z('', '.'),
+    ];
+  });
+  expect(r).toEqual(['23', '23', '12 %', '€ 1,200', '-4', '23.5', '23.50', '1.000', 'abc 0.0', '3 kg', 'Note 2.0\nsuite', '']);
+});
+
 test('modèle : nombres réécrits au format du document, colonne numérique, réparation', async ({ page }) => {
   await page.goto('/tests/blank.html');
   const r = await page.evaluate(() => {

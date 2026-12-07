@@ -26,6 +26,19 @@ function readNumber(raw, from) {
   return { s, v, pre, post, dec, grouped, sign: v < 0 ? '−' : /^\+/.test(core) ? '+' : '' };
 }
 
+/** Nombre rond écrit avec des décimales nulles (« 23.0 », « 12,00 % ») → sans elles (« 23 », « 12 % ») ; tout autre texte (libellé
+    devant le nombre, unité de plus de 4 signes, plusieurs lignes) est rendu tel quel.
+    `from` = séparateur décimal du document : « 1.000 » reste un millier quand le point regroupe les milliers. */
+export function trimZeroDecimals(raw, from) {
+  const text = String(raw ?? '');
+  if (!/[.,]0+(?!\d)/.test(text)) return text;
+  const r = readNumber(text, from);
+  if (r.v === null || !r.dec || !Number.isInteger(r.v)) return text;
+  const m = CORE.exec(r.s);
+  if (/\p{L}|\n/u.test(m[1]) || /\n/.test(m[3]) || m[3].trim().length > 4) return text; // « Version 2.0 » : un libellé, pas une valeur
+  return text.replace(r.s, `${m[1]}${m[2].slice(0, -r.dec - 1)}${m[3]}`);
+}
+
 /** Comme `reformatNumber`, mais écrit selon la convention d'une langue du document (`doc.locale`) : séparateur décimal ET regroupement
     des milliers (1,227.5 · 1 227,5 · 1.227,5 · 1227,5 en espagnol), mêmes décimales, regroupement gardé seulement si le texte l'était */
 export function localizeNumber(raw, from, locale) {
