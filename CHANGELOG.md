@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.6.0 — 2026-12-07
+- Deux nouveaux types de dataviz : barres empilées horizontales et barres empilées verticales
+- Valeurs et noms qui ne rentrent pas dans leur segment : reportés hors de la barre avec un trait de repère (mêmes formes que l’anneau), déplaçables à la main dans l’aperçu
+- Barres horizontales empilées : nom de chaque segment sous lui, aligné à sa gauche ; textes reportés au-dessus ou en dessous de la barre
+
 ## 1.5.0 — 2026-12-07
 - Anneau / camembert : forme des traits des libellés (coudé, droit, courbe, à angle droit), angle du coude, courbure et bout du trait (point ou flèche)
 - Chaque trait se règle aussi seul : poignée sur le coude ou au milieu de la courbe dans l’aperçu

@@ -6,6 +6,7 @@ import { parseLine } from '../textstyles.js';
 import bars from './bars.js';
 import iconlist from './iconlist.js';
 import hbars from './hbars.js';
+import { hstack, vstack } from './stack.js';
 import line from './line.js';
 import sunburst from './sunburst.js';
 import bubbles from './bubbles.js';
@@ -26,6 +27,8 @@ export const VIZ_TYPES = {
   donut,
   bars,
   hbars,
+  hstack,
+  vstack,
   heatmap,
   line,
   timeline,

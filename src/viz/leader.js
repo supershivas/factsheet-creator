@@ -8,11 +8,11 @@ const BENDS = { auto: 0, up1: 0.35, up2: 0.8, down1: -0.35, down2: -0.8 };
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 
 /** Champs communs (carte « Accolade et liaison », sous-section « Traits de repère ») ; `when` : condition du type (libellés reliés) */
-export function leaderFields(when = () => true, why = null) {
+export function leaderFields(when = () => true, why = null, defShape = 'elbow') {
   const w = (extra) => (o) => when(o) && extra(o);
   const base = why ? { why } : {};
   return [
-    { k: 'leaderShape', g: 'bracket', t: 'select', label: 'Forme des traits', options: LEADER_SHAPES, def: 'elbow', when, ...base },
+    { k: 'leaderShape', g: 'bracket', t: 'select', label: 'Forme des traits', options: LEADER_SHAPES, def: defShape, when, ...base },
     {
       k: 'leaderAngle',
       g: 'bracket',
@@ -20,7 +20,7 @@ export function leaderFields(when = () => true, why = null) {
       label: 'Angle du coude (se règle aussi par libellé : poignée du coude dans l’aperçu)',
       options: { 30: '30°', 45: '45°', 60: '60°' },
       def: 45,
-      when: w((o) => (o.leaderShape || 'elbow') === 'elbow'),
+      when: w((o) => (o.leaderShape || defShape) === 'elbow'),
       why: 'Choisissez des traits coudés pour régler l’angle du coude.',
     },
     {

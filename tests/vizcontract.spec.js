@@ -10,6 +10,8 @@ const { test, expect } = require('@playwright/test');
 const GAPS = {
   bars: [],
   hbars: [],
+  hstack: [],
+  vstack: [],
   line: [],
   heatmap: [],
   donut: [],

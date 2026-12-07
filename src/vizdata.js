@@ -193,13 +193,15 @@ export function tableAdapter(f, obj, palOpts, SERIES_COLORS, icons) {
       moveIn(series, a, b);
       rows.forEach((r) => {
         if (Array.isArray(r.v)) r.v = order.map((k) => r.v[k]);
-        if (r.colors && typeof r.colors === 'object') {
-          const c = {};
-          order.forEach((k, n) => {
-            if (r.colors[k] != null) c[n] = r.colors[k];
-          });
-          r.colors = c;
-        }
+        for (const key of ['colors', 'lab'])
+          // couleurs et libellés posés à la main (barres empilées), par colonne
+          if (r[key] && typeof r[key] === 'object') {
+            const c = {};
+            order.forEach((k, n) => {
+              if (r[key][k] != null) c[n] = r[key][k];
+            });
+            r[key] = c;
+          }
       });
       const ref = obj.refCol ?? (blank ? '0' : null); // heatmap : référence absente = 1re colonne
       if (ref != null && /^\d+$/.test(String(ref))) obj.refCol = String(order.indexOf(+ref));

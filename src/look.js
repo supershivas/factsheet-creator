@@ -17,12 +17,18 @@ const key = (v) => (typeof v === 'string' && /^[a-z][\w-]*$/.test(v) ? v : '');
 export const PROJECT_OPTS = {
   curveWidth: { values: ['thin', 'medium', 'thick', 'xthick'], fields: { line: 'lineWidth' } },
   pointSize: { values: ['small', 'medium', 'large'], fields: { line: 'pointSize', scatter: 'pointSize' } },
-  barSize: { values: ['thin', 'normal', 'thick'], fields: { bars: 'barSize', hbars: 'barSize' } },
+  barSize: { values: ['thin', 'normal', 'thick'], fields: { bars: 'barSize', hbars: 'barSize', hstack: 'barSize', vstack: 'barSize' } },
   barSpace: { values: ['none', 'tight', 'normal', 'loose'], fields: { bars: 'serSpace', hbars: 'serSpace' } },
-  groupSpace: { values: ['none', 'tight', 'normal', 'loose'], fields: { bars: 'groupSpace', hbars: 'rowSpace' } },
-  barCorners: { values: ['round', 'both', 'square'], fields: { bars: 'corners', hbars: 'corners' } },
-  leaderShape: { values: ['elbow', 'straight', 'curve', 'square'], fields: { donut: 'leaderShape' } },
-  leaderEnd: { values: ['none', 'dot', 'arrow'], fields: { donut: 'leaderEnd' } },
+  groupSpace: {
+    values: ['none', 'tight', 'normal', 'loose'],
+    fields: { bars: 'groupSpace', hbars: 'rowSpace', hstack: 'rowSpace', vstack: 'rowSpace' },
+  },
+  barCorners: { values: ['round', 'both', 'square'], fields: { bars: 'corners', hbars: 'corners', hstack: 'corners', vstack: 'corners' } },
+  leaderShape: {
+    values: ['elbow', 'straight', 'curve', 'square'],
+    fields: { donut: 'leaderShape', hstack: 'leaderShape', vstack: 'leaderShape' },
+  },
+  leaderEnd: { values: ['none', 'dot', 'arrow'], fields: { donut: 'leaderEnd', hstack: 'leaderEnd', vstack: 'leaderEnd' } },
 };
 /** valeurs par défaut du projet pour un type : { champ: valeur } */
 export function projectDefs(look, kind) {
