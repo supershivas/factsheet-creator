@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.2.6 — 2026-12-07
+- Barres verticales : coins « Arrondis aux deux bouts » et rayon des coins réglable (6, 10, 16 px ou demi-cercle)
+- Barres verticales : option « Masquer les libellés des barres »
+
 ## 1.2.5 — 2026-12-07
 - Coins « Arrondis aux deux bouts » : plus de trait de grille au départ ni au bout de la barre
 

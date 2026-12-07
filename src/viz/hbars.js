@@ -40,7 +40,8 @@ import {
   calloutFields,
   calloutValue,
   seriesLegend,
-  radiusOf,
+  cornerRad,
+  CORNER_R_FIELD,
   lineInk,
   pickLine,
 } from './util.js';
@@ -60,8 +61,6 @@ const hPath = (x, y, w, h, r) => {
   r = Math.max(0, Math.min(r, h / 2, w));
   return `M${x},${y}H${x + w - r}A${r},${r} 0 0 1 ${x + w},${y + r}V${y + h - r}A${r},${r} 0 0 1 ${x + w - r},${y + h}H${x}Z`;
 };
-/** rayon des coins : `cornerR` (px, ou `pill` = demi-hauteur), sinon celui du projet */
-const cornerRad = (o, bh, env) => (o.cornerR === 'pill' ? bh / 2 : +o.cornerR > 0 ? +o.cornerR : radiusOf(env));
 /** barre arrondie à gauche (`rl`) et à droite (`rr`) : bouts d'une barre « Arrondis aux deux bouts » */
 const pPath = (x, y, w, h, rl, rr) => {
   rl = Math.max(0, Math.min(rl, h / 2, w / 2));
@@ -167,16 +166,7 @@ export default {
       options: { round: 'Arrondis', both: 'Arrondis aux deux bouts', square: 'Droits' },
       def: 'round',
     },
-    {
-      k: 'cornerR',
-      g: 'dims',
-      t: 'select',
-      label: 'Rayon des coins',
-      options: { '': 'Celui du projet', 6: '6 px', 10: '10 px', 16: '16 px', pill: 'Demi-cercle' },
-      def: '',
-      when: (o) => o.corners !== 'square',
-      why: 'Choisissez des coins arrondis pour régler leur rayon.',
-    },
+    CORNER_R_FIELD,
     {
       k: 'rowSpace',
       g: 'dims',

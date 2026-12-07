@@ -41,7 +41,8 @@ import {
   labelLh,
   drawLabel,
   seriesLegend,
-  radiusOf,
+  cornerRad,
+  CORNER_R_FIELD,
   tagOpt,
   lineInk,
   pickLine,
@@ -56,6 +57,15 @@ const ORIGIN = { grid: false, gridStyle: 'solid', gridTone: 'light', axisValues:
 const barPath = (x, y, w, h, r) => {
   r = Math.max(0, Math.min(r, w / 2, h));
   return `M${x},${y + h}L${x},${y + r}A${r},${r} 0 0 1 ${x + r},${y}L${x + w - r},${y}A${r},${r} 0 0 1 ${x + w},${y + r}L${x + w},${y + h}Z`;
+};
+/** barre arrondie en haut (`rt`) et en bas (`rb`) : bouts d'une barre « Arrondis aux deux bouts » */
+const vPath = (x, y, w, h, rt, rb) => {
+  rb = Math.max(0, Math.min(rb, w / 2, h / 2));
+  rt = Math.max(0, Math.min(rt, w / 2, h - rb));
+  return (
+    `M${x},${y + h - rb}V${y + rt}A${rt},${rt} 0 0 1 ${x + rt},${y}H${x + w - rt}A${rt},${rt} 0 0 1 ${x + w},${y + rt}` +
+    `V${y + h - rb}A${rb},${rb} 0 0 1 ${x + w - rb},${y + h}H${x + rb}A${rb},${rb} 0 0 1 ${x},${y + h - rb}Z`
+  );
 };
 
 export default {
@@ -149,9 +159,10 @@ export default {
       g: 'dims',
       t: 'select',
       label: 'Coins des barres',
-      options: { round: 'Arrondis', square: 'Droits' },
+      options: { round: 'Arrondis', both: 'Arrondis aux deux bouts', square: 'Droits' },
       def: 'round',
     },
+    CORNER_R_FIELD,
     {
       k: 'groupSpace',
       g: 'dims',
@@ -176,7 +187,15 @@ export default {
       t: 'bool',
       label: 'Valeurs dans les barres (si elles rentrent)',
     },
-    { k: 'labelIn', g: 'labels', t: 'bool', label: 'Libellés dans les barres (au pied de la barre)' },
+    { k: 'hideLabels', g: 'labels', t: 'bool', label: 'Masquer les libellés des barres' },
+    {
+      k: 'labelIn',
+      g: 'labels',
+      t: 'bool',
+      label: 'Libellés dans les barres (au pied de la barre)',
+      when: (o) => !o.hideLabels,
+      why: 'Désactivez « Masquer les libellés des barres » pour les écrire dans les barres.',
+    },
     {
       k: 'decimals',
       g: 'labels',
@@ -222,7 +241,7 @@ export default {
     const xc = W - (co ? VIZ.calloutW : 0); // début de la zone de l'accolade
     const hasIcons = rows.some((r) => r.icon && r.icon !== 'none'),
       iconSz = 33,
-      catH0 = (o.labelIn || !rows.some((r) => String(r.label || '').trim()) ? 6 : VIZ.catH) + (hasIcons ? iconSz + 6 : 0);
+      catH0 = (o.labelIn || o.hideLabels || !rows.some((r) => String(r.label || '').trim()) ? 6 : VIZ.catH) + (hasIcons ? iconSz + 6 : 0);
     const capPx = pxOf(T.caption.size),
       numPx = pxOf(T.captionNum.size);
     const ref = refVal(o),
@@ -249,8 +268,9 @@ export default {
     /* graduations : grille et valeurs de l'axe (à gauche, la réserve décale le graphique) */
     const axV = !!o.axisValues,
       grid = gridOn(o),
-      base = o.baseline ?? ORIGIN.baseline,
-      square = o.corners === 'square'; // coins droits (def : arrondis)
+      square = o.corners === 'square', // coins droits (def : arrondis)
+      both = o.corners === 'both', // arrondis aux deux bouts : pas de ligne de base sous le bout arrondi
+      base = (o.baseline ?? ORIGIN.baseline) && !both;
     const tk = grid || axV ? ticks(0, max, gridN(o, 5)) : null,
       tickTxt = (v) => tickFmt(v, tk, env.locale, o.decimals) + suffix;
     const px0 = axV ? Math.max(0, ...tk.out.map((v) => mw(tickTxt(v), 400, SANS, capPx))) + 8 : 0;
@@ -260,13 +280,14 @@ export default {
     const labLh = labelLh(capPx),
       stOf = rows.map((r) => styleOf(o, r)),
       richOf = (i) => needsRich(rows[i].label, stOf[i]),
-      catLines = o.labelIn
-        ? []
-        : rows.map((r, i) =>
-            richOf(i)
-              ? styledLines(r.label, stOf[i], capPx, T.caption.weight, Math.max(10, slot - 3))
-              : wrapLabel(r.label, T.caption.weight, capPx, Math.max(10, slot - 3)),
-          ),
+      catLines =
+        o.labelIn || o.hideLabels
+          ? []
+          : rows.map((r, i) =>
+              richOf(i)
+                ? styledLines(r.label, stOf[i], capPx, T.caption.weight, Math.max(10, slot - 3))
+                : wrapLabel(r.label, T.caption.weight, capPx, Math.max(10, slot - 3)),
+            ),
       linesH = (l, i) => (richOf(i) ? l.reduce((a, x) => a + x.lh, 0) : l.length * labLh),
       catMore = Math.max(0, ...catLines.map((l, i) => linesH(l, i) - labLh)),
       catH = catH0 + catMore;
@@ -298,7 +319,8 @@ export default {
     if (tk)
       tk.out.forEach((v) => {
         const y = yOf(v);
-        if (grid && !(base && v === 0)) svg.append(gridLine(o, px0, y, x1, y, env));
+        /* arrondis aux deux bouts : ni trait au départ ni au bout de l'échelle, qui dépasseraient des bouts arrondis */
+        if (grid && !((base || both) && v === 0) && !(both && v >= max)) svg.append(gridLine(o, px0, y, x1, y, env));
         if (axV) svg.append(s('text', { x: px0 - 6, y: y + 0.33 * capPx, 'text-anchor': 'end', 'font-size': capPx }, tickTxt(v)));
       });
     if (base)
@@ -378,11 +400,17 @@ export default {
       cb.draw(svg, tx, Math.max(0, midY - cb.h / 2), env);
     }
 
-    const bar = (x, y, h, color, round, j, i) =>
+    /* round : bout haut arrondi (dernier segment) ; foot : bout bas arrondi (« Arrondis aux deux bouts », 1er segment) */
+    const bar = (x, y, h, color, round, j, i, foot = both) =>
       s('path', {
         'data-color': env.ui ? `rows.${i}.colors.${j}` : null,
         'data-color-base': env.ui ? `series.${j}.color` : null,
-        d: round && !square ? barPath(x, y, bw, Math.max(h, 0.0001), radiusOf(env)) : `M${x},${y}h${bw}v${h}h${-bw}Z`,
+        d:
+          foot && !square
+            ? vPath(x, y, bw, Math.max(h, 0.0001), round ? cornerRad(o, bw, env) : 0, cornerRad(o, bw, env))
+            : round && !square
+              ? barPath(x, y, bw, Math.max(h, 0.0001), cornerRad(o, bw, env))
+              : `M${x},${y}h${bw}v${h}h${-bw}Z`,
         fill: colorRef(color),
         ...lineAttrs(o, env),
         'stroke-linejoin': 'round',
@@ -396,7 +424,7 @@ export default {
           const y0 = yOf(acc + v),
             h = yOf(acc) - y0;
           acc += v;
-          svg.append(bar(barX[i][j], y0, h, elColor(r, j, sr), j === series.length - 1 || acc >= total(r), j, i));
+          svg.append(bar(barX[i][j], y0, h, elColor(r, j, sr), j === series.length - 1 || acc >= total(r), j, i, both && acc === v));
         });
       } else
         series.forEach((sr, j) => {
@@ -440,7 +468,7 @@ export default {
           inValue.add(i + ':' + j);
         }
       }
-      if (o.labelIn && j === 0 && rows[i].label) {
+      if (o.labelIn && !o.hideLabels && j === 0 && rows[i].label) {
         const f = fitIn(rows[i].label, T.caption.weight, SANS, capPx);
         if (bot - top >= f.size + 2) {
           svg.append(
@@ -503,7 +531,7 @@ export default {
             inValue.has(i + ':' + j) ? null : valText(barX[i][j] + bw / 2, yOf(numVal(r, j)) - 3, numVal(r, j), i, j),
           );
       });
-    if (!o.labelIn)
+    if (!o.labelIn && !o.hideLabels)
       catLines.forEach((lines, i) => {
         const x = px0 + slot * (i + 0.5),
           top = baseY + (catH0 - VIZ.catH) + VIZ.catH / 2 + 1 - labLh / 2; // 1re ligne à sa place d'origine, les suivantes dessous

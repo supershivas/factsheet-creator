@@ -1249,6 +1249,9 @@ const EN = {
   Arrondis: 'Rounded',
   'Arrondis aux deux bouts': 'Rounded at both ends',
   'Rayon des coins': 'Corner radius',
+  'Masquer les libellés des barres': 'Hide bar labels',
+  'Désactivez « Masquer les libellés des barres » pour les écrire dans les barres.':
+    'Turn off “Hide bar labels” to write them inside the bars.',
   'Celui du projet': 'Project default',
   'Demi-cercle': 'Semicircle',
   'Choisissez des coins arrondis pour régler leur rayon.': 'Choose rounded corners to set their radius.',

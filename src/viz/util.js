@@ -1030,6 +1030,19 @@ export const radiusOf = (env) => {
   const r = env && env.rc && env.rc.look ? env.rc.look.radius : null;
   return r == null ? VIZ.barRadius : r;
 };
+/** rayon des coins d'une barre d'épaisseur `bw` : `cornerR` (px, ou `pill` = demi-épaisseur), sinon celui du projet */
+export const cornerRad = (o, bw, env) => (o.cornerR === 'pill' ? bw / 2 : +o.cornerR > 0 ? +o.cornerR : radiusOf(env));
+/** champ « Rayon des coins » des barres (lu par `cornerRad`) */
+export const CORNER_R_FIELD = {
+  k: 'cornerR',
+  g: 'dims',
+  t: 'select',
+  label: 'Rayon des coins',
+  options: { '': 'Celui du projet', 6: '6 px', 10: '10 px', 16: '16 px', pill: 'Demi-cercle' },
+  def: '',
+  when: (o) => o.corners !== 'square',
+  why: 'Choisissez des coins arrondis pour régler leur rayon.',
+};
 export const LINE_FIELD = {
   k: 'lineWidth',
   g: 'dims',
