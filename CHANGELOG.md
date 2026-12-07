@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.2.8 — 2026-12-07
+- Projets dataviz : « Coins des barres » (arrondis, arrondis aux deux bouts, droits) se règle pour toutes les barres du projet, catégorie Formes
+
 ## 1.2.7 — 2026-12-07
 - « Masquer les libellés » aussi pour les barres horizontales, les courbes (axe horizontal), les pictogrammes et le sankey (noms des nœuds)
 

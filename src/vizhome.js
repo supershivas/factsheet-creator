@@ -58,6 +58,7 @@ const SHAPE_OPTS = {
   barSize: ['Épaisseur des barres', { thin: 'Fine', normal: 'Normale', thick: 'Épaisse' }, 'chart-bar'],
   barSpace: ['Espace entre les barres d’un groupe', { none: 'Aucun', tight: 'Réduit', normal: 'Normal', loose: 'Large' }, 'space'],
   groupSpace: ['Espace entre les groupes de barres', { none: 'Aucun', tight: 'Réduit', normal: 'Normal', loose: 'Large' }, 'columns'],
+  barCorners: ['Coins des barres', { round: 'Arrondis', both: 'Arrondis aux deux bouts', square: 'Droits' }, 'border-radius'],
 };
 
 export function openProjectHome(api) {
@@ -500,7 +501,7 @@ export function openProjectHome(api) {
         sub('Courbes et points'),
         ...['curveWidth', 'pointSize'].map(shapeRow),
         sub('Barres'),
-        ...['barSize', 'barSpace', 'groupSpace'].map(shapeRow),
+        ...['barSize', 'barSpace', 'groupSpace', 'barCorners'].map(shapeRow),
       ];
       function shapeRow(k) {
         const [label, opts, icon] = SHAPE_OPTS[k];
