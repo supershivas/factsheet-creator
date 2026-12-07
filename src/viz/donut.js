@@ -1,6 +1,7 @@
 /* Anneau : segments proportionnels, total au centre (Source Serif 4),
    libellés autour de l'anneau avec traits de repère (colonnes larges)
    ou en légende sous l'anneau (colonnes étroites). Logique reprise de donut-export. */
+import { leaderFields, leaderGeom, leaderDrag, leaderEndNode, leaderHandleNode, clearLeader } from './leader.js';
 import { VIZ, TYPE } from '../tokens.js';
 import {
   s,
@@ -43,6 +44,7 @@ function clearManual(o) {
     delete g.pin;
     delete g.anchorT;
     delete g.side;
+    clearLeader(g);
   });
 }
 const norm = (a) => ((a % 360) + 360) % 360;
@@ -547,6 +549,10 @@ const DONUT = {
         none: 'Aucun (anneau seul)',
       },
     },
+    ...leaderFields(
+      (o) => o.layout !== 'legend' && o.layout !== 'none',
+      'Placez les libellés autour de l’anneau pour régler leurs traits.',
+    ),
     { k: 'linkExtra', g: 'bracket', t: 'number', label: 'Trait de liaison : longueur au-delà de la colonne (px)', min: 0, max: 120 },
     {
       k: 'linkColor',
@@ -721,6 +727,18 @@ const DONUT = {
           },
           end() {
             api.ui.drag = null;
+            api.redraw();
+          },
+        };
+      }
+      if (hit.kind === 'leader') {
+        const it = meta.items.find((x) => x.i === hit.i);
+        if (!it || !it.geo) return null;
+        return {
+          move(pt) {
+            if (!moved && dist(pt) < 2) return;
+            moved = true;
+            Object.assign(seg, leaderDrag(it.geo, it.P, it.E, pt) || {});
             api.redraw();
           },
         };
@@ -1203,20 +1221,21 @@ const DONUT = {
         x = right ? W - wR : 0,
         ly = it.top + it.lh0 / 2;
       const E = { x: right ? x - VIZ.leaderGap : x + it.first + VIZ.leaderGap, y: ly };
-      const dy = ly - it.P.y;
-      let dx = Math.abs(dy);
-      const roomX = Math.abs(E.x - it.P.x) - 3;
-      if (dx > roomX) dx = Math.max(0, roomX);
-      const K = Math.abs(dy) < 0.05 ? null : { x: it.P.x + it.side * dx, y: it.P.y + Math.sign(dy) * dx };
+      /* trait de repère : forme commune (`leader.js`), surchargée par libellé (poignée du coude ou de la courbe) */
+      const geo = leaderGeom(it.P, E, it.side, o, it.p.g, right ? E.x : x + widthOf(it.side) + VIZ.leaderGap);
+      it.E = E;
+      it.geo = geo;
       svg.append(
         s('path', {
-          d: `M${it.P.x},${it.P.y}${K ? `L${K.x},${K.y}` : ''}L${E.x},${E.y}`,
+          d: geo.d,
           fill: 'none',
           stroke: 'currentColor',
           'stroke-width': SW,
           'stroke-linejoin': 'round',
         }),
       );
+      const tip = leaderEndNode(it.P, geo.dir, o, SW);
+      if (tip) svg.append(tip);
       svg.append(drawRich(it.lines, x, it.top));
       it.x = x;
     }
@@ -1241,6 +1260,8 @@ const DONUT = {
         );
       }
       const si = items.find((it) => idxOf(it.p.g) === sel);
+      const lh = si && leaderHandleNode(si.geo, `leader:${sel}`, ORANGE);
+      if (lh) svg.append(lh);
       if (si)
         svg.append(
           s('circle', {
@@ -1280,7 +1301,16 @@ const DONUT = {
         labelW,
         span,
         gaps: { '-1': cx - D / 2 - wL, 1: W - wR - (cx + D / 2) }, // marges effectives (px), point de départ du glisser
-        items: items.map((it) => ({ i: idxOf(it.p.g), top: it.top, h: it.h, x: it.x, P: it.P, autoSide: it.autoSide })),
+        items: items.map((it) => ({
+          i: idxOf(it.p.g),
+          top: it.top,
+          h: it.h,
+          x: it.x,
+          P: it.P,
+          E: it.E,
+          geo: it.geo,
+          autoSide: it.autoSide,
+        })),
       },
     };
   },

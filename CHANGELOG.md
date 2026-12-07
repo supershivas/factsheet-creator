@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.5.0 — 2026-12-07
+- Anneau / camembert : forme des traits des libellés (coudé, droit, courbe, à angle droit), angle du coude, courbure et bout du trait (point ou flèche)
+- Chaque trait se règle aussi seul : poignée sur le coude ou au milieu de la courbe dans l’aperçu
+- Projets dataviz : forme et bout des traits réglables pour tout le projet (catégorie Formes)
+
 ## 1.4.0 — 2026-12-07
 - Dataviz : nouveau champ « Unité avant la valeur » (ex. € avant, billion après), écrit exactement comme saisi
 

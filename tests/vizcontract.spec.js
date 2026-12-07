@@ -407,3 +407,42 @@ test('unité avant la valeur (prefix) : écrite telle quelle dans chaque type qu
   expect(Object.keys(r).length).toBeGreaterThanOrEqual(11);
   expect(Object.entries(r).filter(([, ok]) => !ok)).toEqual([]);
 });
+
+test('traits de repère de l’anneau : 4 formes, bout du trait, réglage par libellé (poignée)', async ({ page }) => {
+  await page.goto('/tests/blank.html');
+  await page.addScriptTag({ url: '/tests/entry.bundle.js' });
+  const r = await page.evaluate(() => {
+    const { VIZ_TYPES, renderCtx, defaultDoc } = window.FSTEST;
+    const rc = renderCtx(defaultDoc()).forType('viz');
+    const D = VIZ_TYPES.donut;
+    const draw = (extra, segExtra) => {
+      const o = { ...D.defaults(), layout: 'around', ...extra };
+      if (segExtra) o.segments = o.segments.map((g, i) => (i === 1 ? { ...g, ...segExtra } : g));
+      const node = D.render(o, 700, { locale: 'en-GB', rc }).node;
+      return {
+        d: [...node.querySelectorAll('path[fill="none"][stroke="currentColor"]')].map((p) => p.getAttribute('d')),
+        filled: node.querySelectorAll('path[fill="currentColor"]').length,
+        dots: node.querySelectorAll('circle[fill="currentColor"]').length,
+      };
+    };
+    return {
+      elbow: draw({}),
+      straight: draw({ leaderShape: 'straight' }),
+      curve: draw({ leaderShape: 'curve' }),
+      square: draw({ leaderShape: 'square' }),
+      arrow: draw({ leaderEnd: 'arrow' }),
+      dot: draw({ leaderEnd: 'dot' }),
+      perLabel: draw({}, { leaderAngle: 20 }),
+    };
+  });
+  const n = r.elbow.d.length;
+  expect(n).toBeGreaterThan(2);
+  expect(r.curve.d.every((d) => /C/.test(d))).toBe(true);
+  expect(r.straight.d.join()).not.toEqual(r.elbow.d.join());
+  expect(r.square.d.join()).not.toEqual(r.elbow.d.join());
+  expect(r.elbow.filled).toBe(0); // pas de flèche par défaut
+  expect(r.arrow.filled).toBe(n);
+  expect(r.dot.dots).toBe(n);
+  // réglage d'un seul libellé : un seul trait change
+  expect(r.perLabel.d.filter((d, i) => d !== r.elbow.d[i]).length).toBe(1);
+});

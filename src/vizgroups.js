@@ -28,7 +28,7 @@ export const FIELD_ORDER = [
   'refLine', 'refValue', 'refAvg', 'refLineX', 'refX', 'refAvgX', 'refTextX', 'refLineY', 'refY', 'refAvgY', 'refTextY',
   // Étiquettes
   'legend', 'legendPos', 'legendNote', 'legendNoteText', 'showPercent', 'segValues', 'segDecimals', 'segPrefix', 'segSuffix', 'showValues', 'stackValues', 'showPct', 'showDelta', 'valuesIn', 'hideLabels', 'labelIn', 'showLabels', 'groupLabels', 'showDates', 'showTotal',
-  'cmpLegend', 'cmpTitle1', 'cmpTitle2', 'layout', 'leading', 'totalTpl', 'refText', 'pendingText', 'decimals', 'prefix', 'suffix',
+  'cmpLegend', 'cmpTitle1', 'cmpTitle2', 'layout', 'leading', 'totalTpl', 'refText', 'pendingText', 'decimals', 'prefix', 'suffix', 'leaderShape', 'leaderAngle', 'leaderBend', 'leaderEnd',
   // (suite des Étiquettes) styles de paragraphe des libellés, place et passage à la ligne des noms et en-têtes.
   // La carte Textes ne porte que les textes : le style des libellés se règle dans l'aperçu (viz/labelstyle.js).
   'labelTitle', 'labelText', 'cmpTitleStyle', 'totalStyle', 'nameWidth', 'nameWrap', 'nameAlign', 'headWrap',
@@ -71,6 +71,7 @@ export const SUBS = {
   ref: 'Ligne de référence',
   rownames: 'Noms des lignes',
   colheads: 'En-têtes de colonnes',
+  leaders: 'Traits de repère',
 };
 const SUB_OF = {
   legend: 'legend', legendPos: 'legend', legendNote: 'legend', legendNoteText: 'legend', showPercent: 'legend',
@@ -82,6 +83,7 @@ const SUB_OF = {
   axisValues: 'axis', baseline: 'axis', baseWidth: 'axis', xTitle: 'axis', yTitle: 'axis', showRowNames: 'axis', showColNames: 'axis',
   zero: 'scale', zeroX: 'scale', zeroY: 'scale', scaleMax: 'scale', gridCount: 'scale',
   refLine: 'ref', refValue: 'ref', refAvg: 'ref', refLineX: 'ref', refX: 'ref', refAvgX: 'ref', refTextX: 'ref',
+  leaderShape: 'leaders', leaderAngle: 'leaders', leaderBend: 'leaders', leaderEnd: 'leaders',
   refLineY: 'ref', refY: 'ref', refAvgY: 'ref', refTextY: 'ref',
 }; // prettier-ignore
 const SUB_RANK = Object.keys(SUBS);

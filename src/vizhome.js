@@ -59,6 +59,8 @@ const SHAPE_OPTS = {
   barSpace: ['Espace entre les barres d’un groupe', { none: 'Aucun', tight: 'Réduit', normal: 'Normal', loose: 'Large' }, 'space'],
   groupSpace: ['Espace entre les groupes de barres', { none: 'Aucun', tight: 'Réduit', normal: 'Normal', loose: 'Large' }, 'columns'],
   barCorners: ['Coins des barres', { round: 'Arrondis', both: 'Arrondis aux deux bouts', square: 'Droits' }, 'border-radius'],
+  leaderShape: ['Forme des traits', { elbow: 'Coudé', straight: 'Droit', curve: 'Courbe', square: 'À angle droit' }, 'line'],
+  leaderEnd: ['Bout du trait (côté élément)', { none: 'Aucun', dot: 'Point', arrow: 'Flèche' }, 'arrow-narrow-left'],
 };
 
 export function openProjectHome(api) {
@@ -502,6 +504,8 @@ export function openProjectHome(api) {
         ...['curveWidth', 'pointSize'].map(shapeRow),
         sub('Barres'),
         ...['barSize', 'barSpace', 'groupSpace', 'barCorners'].map(shapeRow),
+        sub('Traits de repère'),
+        ...['leaderShape', 'leaderEnd'].map(shapeRow),
       ];
       function shapeRow(k) {
         const [label, opts, icon] = SHAPE_OPTS[k];

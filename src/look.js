@@ -3,7 +3,7 @@ import { TYPE } from './tokens.js';
    { text: { all, section, subsection, body, caption, captionNum, source, figure } (clés de couleur, vide = couleur du texte),
      stroke (clé de couleur des contours des formes, vide = couleur du texte), lineWidth (contour par défaut : none | thin | medium | thick),
      radius (arrondi des coins en px, null = celui du gabarit),
-     curveWidth, pointSize, barSize, barSpace, groupSpace, barCorners (réglages par défaut des courbes, points et barres : voir `PROJECT_OPTS`),
+     curveWidth, pointSize, barSize, barSpace, groupSpace, barCorners, leaderShape, leaderEnd (réglages par défaut des courbes, points et barres : voir `PROJECT_OPTS`),
      exp: { format, unit, dpi, head, margin, width } (export par défaut des dataviz du projet, vizexport.js ; `width` = largeur des
      nouvelles dataviz, px) }.
    Un document de factsheet n'a pas de `look` : rien ne change. Un réglage posé sur une dataviz (contour…) garde la priorité. */
@@ -21,6 +21,8 @@ export const PROJECT_OPTS = {
   barSpace: { values: ['none', 'tight', 'normal', 'loose'], fields: { bars: 'serSpace', hbars: 'serSpace' } },
   groupSpace: { values: ['none', 'tight', 'normal', 'loose'], fields: { bars: 'groupSpace', hbars: 'rowSpace' } },
   barCorners: { values: ['round', 'both', 'square'], fields: { bars: 'corners', hbars: 'corners' } },
+  leaderShape: { values: ['elbow', 'straight', 'curve', 'square'], fields: { donut: 'leaderShape' } },
+  leaderEnd: { values: ['none', 'dot', 'arrow'], fields: { donut: 'leaderEnd' } },
 };
 /** valeurs par défaut du projet pour un type : { champ: valeur } */
 export function projectDefs(look, kind) {
