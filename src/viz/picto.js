@@ -306,6 +306,7 @@ function make(variant) {
         options: { faded: 'Estompés', outline: 'Contour seul' },
         def: 'faded',
       },
+      { k: 'hideLabels', g: 'labels', t: 'bool', label: 'Masquer les libellés' },
       { k: 'showValues', g: 'labels', t: 'bool', label: 'Afficher les valeurs' },
       { k: 'decimals', g: 'labels', t: 'number', label: 'Décimales des valeurs', min: 0, max: 4 },
       { k: 'suffix', g: 'labels', t: 'text', label: 'Unité après la valeur (%, M€…)' },
@@ -371,28 +372,33 @@ function make(variant) {
         return { node: v };
       }
       /* libellé de la ligne i : style de tous les libellés puis le sien (`rows[i].st`), cliquable dans l'éditeur */
+      const noLab = !!o.hideLabels; // libellés masqués : ni texte ni place réservée
       const label = (i, x, y, maxW, anchor = 'start') =>
-        labelNode({
-          env,
-          o,
-          item: (o.rows || [])[i],
-          path: `rows.${i}`,
-          text: rows[i].label,
-          x,
-          yMid: y,
-          maxW,
-          anchor,
-          basePx: capPx,
-          weight: T.caption.weight,
-          minK: 0.7,
-          plain: () => {
-            const f = fitText(rows[i].label, T.caption.weight, SANS, capPx, maxW, 0.7);
-            return s('text', { x, y: y + 0.33 * f.size, 'text-anchor': anchor, 'font-size': f.size }, f.text);
-          },
-        });
+        noLab
+          ? s('g')
+          : labelNode({
+              env,
+              o,
+              item: (o.rows || [])[i],
+              path: `rows.${i}`,
+              text: rows[i].label,
+              x,
+              yMid: y,
+              maxW,
+              anchor,
+              basePx: capPx,
+              weight: T.caption.weight,
+              minK: 0.7,
+              plain: () => {
+                const f = fitText(rows[i].label, T.caption.weight, SANS, capPx, maxW, 0.7);
+                return s('text', { x, y: y + 0.33 * f.size, 'text-anchor': anchor, 'font-size': f.size }, f.text);
+              },
+            });
 
       if (variant === 'rows') {
-        const labW = Math.min(W * 0.35, Math.max(0, ...rows.map((r) => mw(r.label, T.caption.weight, SANS, capPx))) + VIZ.iconGap),
+        const labW = noLab
+            ? 0
+            : Math.min(W * 0.35, Math.max(0, ...rows.map((r) => mw(r.label, T.caption.weight, SANS, capPx))) + VIZ.iconGap),
           valW = o.showValues ? mw(val(1000), 700, '"Source Serif 4", serif', numPx) + 6 : 0;
         const span = Math.max(40, W - labW - valW),
           maxN = Math.max(1, ...rows.map((r) => Math.ceil(r.value / per)));
@@ -435,7 +441,7 @@ function make(variant) {
           maxN = Math.max(1, ...rows.map((r) => Math.ceil(r.value / per)));
         const top = o.showValues ? numPx * 1.5 : 0,
           stackH = maxN * (sz + G) - G,
-          labH = capPx * 2.6;
+          labH = noLab ? 0 : capPx * 2.6;
         const H = top + stackH + 6 + labH,
           svg = mk(H);
         rows.forEach((r, i) => {
@@ -453,7 +459,7 @@ function make(variant) {
       if (variant === 'single_v') {
         const cw = W / rows.length,
           top = o.showValues ? numPx * 1.6 : 0,
-          labH = capPx * 2.2;
+          labH = noLab ? 0 : capPx * 2.2;
         const H = heightOf(o, W, env, null, '3:2'),
           box = Math.max(24, H - top - labH - 6),
           sz = Math.min(box, cw - 12),
@@ -469,7 +475,9 @@ function make(variant) {
         return { node: svg };
       }
       /* single_h : un pictogramme par ligne, rempli de gauche à droite */
-      const labW = Math.min(W * 0.32, Math.max(0, ...rows.map((r) => mw(r.label, T.caption.weight, SANS, capPx))) + VIZ.iconGap),
+      const labW = noLab
+          ? 0
+          : Math.min(W * 0.32, Math.max(0, ...rows.map((r) => mw(r.label, T.caption.weight, SANS, capPx))) + VIZ.iconGap),
         valW = o.showValues ? mw(val(1000), 700, '"Source Serif 4", serif', numPx) + 6 : 0;
       const H = heightOf(o, W, env, null, '3:2'),
         rh = Math.max(24, (H - (rows.length - 1) * 9) / rows.length),

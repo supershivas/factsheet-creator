@@ -1250,6 +1250,11 @@ const EN = {
   'Arrondis aux deux bouts': 'Rounded at both ends',
   'Rayon des coins': 'Corner radius',
   'Masquer les libellés des barres': 'Hide bar labels',
+  'Masquer les libellés de l’axe horizontal': 'Hide horizontal axis labels',
+  'Masquer les libellés': 'Hide labels',
+  'Masquer les noms des nœuds': 'Hide node names',
+  'Désactivez « Libellés dans les barres » et « Masquer les libellés des barres » pour régler leur largeur.':
+    'Turn off “Labels inside bars” and “Hide bar labels” to set their width.',
   'Désactivez « Masquer les libellés des barres » pour les écrire dans les barres.':
     'Turn off “Hide bar labels” to write them inside the bars.',
   'Celui du projet': 'Project default',

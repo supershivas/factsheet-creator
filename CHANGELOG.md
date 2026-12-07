@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.2.7 — 2026-12-07
+- « Masquer les libellés » aussi pour les barres horizontales, les courbes (axe horizontal), les pictogrammes et le sankey (noms des nœuds)
+
 ## 1.2.6 — 2026-12-07
 - Barres verticales : coins « Arrondis aux deux bouts » et rayon des coins réglable (6, 10, 16 px ou demi-cercle)
 - Barres verticales : option « Masquer les libellés des barres »

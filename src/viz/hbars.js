@@ -183,7 +183,15 @@ export default {
       options: { none: 'Aucun', tight: 'Réduit', normal: 'Normal', loose: 'Large' },
       def: 'normal',
     },
-    { k: 'labelIn', g: 'labels', t: 'bool', label: 'Libellés dans les barres' },
+    { k: 'hideLabels', g: 'labels', t: 'bool', label: 'Masquer les libellés des barres' },
+    {
+      k: 'labelIn',
+      g: 'labels',
+      t: 'bool',
+      label: 'Libellés dans les barres',
+      when: (o) => !o.hideLabels,
+      why: 'Désactivez « Masquer les libellés des barres » pour les écrire dans les barres.',
+    },
     {
       k: 'nameWidth',
       g: 'labels',
@@ -191,8 +199,8 @@ export default {
       label: 'Largeur des libellés (se règle aussi en tirant le trait entre libellés et barres)',
       options: NAME_W_OPTIONS,
       def: 'auto',
-      when: (o) => !o.labelIn,
-      why: 'Désactivez « Libellés dans les barres » pour régler leur largeur.',
+      when: (o) => !o.labelIn && !o.hideLabels,
+      why: 'Désactivez « Libellés dans les barres » et « Masquer les libellés des barres » pour régler leur largeur.',
     },
     {
       k: 'valuesIn',
@@ -277,6 +285,8 @@ export default {
     },
   },
   render(o, W, env) {
+    /* libellés masqués : rendu d'une copie aux libellés vides (la barre part du bord gauche) ; l'icône de la ligne reste */
+    if (o.hideLabels) o = { ...o, labelIn: false, nameWidth: 'auto', rows: (o.rows || []).map((r) => ({ ...r, label: '' })) };
     if (o.style === 'panels') return renderPanels(o, W, env);
     const T = typeIn(env); // styles du document (menu Texte)
     const legIn = o.legendPos === 'inside' || o.legendIn; // noms des séries écrits dans les barres (legendIn : ancien réglage)
@@ -656,7 +666,9 @@ function renderPanels(o, W, env) {
   const share = NAME_W.includes(+o.nameWidth) ? +o.nameWidth / 100 : 0;
   const labW = share
     ? Math.max(icW + VIZ.iconGap + 20, W * share)
-    : Math.min(W * 0.4, Math.max(0, ...rows.map(natW)) + VIZ.iconGap * 2) + icW;
+    : rows.some((r) => stripMk(r.label || '').trim())
+      ? Math.min(W * 0.4, Math.max(0, ...rows.map(natW)) + VIZ.iconGap * 2) + icW
+      : icW; // aucun libellé : les panneaux partent du bord gauche
   const labLh = labelLh(capPx),
     labMax = Math.max(10, labW - icW - VIZ.iconGap * 2),
     labLines = rows.map((r, i) =>

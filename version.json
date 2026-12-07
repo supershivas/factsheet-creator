@@ -1,8 +1,7 @@
 {
-  "version": "1.2.6",
+  "version": "1.2.7",
   "date": "2026-12-07",
   "changes": [
-    "Barres verticales : coins « Arrondis aux deux bouts » et rayon des coins réglable (6, 10, 16 px ou demi-cercle)",
-    "Barres verticales : option « Masquer les libellés des barres »"
+    "« Masquer les libellés » aussi pour les barres horizontales, les courbes (axe horizontal), les pictogrammes et le sankey (noms des nœuds)"
   ]
 }

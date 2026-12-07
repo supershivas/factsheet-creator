@@ -178,6 +178,7 @@ export default {
       def: LOOK.pointSize,
     },
     { k: 'zero', g: 'axes', t: 'bool', label: 'Axe vertical démarrant à zéro' },
+    { k: 'hideLabels', g: 'labels', t: 'bool', label: 'Masquer les libellés de l’axe horizontal' },
     { k: 'legend', g: 'labels', t: 'bool', label: 'Afficher la légende' },
     {
       k: 'legendPos',
@@ -232,8 +233,9 @@ export default {
       brk = rows.map((r) => /\n|\u2028/.test(String(r.label || ''))),
       multi = rows.map((r, i) => (brk[i] ? styledLines(r.label, styleOf(o, r), capPx, T.caption.weight, 1e6) : null)),
       hOf = (l) => l.reduce((a, x) => a + x.lh, 0),
-      catMore = Math.max(0, ...multi.map((l) => (l ? hOf(l) - labLh : 0)));
-    const baseY = H - (legend ? VIZ.legendGap + VIZ.legendH : 0) - VIZ.catH - catMore - xT,
+      catMore = o.hideLabels ? 0 : Math.max(0, ...multi.map((l) => (l ? hOf(l) - labLh : 0))),
+      catH = o.hideLabels ? 6 : VIZ.catH; // libellés masqués : la place revient au graphique
+    const baseY = H - (legend ? VIZ.legendGap + VIZ.legendH : 0) - catH - catMore - xT,
       top = (o.showValues ? VIZ.plotTop : 0) + R + yT,
       plotH = baseY - top - R;
     const ref = refVal(o),
@@ -294,7 +296,7 @@ export default {
             'text',
             {
               x: (px0 + PW) / 2,
-              y: baseY + VIZ.catH + catMore + capPx * 1.2,
+              y: baseY + catH + catMore + capPx * 1.2,
               'text-anchor': 'middle',
               'font-size': capPx,
               'font-weight': 700,
@@ -377,6 +379,7 @@ export default {
       }),
     );
     rows.forEach((r, i) => {
+      if (o.hideLabels) return;
       const plain = () => {
         const f = fitText(r.label || '', T.caption.weight, SANS, capPx, slot - 3, 0.6);
         return s(
@@ -448,7 +451,7 @@ export default {
         null,
         T,
       );
-    rows.forEach((_, i) => svg.append(reorderHit(env, 'rows', i, 'x', px0 + slot * i, 0, slot, baseY + VIZ.catH + catMore)));
+    rows.forEach((_, i) => svg.append(reorderHit(env, 'rows', i, 'x', px0 + slot * i, 0, slot, baseY + catH + catMore)));
     return { node: svg };
   },
 };

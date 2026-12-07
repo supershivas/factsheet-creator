@@ -87,6 +87,7 @@ export default {
     },
     { k: 'nodeW', g: 'dims', t: 'number', label: 'Largeur des nœuds (px)', min: 3, max: 36 },
     { k: 'nodePad', g: 'dims', t: 'number', label: 'Espace entre les nœuds (px)', min: 0, max: 36 },
+    { k: 'hideLabels', g: 'labels', t: 'bool', label: 'Masquer les noms des nœuds' },
     { k: 'showValues', g: 'labels', t: 'bool', label: 'Afficher les valeurs' },
     {
       k: 'decimals',
@@ -144,7 +145,9 @@ export default {
     if (!links.length) return note(t('Aucune donnée'));
     const names = [...new Set(links.flatMap((l) => [l.source, l.target]))];
     let g;
-    const lab = (name, v) => name + (o.showValues ? ` · ${fmt(v, env.locale, o.decimals)}${suffix}` : '');
+    /* texte d'un nœud : nom (sauf « Masquer les noms ») et valeur ; vide = ni texte ni marge */
+    const lab = (name, v) =>
+      [o.hideLabels ? '' : name, o.showValues ? `${fmt(v, env.locale, o.decimals)}${suffix}` : ''].filter(Boolean).join(' · ');
     const probe = sankey()
       .nodeId((d) => d.name)
       .nodeWidth(+o.nodeW || 12)
@@ -167,7 +170,7 @@ export default {
         Math.max(
           0,
           ...g.nodes.filter((n) => n.layer === side).map((n) => mw(lab(n.name, n.value), LS(n.name).weight, SANS, LS(n.name).px)),
-        ) + 6,
+        ) + (o.hideLabels && !o.showValues ? 0 : 6),
       );
     const ml = wOf(0),
       mr = maxLayer ? wOf(maxLayer) : 0;
@@ -216,6 +219,7 @@ export default {
       );
       const left = n.layer === 0 && maxLayer > 0 ? true : n.layer === maxLayer ? false : n.x0 < W / 2 ? false : true;
       const avail = left ? n.x0 - 6 : n.layer === maxLayer ? W - n.x1 - 6 : Math.max(40, (W - n.x1) * 0.9);
+      if (!lab(n.name, n.value)) continue;
       const L = LS(n.name),
         f = fitText(lab(n.name, n.value), L.weight, SANS, L.px, Math.max(30, avail), 0.7);
       textG.append(
