@@ -328,6 +328,17 @@ const DONUT = {
       def: 0,
     },
     {
+      k: 'ringY',
+      g: 'struct',
+      when: (o) => !o.compare && o.layout !== 'legend' && o.layout !== 'none',
+      why: 'Placez les libellés autour de l’anneau, sans comparaison, pour le monter ou le descendre par rapport aux textes.',
+      t: 'number',
+      label: 'Décalage vertical de l’anneau (px ; négatif = plus haut, positif = plus bas ; se règle aussi en tirant la poignée du centre)',
+      min: -400,
+      max: 400,
+      def: 0,
+    },
+    {
       k: 'gapL',
       g: 'dims',
       when: (o) => o.layout !== 'none' && o.layout !== 'legend' && !o.compare,
@@ -617,7 +628,8 @@ const DONUT = {
     'Titre et texte : sélectionnez des mots, puis la barre au-dessus de la cellule (gras, italique, souligné, capitales, couleur). Entrée : retour à la ligne.',
   actions: [
     {
-      label: '↺ Positions auto',
+      label: 'Positions auto',
+      icon: 'rotate-2',
       title: 'Efface les positions manuelles des libellés, points d’ancrage et côtés',
       run(o) {
         clearManual(o);
@@ -654,12 +666,16 @@ const DONUT = {
         };
       }
       if (hit.kind === 'move') {
-        if (!meta || !(meta.span > 0)) return null;
-        const x0 = meta.cx;
+        if (!meta || !(meta.span > 0 || meta.around)) return null;
+        const x0 = meta.cx,
+          y0 = +o.ringY || 0;
         return {
           move(pt) {
-            const v = Math.round(((x0 + pt.x - pt0.x - meta.W / 2) / meta.span) * 100);
-            o.ringX = Math.max(-100, Math.min(100, v));
+            if (meta.span > 0) {
+              const v = Math.round(((x0 + pt.x - pt0.x - meta.W / 2) / meta.span) * 100);
+              o.ringX = Math.max(-100, Math.min(100, v));
+            }
+            if (meta.around) o.ringY = Math.max(-400, Math.min(400, Math.round(y0 + pt.y - pt0.y))); // libellés autour : aussi en hauteur
             api.redraw();
           },
         };
@@ -1024,16 +1040,19 @@ const DONUT = {
         ),
       );
     };
-    /* éditeur : poignée au centre de l'anneau, à tirer horizontalement (`ringX`) ; jamais exportée */
-    const moveHandle = (cx, cy) =>
-      ui && !o._sub && span > 0
+    /* éditeur : poignée au centre de l'anneau, à tirer horizontalement (`ringX`) et, libellés autour, verticalement (`ringY`) ; jamais exportée */
+    const moveHandle = (cx, cy, both = false) =>
+      ui && !o._sub && (span > 0 || both)
         ? [
             s(
               'g',
-              { 'data-hit': 'move:0', style: { cursor: 'ew-resize' } },
+              { 'data-hit': 'move:0', style: { cursor: both ? (span > 0 ? 'move' : 'ns-resize') : 'ew-resize' } },
               s('circle', { cx, cy, r: 10, fill: '#FFFFFF', stroke: ORANGE, 'stroke-width': 1.5 }),
               s('path', {
-                d: `M${cx - 6},${cy}h12M${cx - 3},${cy - 3}l-3,3l3,3M${cx + 3},${cy - 3}l3,3l-3,3`,
+                d: both
+                  ? (span > 0 ? `M${cx - 6},${cy}h12M${cx - 3},${cy - 3}l-3,3l3,3M${cx + 3},${cy - 3}l3,3l-3,3` : '') +
+                    `M${cx},${cy - 6}v12M${cx - 3},${cy - 3}l3,-3l3,3M${cx - 3},${cy + 3}l3,3l3,-3`
+                  : `M${cx - 6},${cy}h12M${cx - 3},${cy - 3}l-3,3l3,3M${cx + 3},${cy - 3}l3,3l-3,3`,
                 fill: 'none',
                 stroke: ORANGE,
                 'stroke-width': 1.5,
@@ -1148,6 +1167,17 @@ const DONUT = {
       ra = o.ringAlign || 'top';
     if (ra === 'center') cy = Math.max(cy0, H / 2);
     else if (ra === 'bottom') cy = Math.max(cy0, H - Ro - SW);
+    /* décalage vertical choisi (`ringY`, px) : l'anneau monte ou descend par rapport aux textes ; s'il passerait au-dessus du haut, ce sont les textes qui descendent */
+    const ringY = o.compare ? 0 : +o.ringY || 0;
+    if (ringY) {
+      cy += ringY;
+      const lift = Math.max(0, Dfull / 2 - cy);
+      if (lift) {
+        cy += lift;
+        for (const it of items) it.top += lift;
+      }
+      H = Math.max(Dfull, ...items.map((i) => i.top + i.h));
+    }
     if (cy !== cy0) for (const it of items) it.P.y = cy - Ro * Math.cos(rad(it.th));
     H = Math.ceil(Math.max(H, cy + Ro + SW));
     const svg = s('svg', { width: W, height: H, viewBox: `0 0 ${W} ${H}`, style: { display: 'block', overflow: 'visible' } });
@@ -1167,7 +1197,7 @@ const DONUT = {
             'pointer-events': 'none',
           }),
         );
-    svg.append(...ringNodes(cx, cy), ...valueNodes(cx, cy), centerNode(cx, cy), ...linkNodes(cx, cy), ...moveHandle(cx, cy));
+    svg.append(...ringNodes(cx, cy), ...valueNodes(cx, cy), centerNode(cx, cy), ...linkNodes(cx, cy), ...moveHandle(cx, cy, true));
     for (const it of items) {
       const right = it.side > 0,
         x = right ? W - wR : 0,

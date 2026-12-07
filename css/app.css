@@ -1032,3 +1032,14 @@ td.dg-slot,th.dg-slot{background:var(--ui-bg);border-left:1px dashed var(--ui-mu
 @media (hover:hover){.te-grip:hover{opacity:1;background:var(--ui-line)}}
 @media (pointer:coarse){.te-grip{opacity:1}}
 body.dragging .te-grip{cursor:grabbing}
+
+/* Cartes des panneaux (propriétés, éditeurs de dataviz et de tableau, accueil d'un projet) : rien ne peut élargir la carte.
+   Une grille sans colonne déclarée prend la largeur de son élément le plus large (libellé d'un choix, champ nombre, bouton) :
+   la colonne est bornée à la carte, chaque élément peut rétrécir, un texte long passe à la ligne ou finit en « … ». */
+.pp-body,.pp-subgroup,.f{grid-template-columns:minmax(0,1fr)}
+.pp-body>*,.pp-subgroup>*,.f>*,.pp-actions>*,.pp-range>*,.pp-fh>*{min-width:0}
+.pp-body .cs,.pp-body select,.pp-body input:not([type=checkbox]):not([type=radio]),.pp-body textarea,.pp-body button{max-width:100%}
+.pp-body .cs{min-width:0}
+.pp-btn{white-space:normal;text-align:center}
+.pp-body label,.pp-body .hint{overflow-wrap:anywhere}
+.pp-body .seg{max-width:100%}.pp-body .seg button{min-width:0;overflow:hidden;text-overflow:ellipsis}

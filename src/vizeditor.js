@@ -640,17 +640,21 @@ export function openVizEditor({ col, sub, ci, bg, width: colW, ctx, fileStem, so
               'div',
               { class: 'pp-actions' },
               ty.actions.map((a) =>
-                h('button', {
-                  type: 'button',
-                  class: 'pp-btn',
-                  textContent: a.label,
-                  title: a.title || '',
-                  onclick: () => {
-                    a.run(col.viz.opts);
-                    ui.sel = -1;
-                    fctx.restructure();
+                h(
+                  'button',
+                  {
+                    type: 'button',
+                    class: 'pp-btn',
+                    title: a.title || '',
+                    onclick: () => {
+                      a.run(col.viz.opts);
+                      ui.sel = -1;
+                      fctx.restructure();
+                    },
                   },
-                }),
+                  a.icon ? ico(a.icon) : null,
+                  h('span', { textContent: a.label }),
+                ),
               ),
             )
           : null;

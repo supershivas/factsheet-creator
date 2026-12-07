@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.3.0 — 2026-12-07
+- Anneau et camembert : décalage vertical par rapport aux textes (champ ou poignée du centre, à tirer aussi en hauteur)
+- Panneaux de réglages : plus aucun texte ni champ coupé à droite des cartes
+
 ## 1.2.10 — 2026-12-07
 - Dataviz : une valeur ronde s'affiche sans décimales (23.0 devient 23)
 

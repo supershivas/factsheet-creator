@@ -19,7 +19,7 @@ export const VALID_G = new Set([...CARDS.map((c) => c.g), 'data', 'ratio']);
 /** Ordre unique des champs dans une carte, quel que soit le type (clé absente de la liste : à la fin, dans l'ordre de déclaration). */
 export const FIELD_ORDER = [
   // Structure
-  'style', 'compare', 'cmpScale', 'orient', 'largestAngle', 'startAngle', 'ringAlign', 'ringX', 'orientation', 'alternate', 'tail', 'align', 'shape',
+  'style', 'compare', 'cmpScale', 'orient', 'largestAngle', 'startAngle', 'ringAlign', 'ringX', 'ringY', 'orientation', 'alternate', 'tail', 'align', 'shape',
   'cols', 'gridRows', 'total', 'perIcon', 'perDot', 'perRow', 'circle', 'parents', 'curve', 'points', 'area', 'refCol', 'compareTo', 'colorBy', 'hiddenInfo',
   // Dimensions
   'barSize', 'groupSpace', 'rowSpace', 'serSpace', 'panelGap', 'rowGap', 'scale', 'pad', 'gap', 'corners', 'cornerR', 'nodeW', 'nodePad', 'maxR', 'ringWidth', 'segGap', 'gapL', 'gapR', 'hole', 'lineWidth', 'cellLine', 'pendingStyle', 'nodeLine', 'circleWidth', 'iconStroke', 'ringGap', 'markSize', 'dotSize', 'iconGap', 'pointSize',
@@ -77,7 +77,7 @@ const SUB_OF = {
   showValues: 'values', valuesIn: 'values', segValues: 'values', segDecimals: 'values', segPrefix: 'values', segSuffix: 'values', showTotal: 'values', showPct: 'values', showDelta: 'values',
   showLabels: 'names', groupLabels: 'names', showDates: 'names', layout: 'names', leading: 'names', totalTpl: 'names', cmpLegend: 'legend', cmpTitle1: 'names', cmpTitle2: 'names', refText: 'names', pendingText: 'names',
   labelIn: 'inbars', decimals: 'numbers', suffix: 'numbers',
-  style: 'shape', orient: 'orient', largestAngle: 'orient', startAngle: 'orient', ringAlign: 'position', ringX: 'position', compare: 'shape', cmpScale: 'shape',
+  style: 'shape', orient: 'orient', largestAngle: 'orient', startAngle: 'orient', ringAlign: 'position', ringX: 'position', ringY: 'position', compare: 'shape', cmpScale: 'shape',
   grid: 'grid', gridStyle: 'grid', gridTone: 'grid', segments: 'grid',
   axisValues: 'axis', baseline: 'axis', baseWidth: 'axis', xTitle: 'axis', yTitle: 'axis', showRowNames: 'axis', showColNames: 'axis',
   zero: 'scale', zeroX: 'scale', zeroY: 'scale', scaleMax: 'scale', gridCount: 'scale',

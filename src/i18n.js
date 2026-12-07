@@ -951,6 +951,10 @@ const EN = {
   'Désactivez la comparaison pour déplacer l’anneau.': 'Turn off the comparison to move the ring.',
   'Position horizontale de l’anneau (−100 = à gauche, 0 = centré, 100 = à droite ; se règle aussi en tirant la poignée du centre)':
     'Horizontal position of the ring (−100 = left, 0 = centred, 100 = right; also set by dragging the centre handle)',
+  'Décalage vertical de l’anneau (px ; négatif = plus haut, positif = plus bas ; se règle aussi en tirant la poignée du centre)':
+    'Vertical offset of the ring (px; negative = higher, positive = lower; also set by dragging the centre handle)',
+  'Placez les libellés autour de l’anneau, sans comparaison, pour le monter ou le descendre par rapport aux textes.':
+    'Place the labels around the ring, without comparison, to move it up or down relative to the texts.',
   'Comparer deux camemberts côte à côte (2e valeur de chaque segment)': 'Compare two pies side by side (2nd value of each segment)',
   'Activez la comparaison pour choisir la taille des deux camemberts.': 'Turn on the comparison to choose the size of the two pies.',
   'Taille des deux camemberts': 'Size of the two pies',
@@ -1457,7 +1461,7 @@ const EN = {
   'Côté du libellé': 'Label side',
   Gauche: 'Left',
   Droite: 'Right',
-  '↺ Positions auto': '↺ Auto positions',
+  'Positions auto': 'Auto positions',
   'Efface les positions manuelles des libellés, points d’ancrage et côtés':
     'Clears the manual positions of labels, anchor points and sides',
   'Plus grand en premier': 'Largest first',

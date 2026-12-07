@@ -368,3 +368,23 @@ test('heatmap : ancienne mise en forme de ligne convertie, noms mis en forme, va
   expect(r.rich).toBe(true);
   expect(r.bigName).toBe(16); // 12 pt
 });
+
+test('anneau : décalage vertical (ringY) par rapport aux textes, textes descendus si l’anneau monterait trop haut', async ({ page }) => {
+  await page.goto('/tests/blank.html');
+  await page.addScriptTag({ url: '/tests/entry.bundle.js' });
+  const r = await page.evaluate(() => {
+    const { VIZ_TYPES, renderCtx, defaultDoc } = window.FSTEST;
+    const rc = renderCtx(defaultDoc()).forType('viz');
+    const D = VIZ_TYPES.donut;
+    const go = (extra) => {
+      const out = D.render({ ...D.defaults(), layout: 'around', ...extra }, 700, { locale: 'en-GB', rc });
+      return { cy: out.meta.cy, top: Math.min(...out.meta.items.map((i) => i.top)) };
+    };
+    return { base: go({}), down: go({ ringY: 80 }), up: go({ ringY: -80 }) };
+  });
+  expect(r.down.cy).toBeCloseTo(r.base.cy + 80, 1);
+  expect(r.down.top).toBeCloseTo(r.base.top, 1); // les textes ne bougent pas
+  // l'anneau est déjà en haut : il ne peut pas monter, ce sont les textes qui descendent
+  expect(r.up.cy).toBeCloseTo(r.base.cy, 1);
+  expect(r.up.top).toBeGreaterThan(r.base.top + 60);
+});
