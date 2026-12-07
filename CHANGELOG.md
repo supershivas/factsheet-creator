@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.2.10 — 2026-12-07
+- Dataviz : une valeur ronde s'affiche sans décimales (23.0 devient 23)
+
 ## 1.2.9 — 2026-12-07
 - Tableaux : un nombre rond s'affiche sans décimales (23.0 devient 23)
 

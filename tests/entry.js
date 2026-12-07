@@ -15,7 +15,7 @@ import * as tableTabular from '../src/table/tabular.js';
 import { removeColor, colorUses } from '../src/state.js';
 import * as clip from '../src/editor/clip.js';
 import { renderCtx } from '../src/renderctx.js';
-import { inkOn } from '../src/viz/util.js';
+import { inkOn, fmt as vizFmt, tickFmt as vizTickFmt } from '../src/viz/util.js';
 import { paletteOf } from '../src/tokens.js';
 import { applyLookText } from '../src/look.js';
 
@@ -51,6 +51,7 @@ window.FSTEST = {
   renderCtx,
   renderViz,
   inkOn,
+  vizUtil: { fmt: vizFmt, tickFmt: vizTickFmt },
   paletteOf,
   applyLookText,
 };

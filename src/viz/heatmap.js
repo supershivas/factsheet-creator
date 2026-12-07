@@ -169,7 +169,7 @@ export function heatLegend(o, loc) {
   if (!cells.flat().some((c) => c.kind === 'val' && !c.hidden) || !(sc.hi > sc.lo)) return null;
   const pct = mode === 'pct',
     unit = pct ? pctSign(loc) : o.suffix || '',
-    num = (x) => fmt(Math.abs(x), loc, dec) + unit;
+    num = (x) => fmt(Math.abs(x), loc, dec, true) + unit;
   const out = { cells: [], labels: [], note: '' };
   const edge = (i) => sc.lo + (i * (sc.hi - sc.lo)) / nc;
   for (let i = 0; i <= nc; i++) out.labels.push(mode === 'value' ? num(edge(i)) : signed(edge(i), num(edge(i))));
@@ -188,7 +188,7 @@ export function heatLegend(o, loc) {
   }
   /* un seul sens dans les données : la légende ne montre que lui (classe neutre comprise), à partir de 0 */
   if (mode !== 'value' && sc.up !== sc.down) {
-    const zero = fmt(0, loc, dec) + unit;
+    const zero = fmt(0, loc, dec, true) + unit;
     if (sc.up) {
       out.cells = out.cells.slice(h);
       out.labels = [zero, ...out.labels.slice(h + 1)];

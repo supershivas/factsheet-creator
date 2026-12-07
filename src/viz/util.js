@@ -438,8 +438,11 @@ export function drawRich(lines, x, y0, align = 'start') {
 }
 
 /* ---------- Nombres ---------- */
-export function fmt(v, locale, decimals) {
-  const d = Math.max(0, Math.min(6, Math.round(+decimals || 0)));
+/** Nombre au format du document, `decimals` décimales ; un nombre rond une fois arrondi s'écrit sans décimales (23.0 → 23),
+    sauf `keep` (graduations d'un axe à pas décimal : 0.5, 1.0, 1.5 restent alignées) */
+export function fmt(v, locale, decimals, keep = false) {
+  let d = Math.max(0, Math.min(6, Math.round(+decimals || 0)));
+  if (d && !keep && Number.isInteger(Math.round(+v * 10 ** d) / 10 ** d)) d = 0;
   try {
     return numberFormat(locale, { minimumFractionDigits: d, maximumFractionDigits: d }).format(v);
   } catch (e) {
@@ -914,7 +917,7 @@ export function ticks(lo, hi, n = 5) {
 }
 /** Valeur d'une graduation : au moins les décimales demandées, plus celles qu'exige le pas (0,5 → 1 décimale) */
 export const tickFmt = (v, tk, locale, decimals) =>
-  fmt(v, locale, Math.max(+decimals || 0, tk.step < 1 ? Math.min(3, Math.ceil(-Math.log10(tk.step))) : 0));
+  fmt(v, locale, Math.max(+decimals || 0, tk.step < 1 ? Math.min(3, Math.ceil(-Math.log10(tk.step))) : 0), tk.step < 1);
 /** Grille affichée : interrupteur (barres, courbes) ou sens (nuage : none | h | v | both) */
 export const gridOn = (o) => o.grid === true || (typeof o.grid === 'string' && o.grid !== 'none');
 /** Nombre d'intervalles voulu : `gridCount` (« 0 » = automatique → `auto`) */

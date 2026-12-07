@@ -91,8 +91,28 @@ test('gaufre : valeurs, décimales et unité dans la légende', async ({ page })
     const o = { ...VIZ_TYPES.waffle.defaults(), legend: true, showValues: true, decimals: 1, suffix: ' %' };
     return VIZ_TYPES.waffle.render(o, 300, { locale: 'fr-FR', rc }).node.textContent;
   });
-  expect(txt).toMatch(/14,0 %/);
-  expect(txt).toMatch(/86,0 %/);
+  // nombre rond : pas de décimales nulles (14,0 → 14)
+  expect(txt).toMatch(/14 %/);
+  expect(txt).toMatch(/86 %/);
+  expect(txt).not.toMatch(/,0 %/);
+});
+
+test('valeurs : un nombre rond s’écrit sans décimales, sauf les graduations à pas décimal', async ({ page }) => {
+  await page.goto('/tests/blank.html');
+  await page.addScriptTag({ url: '/tests/entry.bundle.js' });
+  const r = await page.evaluate(() => {
+    const { fmt, tickFmt } = window.FSTEST.vizUtil;
+    return [
+      fmt(23, 'en-GB', 1),
+      fmt(22.96, 'en-GB', 1),
+      fmt(23.5, 'fr-FR', 1),
+      fmt(23.5, 'en-GB', 2),
+      fmt(1200, 'fr-FR', 2),
+      tickFmt(1, { step: 0.5 }, 'en-GB', 0),
+      tickFmt(20, { step: 10 }, 'en-GB', 1),
+    ];
+  });
+  expect(r).toEqual(['23', '23', '23,5', '23.50', '1\u202f200', '1.0', '20']);
 });
 
 /* Comparaisons : décochées pour une nouvelle dataviz ; valeur calculée entre la 1re et la dernière ligne (% ou brut), le texte saisi prime */
