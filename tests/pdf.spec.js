@@ -271,7 +271,10 @@ test('icône SVG importée : aucun code exécuté', async ({ page }) => {
   expect(bytes.length).toBeGreaterThan(1000);
   await page.waitForTimeout(500);
   expect(await page.evaluate(() => window.__pwn), 'code exécuté à l’export PDF').toBeUndefined();
-  expect(errors.filter((e) => !/Failed to load resource/.test(e))).toEqual([]);
+  /* Chrome tente l'onerror de l'<image> dès la lecture par DOMParser (avant cleanSvgTree) : la Content-Security-Policy
+     le refuse et le signale en console. Ce refus est la protection elle-même ; toute autre erreur reste interdite. */
+  const blocked = /Executing inline event handler violates the following Content Security Policy/;
+  expect(errors.filter((e) => !/Failed to load resource/.test(e) && !blocked.test(e))).toEqual([]);
 });
 
 test('logo SVG : écrit en vectoriel (aucune image à sa place), symboles <use> compris', async ({ page }) => {

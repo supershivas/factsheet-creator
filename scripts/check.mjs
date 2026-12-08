@@ -1,15 +1,15 @@
 /* `npm run check` — filet de sécurité avant un push :
    1. mise en forme Prettier de src/ ;
    2. dictionnaire de traduction valide (clés uniques, sans espace en bordure) ;
-   3. compilation de tous les bundles, sans aucun avertissement d'esbuild (il n'a pas d'option pour cela : on lit sa sortie) ;
-   4. bundles identiques à ceux du dépôt (`git diff --exit-code`) : un bundle oublié ou compilé à la main est refusé. */
+   3. compilation de tous les bundles, sans aucun avertissement d'esbuild (scripts/build.mjs échoue sinon) ;
+   4. bundles hors du dépôt : ils sont construits au déploiement, jamais commités. */
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
 import { checkI18n } from './check-i18n.mjs';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const BUNDLES = ['app.js', 'viewer3d.js', 'atelier.js', 'labo.js', 'pdfexport.js'];
+import { BUNDLES } from './build.mjs';
 const fail = msg => { console.error(`\n✗ ${msg}`); process.exit(1); };
 
 console.log('1/4 Mise en forme (Prettier)');
@@ -24,13 +24,11 @@ console.log('  OK');
 
 console.log('3/4 Compilation');
 const run = spawnSync('npm', ['run', 'build'], { cwd: root, encoding: 'utf8', env: { ...process.env, NO_COLOR: '1', FORCE_COLOR: '0' }, shell: process.platform === 'win32' });
-const out = (run.stdout || '') + (run.stderr || '');
-process.stdout.write(out);
-if (run.status !== 0) fail('npm run build a échoué.');
-if (/\[WARNING\]|▲/.test(out)) fail('esbuild a émis un avertissement (voir ci-dessus) : corrigez-le, il ne doit pas y en avoir.');
+process.stdout.write((run.stdout || '') + (run.stderr || ''));
+if (run.status !== 0) fail('npm run build a échoué (erreur ou avertissement d’esbuild, voir ci-dessus).');
 console.log('  OK');
 
-console.log('4/4 Bundles à jour');
-const diff = spawnSync('git', ['diff', '--exit-code', '--stat', '--', ...BUNDLES], { cwd: root, encoding: 'utf8' });
-if (diff.status !== 0) fail(`Un bundle compilé diffère de celui du dépôt :\n${diff.stdout}\nLancez « npm run build » et commitez ${BUNDLES.join(', ')}.`);
+console.log('4/4 Bundles hors du dépôt');
+const tracked = spawnSync('git', ['ls-files', '--', ...Object.keys(BUNDLES)], { cwd: root, encoding: 'utf8' }).stdout.trim();
+if (tracked) fail(`Bundle(s) suivi(s) par git : ${tracked.split('\n').join(', ')}. Ils sont construits au déploiement : « git rm --cached » puis commit.`);
 console.log('  OK\n\n✓ npm run check : tout est en ordre');

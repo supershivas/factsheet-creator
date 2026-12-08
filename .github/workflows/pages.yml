@@ -1,32 +1,88 @@
-name: Déploiement GitHub Pages
+name: Tests et déploiement
 
+# Un seul workflow : les tests d'abord, le déploiement ensuite et seulement s'ils passent (needs: test).
+# Tests sur toute branche et pull request ; déploiement sur main (push ou relance manuelle), jamais pendant une
+# régénération des captures. Les bundles ne sont pas dans le dépôt : chaque job les construit (npm run build).
 on:
   push:
-    branches: [main]
+  pull_request:
   workflow_dispatch:
+    inputs:
+      update_snapshots:
+        description: "Régénérer les captures de référence (elles sont jointes en artefact « references », à commiter ; pas de déploiement)"
+        type: boolean
+        default: false
 
 permissions:
   contents: read
-  pages: write
-  id-token: write
-
-concurrency:
-  group: pages
-  cancel-in-progress: true
 
 jobs:
-  deploy:
+  test:
     runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: package-lock.json
+      - name: Vérifications rapides (structure, version, Content-Security-Policy)
+        run: node scripts/verifier.mjs
+      - run: npm ci
+      # mise en forme, traductions, compilation sans avertissement, bundles hors du dépôt
+      - run: npm run check
+      - run: npx playwright install --with-deps chromium
+      - name: Tests Playwright
+        run: npx playwright test ${{ inputs.update_snapshots && '--update-snapshots' || '' }}
+        env:
+          CI: "true"
+      - name: Captures et rapport des tests en échec
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: tests-en-echec
+          path: |
+            test-results/
+            playwright-report/
+          if-no-files-found: ignore
+      - name: Captures de référence régénérées
+        if: inputs.update_snapshots
+        uses: actions/upload-artifact@v4
+        with:
+          name: references
+          path: tests/references/
+
+  deploy:
+    needs: test
+    if: github.ref == 'refs/heads/main' && (github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && !inputs.update_snapshots))
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    concurrency:
+      group: pages
+      cancel-in-progress: true
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: package-lock.json
+      - run: npm ci
+      - name: Bundles
+        run: npm run build
       - name: Liste des images du dépôt
         run: node scripts/assets-manifest.mjs
+      - name: Dossier publié (dist/ : uniquement ce que l'app sert)
+        run: node scripts/dist.mjs
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:
-          path: .
+          path: dist
       - id: deployment
         uses: actions/deploy-pages@v4

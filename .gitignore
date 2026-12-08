@@ -13,3 +13,11 @@ playwright-report/
 *credentials*
 *secret*
 .DS_Store
+
+# Bundles générés (npm run build) : construits par le déploiement et les tests, jamais commités
+/app.js
+/viewer3d.js
+/atelier.js
+/labo.js
+/pdfexport.js
+/dist/

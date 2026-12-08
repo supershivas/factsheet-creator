@@ -2,6 +2,7 @@
 /* Vérifications rapides avant de pousser : imprime « OK » ou la liste des écarts.
    Usage : node scripts/verifier.mjs (depuis la racine du dépôt). */
 import { readFileSync, existsSync } from 'node:fs';
+import { cspProblems } from './csp.mjs';
 
 const errors = [];
 const read = (p) => readFileSync(p, 'utf8');
@@ -12,7 +13,7 @@ for (const p of [
   'index.html', 'labo.html', 'atelier.html', 'version.json', 'CHANGELOG.md', 'design-tokens.json',
   'js/shell.js', 'js/dialog.js', 'js/app-update.js', 'css/tokens.css', 'css/shell.css', 'css/mobile.css',
   'favicon.svg', 'favicon.ico', 'apple-touch-icon.png', 'icc/ISOcoated_v2_300_eci.icc',
-  'assets/index.json', 'assets/README.md', 'scripts/assets-manifest.mjs',
+  'assets/index.json', 'assets/README.md', 'scripts/assets-manifest.mjs', 'scripts/build.mjs', 'scripts/dist.mjs', 'scripts/csp.mjs',
 ]) must(existsSync(p), `fichier manquant : ${p}`);
 
 // 2. version.json et la tête de CHANGELOG.md concordent.
@@ -36,6 +37,13 @@ for (const p of ['index.html', 'labo.html', 'atelier.html']) {
     must(/^@\d+\.\d+\.\d+$/.test(m[2] || ''), `${p} : version flottante pour ${m[1]}${m[2] || ''}`);
   }
 }
+
+// 5. Bundles construits au déploiement : ignorés par git.
+for (const p of ['app.js', 'viewer3d.js', 'atelier.js', 'labo.js', 'pdfexport.js'])
+  must(read('.gitignore').split('\n').includes('/' + p), `.gitignore : /${p} manquant (bundle construit au déploiement)`);
+
+// 6. Content-Security-Policy des trois pages à jour (empreintes des scripts en ligne, aucun attribut on…=).
+errors.push(...cspProblems());
 
 if (errors.length) {
   console.error(errors.map((e) => '✗ ' + e).join('\n'));

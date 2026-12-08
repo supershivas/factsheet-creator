@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-mE5x5lE0WxLanHcJ6y1Z/CP3Xm7owkjx0lDI4vw7VcI=' 'sha256-KSDcTknOo1ldXFDftkcD/IGZvET8YsNlYyHNa5D7LlU='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://cdn.jsdelivr.net; font-src 'self' data: https://fonts.gstatic.com https://cdn.jsdelivr.net; img-src 'self' data: blob:; connect-src 'self' data: blob: https://api.github.com; object-src 'none'; base-uri 'self'; form-action 'none'">
 <title>Atelier — Factsheet creator</title>
 <link rel="icon" href="favicon-atelier.svg" type="image/svg+xml">
 <link rel="icon" href="favicon-atelier-32.png" sizes="32x32" type="image/png">
@@ -20,7 +21,7 @@
   <div class="boot-bar" aria-hidden="true"><i></i></div>
   <p class="boot-msg" id="bootMsg">Chargement…</p>
   <p class="boot-detail" id="bootDetail" hidden></p>
-  <button type="button" class="btn primary" id="bootReload" hidden onclick="location.reload()">Recharger</button>
+  <button type="button" class="btn primary" id="bootReload" hidden>Recharger</button>
 </div>
 <script>
 /* Écran de chargement : dans le HTML servi, retiré par fsBoot.done() quand la page est utilisable ; fsBoot.fail() le remplace par un message d'échec. */
@@ -31,22 +32,29 @@ window.fsBoot = (() => {
     $('bootMsg').textContent = 'Le chargement est plus long que d’habitude…';
     $('bootReload').hidden = false;
   }, 20000);
-  return {
-    fail(msg, err) {
-      failed = true; clearTimeout(timer);
-      $('boot').classList.add('failed');
-      $('bootMsg').textContent = msg + ' Vérifiez votre connexion, puis rechargez la page : vos projets restent dans ce navigateur.';
-      const d = $('bootDetail'); d.textContent = err ? String(err.message || err) : ''; d.hidden = !err;
-      $('bootReload').hidden = false;
-      try { import('./js/errlog.js').then(m => m.logError('boot', err || msg, msg)); } catch (e) { /* journal indisponible */ }
-    },
-    done() { clearTimeout(timer); if (!failed) $('boot').hidden = true; },
-  };
+  function fail(msg, err) {
+    if (failed) return; // le premier message est le plus précis
+    failed = true; clearTimeout(timer);
+    $('boot').classList.add('failed');
+    $('bootMsg').textContent = msg + ' Vérifiez votre connexion, puis rechargez la page : vos projets restent dans ce navigateur.';
+    const d = $('bootDetail'); d.textContent = err ? String(err.message || err) : ''; d.hidden = !err;
+    $('bootReload').hidden = false;
+    try { import('./js/errlog.js').then(m => m.logError('boot', err || msg, msg)); } catch (e) { /* journal indisponible */ }
+  }
+  function done() { clearTimeout(timer); if (!failed) $('boot').hidden = true; }
+  const api = { fail, done };
+  /* pas d'attribut onclick / onerror : la Content-Security-Policy les refuse */
+  $('bootReload').addEventListener('click', () => location.reload());
+  addEventListener('error', (e) => {
+    const s = e.target;
+    if (s && s.tagName === 'SCRIPT' && s.hasAttribute('data-boot')) fail('Un fichier de l’app n’a pas pu être chargé.', new Error(s.getAttribute('src') + ' introuvable'));
+  }, true);
+  return api;
 })();
 </script>
 <header id="app-header"></header>
 <main id="atelier"></main>
-<script src="atelier.js" onerror="fsBoot.fail('Un fichier de l’app n’a pas pu être chargé.', new Error('atelier.js introuvable'))"></script>
+<script src="atelier.js" data-boot></script>
 <script type="module">
 try {
   if (!window.FS_BUNDLE_OK) throw new Error('atelier.js n’a pas démarré');

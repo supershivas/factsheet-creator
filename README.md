@@ -4,7 +4,7 @@
 
 Éditeur de fiche A4 recto-verso à design system strict (Source Sans 3 / Source Serif 4).
 Ouvrir `index.html` via un serveur local ou GitHub Pages — le code est empaqueté dans `app.js`, les polices sont locales (`fonts/`).
-Après modification de `src/` : `npm install` (une fois) puis `npm run build` pour régénérer les bundles (`app.js`, `viewer3d.js`, `atelier.js`, `labo.js`, `pdfexport.js`, tous minifiés) ; ils se commitent avec les sources. Le champ `version` de `package.json` (`0.0.0-private`) ne veut rien dire : la version de l'app est dans `version.json`.
+Les bundles (`app.js`, `viewer3d.js`, `atelier.js`, `labo.js`, `pdfexport.js`, tous minifiés) ne sont pas dans le dépôt : `npm ci` (une fois) puis `npm run serve` les construit et sert l'app sur http://127.0.0.1:4173/ ; `npm run build` seul les régénère ; `npm run dist` assemble `dist/`, le dossier publié. Le champ `version` de `package.json` (`0.0.0-private`) ne veut rien dire : la version de l'app est dans `version.json`.
 
 ## Architecture
 - `src/tokens.js` — **seule source des valeurs de mise en page** : base 3 px, espacements nommés, grille, typo (pt + interlignes multiples de 3), trait 0,5 pt, header, dataviz, thèmes/palettes.
@@ -95,18 +95,19 @@ Filet de sécurité avant de toucher au rendu ou à l'export : `tests/` (Playwri
 
 ```bash
 npm ci                              # une fois (puis « npx playwright install chromium » si le navigateur manque)
-npm run check                       # mise en forme (Prettier), traductions, compilation sans avertissement, bundles identiques au dépôt
+npm run check                       # mise en forme (Prettier), traductions, compilation sans avertissement, bundles hors du dépôt
 npm test                            # tests Playwright (≈ 30 s)
 ```
 
-`npm test` lit les bundles du dépôt : après une modification de `src/`, lancer `npm run build` d'abord (`npm run check` le fait).
+`npm test` reconstruit les bundles avant de lancer les tests (`tests/global-setup.js`).
 
 **Ce qui est vérifié**
-- `npm run check` (`scripts/check.mjs`) : `prettier --check src` (configuration dans `.prettierrc.json` : largeur 140, guillemets simples, points-virgules ; bundles exclus par `.prettierignore` ; pour corriger : `npx prettier --write src`) ; dictionnaire EN de `src/i18n.js` sans clé en double ni espace en bordure (`scripts/check-i18n.mjs`) ; `npm run build` sans aucune ligne `[WARNING]` d'esbuild ; `git diff --exit-code` sur les cinq bundles (un bundle oublié ou compilé à la main est refusé — pensez à `git add` avant de relancer).
+- `npm run check` (`scripts/check.mjs`) : `prettier --check src` (configuration dans `.prettierrc.json` : largeur 140, guillemets simples, points-virgules ; bundles exclus par `.prettierignore` ; pour corriger : `npx prettier --write src`) ; dictionnaire EN de `src/i18n.js` sans clé en double ni espace en bordure (`scripts/check-i18n.mjs`) ; `npm run build` sans aucun avertissement d'esbuild (`scripts/build.mjs` échoue sinon) ; aucun bundle suivi par git.
 - `tests/visual.spec.js` : une capture par page de l'aperçu, pour 5 documents de référence (document par défaut ; « caractères » avec latin étendu, grec et cyrillique ; trois documents qui contiennent ensemble les 17 premiers types de dataviz, 3 par page ; la heatmap est testée à part dans `tests/heatmap.spec.js`), comparée à `tests/references/`.
 - `tests/pdf.spec.js` : export PDF (`window.FSPDF.build`) de chaque document, en modes net / bleed / marks et profils none / x4 / x1a / rgb : nombre de pages, MediaBox / TrimBox / BleedBox, version d'en-tête (1.4 en x1a, 1.6 en x4), OutputIntent FOGRA39 et `/ID` (aucun OutputIntent en rgb), aucune transparence en x1a, opérateurs de couleur et images uniquement dans l'espace du profil (DeviceRGB en rgb, DeviceCMYK sinon), aucun caractère manquant pour le document « caractères ». Fond perdu (x4 et rgb) : la limite header / 1re bande est à 180 pt + le fond perdu du bord (lue sur le rendu `pdftoppm` ; sans `pdftoppm`, sur la capture de la page) ; en rgb, la couleur du header est celle de l'écran. Sécurité : une icône SVG importée avec un `onerror` n'exécute rien.
 - `tests/isolation.spec.js` : indépendance des rendus. Deux documents de même structure aux réglages opposés (densité, typographie automatique, icône importée de même identifiant) donnent le même HTML rendus seuls, à la suite ou entremêlés (dataviz « remplir » redessinée par `measure()` après le rendu de l'autre) ; le PDF d'un document « serré » exporté pendant que l'aperçu montre un document « large » (et se redessine) est identique à celui exporté seul, et l'aperçu ne change pas.
 - `tests/console.spec.js` : aucune erreur de console au chargement de `index.html`, `labo.html` et `atelier.html`.
+- `tests/csp.spec.js` : Content-Security-Policy présente avant tout script, aucun refus au chargement des trois pages, à l'export PDF ni à l'aperçu 3D ; l'Atelier atteint `api.github.com` et pas un autre hôte.
 - `tests/i18n.spec.js` : interface en anglais, panneaux et fenêtres ouverts (menus, réglages, historique, propriétés de chaque sorte de colonne, styles de texte, export, couleurs, médias, éditeur de dataviz, Atelier, Labo à l'ouverture) : échoue sur tout texte visible qui contient encore du français (lettre accentuée, mot courant ou mot présent seulement dans les clés françaises du dictionnaire). Le changelog des réglages (français par convention) est ignoré. L'aperçu 3D et les variantes du Labo ne sont pas parcourus. Faux positif rare : l'ajouter à `ENGLISH_TOO` dans le fichier, avec la raison.
 
 **Organisation** : `tests/server.js` (serveur statique en Node, sans dépendance, sert la racine du dépôt) ; `tests/entry.js` + `tests/docs.js` (compilés par `tests/global-setup.js` en `tests/entry.bundle.js`, ignoré par git) exposent `defaultDoc`, `newSection`, `newSub`, `newCol`, `newViz`, `VIZ_TYPES`, `renderDocument`, `measure` et fabriquent les documents ; `tests/helpers.js` (réseau externe coupé : polices Google et icônes Tabler ne sont pas chargées, le rendu ne dépend donc que du dépôt).
@@ -117,6 +118,6 @@ npm test                            # tests Playwright (≈ 30 s)
 npm run test:update                 # réécrit tests/references/ ; relire « git diff --stat » et les images
 ```
 
-Sans Linux : lancer le workflow « Tests du Factsheet creator » à la main (onglet Actions, « Régénérer les captures de référence »), télécharger l'artefact `references` et le copier dans `tests/references/`.
+Sans Linux : lancer le workflow « Tests et déploiement » à la main (onglet Actions, « Régénérer les captures de référence »), télécharger l'artefact `references` et le copier dans `tests/references/`.
 
-**CI** : `.github/workflows/tests.yml` (`npm ci`, `npm run check`, `npx playwright install --with-deps chromium`, tests) à chaque push et pull request ; `pages.yml` n'est pas touché. En cas d'échec, les captures obtenues, les différences et le rapport sont joints en artefact `tests-en-echec`.
+**CI** : un seul workflow, `.github/workflows/pages.yml`. Job `test` (`verifier.mjs`, `npm ci`, `npm run check`, `npx playwright install --with-deps chromium`, tests) à chaque push et pull request ; job `deploy` (`needs: test`, seulement sur `main`, pas pendant une régénération des captures) : `npm ci`, `npm run build`, `scripts/assets-manifest.mjs`, `scripts/dist.mjs`, puis publication de `dist/`. En cas d'échec, les captures obtenues, les différences et le rapport sont joints en artefact `tests-en-echec`.

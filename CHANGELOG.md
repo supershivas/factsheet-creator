@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.8.2 — 2026-12-08
+- Sécurité : la page refuse tout script ou envoi de données qui ne vient pas de l’app (le jeton de l’Atelier ne peut partir que vers GitHub)
+- Une nouvelle version n’est mise en ligne que si tous les tests passent ; le site ne publie plus que les fichiers de l’app
+
 ## 1.8.1 — 2026-12-08
 - Un écran de chargement s’affiche tant que la page n’est pas prête ; si le démarrage échoue, un message clair et un bouton « Recharger » le remplacent
 - Réglages : nouvelle section « Diagnostic » avec les 20 dernières erreurs rencontrées (à copier dans un signalement), gardées dans ce navigateur seulement

@@ -3,7 +3,9 @@
   "version": "0.0.0-private",
   "private": true,
   "scripts": {
-    "build": "esbuild src/main.js --bundle --minify --format=iife --outfile=app.js && esbuild src/viewer3d.js --bundle --minify --format=iife --outfile=viewer3d.js && esbuild src/atelier.js --bundle --minify --format=iife --outfile=atelier.js && esbuild src/labo.js --bundle --minify --format=iife --outfile=labo.js && esbuild src/pdf/pdf.js --bundle --minify --format=iife --outfile=pdfexport.js",
+    "build": "node scripts/build.mjs",
+    "dist": "node scripts/build.mjs && node scripts/assets-manifest.mjs && node scripts/dist.mjs",
+    "serve": "node scripts/build.mjs && node tests/server.js",
     "check": "node scripts/check.mjs",
     "test": "playwright test",
     "test:update": "playwright test --update-snapshots"
