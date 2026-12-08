@@ -1,5 +1,5 @@
 const { test, expect } = require('@playwright/test');
-const { openApp, watchErrors, settle, DOC_KEY } = require('./helpers');
+const { docNameInput, openApp, watchErrors, settle, DOC_KEY } = require('./helpers');
 
 /* Espace de travail (editor/workspace.js) : onglets isolés, brouillons IndexedDB restaurés au rechargement, migration de
    l'ancienne clé `factsheet-creator-v1`, copie gardée à la fermeture d'un onglet, fichiers récents, repli sans IndexedDB. */
@@ -8,9 +8,9 @@ const tabs = (page) => page.locator('#fsTabs .fs-tab');
 const names = (page) => page.locator('#fsTabs .fs-tab-name').allTextContents();
 const activeName = (page) => page.locator('#fsTabs .fs-tab.on .fs-tab-name').textContent();
 const docOfActive = (page) => page.evaluate((key) => JSON.parse(localStorage.getItem(key)), DOC_KEY);
-/** renomme le document actif (champ du nom au centre de l'en-tête) : une modification ordinaire, passée par ctx.changed() */
+/** renomme le document actif (champ « Nom du fichier » de la carte Document) : une modification ordinaire, passée par ctx.changed() */
 async function rename(page, name) {
-  const input = page.locator('.app-header input.fs-name');
+  const input = docNameInput(page);
   await input.fill(name);
   await input.blur();
 }

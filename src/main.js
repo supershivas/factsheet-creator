@@ -17,6 +17,7 @@ import { createPreview } from './editor/preview.js';
 import { createHand } from './editor/hand.js';
 import { initHandles } from './editor/handles.js';
 import { createZoom } from './editor/zoom.js';
+import { initTreeWidth } from './editor/split.js';
 import { createDnd } from './editor/dnd.js';
 import { initShortcuts } from './editor/shortcuts.js';
 import { createExport } from './editor/export-ui.js';
@@ -251,6 +252,7 @@ window.FS_READY = (async () => {
   });
   initHandles(ctx, { handOn: hand.on });
   createZoom(ctx, preview, selection);
+  initTreeWidth(document.querySelector('.app'));
   const dnd = createDnd(ctx);
   const exporter = createExport(ctx);
   ctx.exporter = exporter;

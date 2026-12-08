@@ -1,5 +1,5 @@
 import { quiet } from '../../js/errlog.js';
-import { DENSITIES, TEXT_SCALE_MIN, TEXT_SCALE_MAX, textSetOf, textSetIsDefault } from '../tokens.js';
+import { TEXT_SCALE_MIN, TEXT_SCALE_MAX, textSetOf, textSetIsDefault } from '../tokens.js';
 import { h } from '../render.js';
 import { openPalette } from '../palette.js';
 import { openMedia } from '../media.js';
@@ -187,7 +187,7 @@ export function declareMenus({ ctx, history, historyUi, preview, spacing, hand, 
           },
           { label: 'Coller l’élément', icon: 'clipboard-plus', hint: MOD + 'V', run: () => ctx.clip.paste() },
           '-',
-          { label: 'Couleurs du document…', icon: 'palette', run: () => openPalette(historyUi.nameIn, ctx) },
+          { label: 'Couleurs du document…', icon: 'palette', run: () => openPalette(historyUi.histBtn, ctx) },
           { label: 'Médias importés…', icon: 'photo', run: () => openMedia(ctx) },
           {
             label: 'Format des nombres',
@@ -219,20 +219,6 @@ export function declareMenus({ ctx, history, historyUi, preview, spacing, hand, 
               zoomItem('200 %', '2'),
               zoomItem('400 %', '4'),
             ],
-          },
-          {
-            label: 'Espacement',
-            icon: 'layout-distribute-vertical',
-            items: () =>
-              Object.entries(DENSITIES).map(([k, d]) => ({
-                label: `${d.label} — ${Math.round(d.f * 100)} %`,
-                checked: () => (ctx.getDoc().density || 'normal') === k,
-                run: () => {
-                  ctx.getDoc().density = k;
-                  ctx.restructure();
-                  spacing.sync();
-                },
-              })),
           },
           { label: 'Marges et espaces', icon: 'ruler-measure', checked: () => spacing.isOn(), run: () => spacing.toggle() },
           '-',

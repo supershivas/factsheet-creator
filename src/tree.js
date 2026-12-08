@@ -169,7 +169,7 @@ export function buildTree(root, ctx) {
           row('header', 'head-row', [
             ico('layout-navbar'),
             h('strong', { class: 'tn-lab', textContent: 'Header' }),
-            h('span', { class: 'tn-sub', textContent: strip(doc.header.title).slice(0, 18) }),
+            h('span', { class: 'tn-sub', title: strip(doc.header.title), textContent: strip(doc.header.title).slice(0, 18) }),
           ]),
         ),
       );

@@ -242,7 +242,7 @@ export function initHover({ stage, getDoc, ctx, select, canShow }) {
   const btn = (label, title, fn, cls = '') =>
     h(
       'button',
-      { type: 'button', class: 'mini ' + cls, title, onclick: act(fn) },
+      { type: 'button', class: 'mini ' + cls, title, 'aria-label': title, onclick: act(fn) },
       ...[].concat(label).map((l) => (typeof l === 'string' ? l : l)),
     );
   const palBtn = () =>
@@ -290,6 +290,7 @@ export function initHover({ stage, getDoc, ctx, select, canShow }) {
           type: 'button',
           class: 'mini grip-btn',
           title: 'Glisser le contenu sur une autre colonne pour l’échanger',
+          'aria-label': 'Glisser le contenu sur une autre colonne pour l’échanger',
           onpointerdown: (e) => {
             e.preventDefault();
             ctx.startColDrag(e, { si: it.si, bi: it.bi, ci: it.ci });
@@ -329,6 +330,7 @@ export function initHover({ stage, getDoc, ctx, select, canShow }) {
           type: 'button',
           class: 'mini grip-btn',
           title: 'Glisser la sous-section (autre section possible)',
+          'aria-label': 'Glisser la sous-section (autre section possible)',
           onpointerdown: (e) => {
             e.preventDefault();
             ctx.startSubDrag(e, { si: it.si, bi: it.bi });
@@ -353,6 +355,7 @@ export function initHover({ stage, getDoc, ctx, select, canShow }) {
           type: 'button',
           class: 'mini grip-btn',
           title: 'Glisser la section (ou la page)',
+          'aria-label': 'Glisser la section (ou la page)',
           onpointerdown: (e) => {
             e.preventDefault();
             ctx.startSecDrag(e, { si: it.si });

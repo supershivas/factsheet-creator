@@ -1,6 +1,6 @@
 const fs = require('fs');
 const { test, expect } = require('@playwright/test');
-const { openApp, watchErrors, clearWorkspace, DOC_KEY } = require('./helpers');
+const { docNameInput, openApp, watchErrors, clearWorkspace, DOC_KEY } = require('./helpers');
 
 /* Sauvegarde : l'export des réglages emporte onglets, factsheets gardées et projets dataviz ; l'import les fusionne sans rien
    écraser (identifiant déjà présent = copie « (imported) ») ; stockage persistant demandé au premier enregistrement ;
@@ -22,7 +22,8 @@ const readDb = (page) =>
           const tx = db.transaction(stores);
           tx.objectStore('recents').getAll().onsuccess = (e) => (out.recents = e.target.result);
           tx.objectStore('vizprojects').getAll().onsuccess = (e) => (out.projects = e.target.result);
-          tx.objectStore('meta').getAllKeys().onsuccess = (e) => (out.trash = e.target.result.filter((k) => String(k).startsWith('trash:')));
+          tx.objectStore('meta').getAllKeys().onsuccess = (e) =>
+            (out.trash = e.target.result.filter((k) => String(k).startsWith('trash:')));
           tx.oncomplete = () => {
             db.close();
             res(out);
@@ -34,7 +35,7 @@ const readDb = (page) =>
   );
 
 async function rename(page, name) {
-  const input = page.locator('.app-header input.fs-name');
+  const input = docNameInput(page);
   await input.fill(name);
   await input.press('Enter');
 }
@@ -92,7 +93,10 @@ test('export complet → base vidée → import : tout revient ; double import =
         const r = indexedDB.open('factsheet-creator');
         r.onsuccess = () => {
           const tx = r.result.transaction('meta', 'readwrite');
-          tx.objectStore('meta').put({ schemaVersion: 1, kind: 'sheet', id: 'fX', name: 'Jetée', deletedAt: Date.now(), data: {} }, 'trash:sheet:fX');
+          tx.objectStore('meta').put(
+            { schemaVersion: 1, kind: 'sheet', id: 'fX', name: 'Jetée', deletedAt: Date.now(), data: {} },
+            'trash:sheet:fX',
+          );
           tx.oncomplete = () => (r.result.close(), res());
         };
       }),

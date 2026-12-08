@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.9.1 — 2026-12-08
+- Le rouge ne marque plus que les boutons principaux : sélections, survols et fil d’Ariane passent en neutre
+- Le panneau de gauche se règle à la poignée (double-clic : largeur d’origine) ; les noms tronqués ont une infobulle
+- Jauges Recto / Verso expliquées, alerte seulement au-delà de 100 % ; nom du document retiré de l’en-tête (l’onglet suffit) ; infobulles sur chaque icône de la barre de survol
+
 ## 1.9.0 — 2026-12-08
 - Ouvert dans deux fenêtres, Factsheet creator n’écrit plus que dans une seule : l’autre passe en lecture seule (bandeau « Travailler ici » pour reprendre la main, sans rien perdre)
 - La mise à jour automatique ne recharge jamais une fenêtre dont les dernières modifications ne sont pas encore enregistrées

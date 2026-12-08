@@ -69,14 +69,23 @@ export function createPreview(ctx, { spacing, selection }) {
     spacing.draw();
     gauges.innerHTML = '';
     r.pages.forEach((p) => {
-      const pct = Math.min(100, Math.round((p.used / p.max) * 100));
+      const ratio = p.used / p.max,
+        pct = Math.min(100, Math.round(ratio * 100)),
+        label = t(p.key === 'recto' ? 'Remplissage du recto' : 'Remplissage du verso'),
+        // alerte seulement quand le contenu dépasse vraiment la page (au-delà de 100 %)
+        over = ratio > 1;
       gauges.append(
         h(
           'div',
-          { class: 'gauge' + (p.overflow ? ' over' : '') },
+          {
+            class: 'gauge' + (over ? ' over' : ''),
+            title: `${label} : ${Math.round(ratio * 100)} %`,
+            role: 'img',
+            'aria-label': `${label} : ${Math.round(ratio * 100)} %`,
+          },
           h('span', { textContent: p.key === 'recto' ? 'Recto' : 'Verso' }),
           h('i', {}, h('b', { style: { width: pct + '%' } })),
-          h('span', { textContent: Math.round((p.used / p.max) * 100) + ' %' }),
+          h('span', { textContent: Math.round(ratio * 100) + ' %' }),
         ),
       );
     });

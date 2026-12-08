@@ -103,18 +103,12 @@ dialog.modal::backdrop { background: var(--modal-overlay); }
 .fs-hbtn { width: 36px; height: 36px; font-size: 20px; }
 .fs-hbtn:disabled { opacity: .35; cursor: default; }
 @media (hover: hover) { .fs-hbtn:disabled:hover { background: transparent; } }
-.fs-name { min-width: 10ch; max-width: 40ch; margin-left: 8px; padding: 6px 8px; border: 1px solid transparent; border-radius: var(--radius-sm); background: transparent; color: #fff; font: 500 14px var(--font-sans); }
-@media (hover: hover) { .fs-name:hover { border-color: rgba(255,255,255,.25); } }
-.fs-name:focus { outline: 0; border-color: rgba(255,255,255,.6); background: rgba(255,255,255,.08); }
 .menu-item:disabled { opacity: .4; pointer-events: none; }
 .menu-pop { width: max-content; max-width: min(440px, calc(100vw - 16px)); }
 .menu-item > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
 .menu-item > span, .menu-hint { white-space: nowrap; }
 .menu-hint { margin-left: auto; padding-left: 16px; font: 11px var(--font-mono); color: var(--mute); }
 .app-header .fs-hbtn, .app-header .fs-hbtn:hover { color: #fff; }
-.app-header input.fs-name { background: transparent; color: #fff; border: 1px solid transparent; padding: 6px 8px; font: 500 14px var(--font-sans); }
-@media (hover: hover) { .app-header input.fs-name:hover { border-color: rgba(255,255,255,.25); } }
-.app-header input.fs-name:focus { outline: 0; border-color: rgba(255,255,255,.6); background: rgba(255,255,255,.08); }
 /* sous-menus (Fichier › Ouvrir récents) */
 .menu-subwrap { position: relative; }
 .menu-sub .menu-chev { margin-left: auto; width: auto; font-size: 16px; }

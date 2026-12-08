@@ -85,7 +85,15 @@ async function addBundle(page, file) {
   await page.addScriptTag({ url: `/${file}` });
 }
 
+/** champ « Nom du fichier » de la carte Document (le nom n'est plus dans l'en-tête) */
+const docNameInput = (page) =>
+  page
+    .locator('#props label.f', { hasText: /File name|Nom du fichier/ })
+    .locator('input')
+    .first();
+
 module.exports = {
+  docNameInput,
   DOC_KEY,
   LANG_KEY,
   stubExternal,

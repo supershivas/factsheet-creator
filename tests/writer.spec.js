@@ -1,5 +1,5 @@
 const { test, expect } = require('@playwright/test');
-const { openApp, watchErrors, stubExternal, settle, DOC_KEY } = require('./helpers');
+const { docNameInput, openApp, watchErrors, stubExternal, settle, DOC_KEY } = require('./helpers');
 
 /* Une seule fenêtre écrit (src/writer.js) : deux pages du même contexte partagent IndexedDB, le localStorage et le verrou
    « factsheet-creator-writer ». La seconde s'ouvre en lecture seule ; « Travailler ici » échange les rôles sans rien perdre. */
@@ -24,7 +24,7 @@ const dbNames = (page) =>
       }),
   );
 async function rename(page, name) {
-  const input = page.locator('.app-header input.fs-name');
+  const input = docNameInput(page);
   await input.fill(name);
   await input.blur();
 }
@@ -51,8 +51,7 @@ test('deux fenêtres : la seconde est en lecture seule, « Travailler ici » éc
   await expect(page2.locator('#fsTabs .fs-ws-status')).toContainText(/Read-only|Lecture seule/);
   await expect(page2.locator('.fs-tab-add')).toBeHidden();
   /* la seconde montre le document, mais ne modifie rien : changement annulé, ni brouillon ni miroir */
-  await expect(page2.locator('.app-header input.fs-name')).toHaveValue('Écrit par A');
-  await expect(page2.locator('.app-header input.fs-name')).toHaveJSProperty('readOnly', true);
+  await expect(docNameInput(page2)).toHaveValue('Écrit par A');
   const nodes = await page2.locator('#tree .tn').count();
   await page2.locator('#tree .tn').nth(1).click();
   await page2.keyboard.press('Delete'); // suppression : refusée, rien ne bouge
@@ -71,14 +70,13 @@ test('deux fenêtres : la seconde est en lecture seule, « Travailler ici » éc
   await expect(bar(page)).toBeVisible();
   await page2.waitForSelector('#stage .page');
   await expect(bar(page2)).toBeHidden();
-  await expect(page2.locator('.app-header input.fs-name')).toHaveValue('Dernier mot de A');
+  await expect(docNameInput(page2)).toHaveValue('Dernier mot de A');
   expect(await page.evaluate(() => window.FS_UI.unsaved())).toBe(false);
 
   /* rôles échangés : la seconde écrit, la première est en lecture seule */
   await rename(page2, 'Écrit par B');
   await expect.poll(() => dbNames(page2)).toEqual(['Écrit par B']);
-  await expect(page.locator('.app-header input.fs-name')).toHaveJSProperty('readOnly', true);
-  await expect(page.locator('.app-header input.fs-name')).toHaveValue('Dernier mot de A');
+  await expect(docNameInput(page)).toHaveValue('Dernier mot de A');
   await page.waitForTimeout(600);
   expect(await dbNames(page)).toEqual(['Écrit par B']);
   expect(await mirrorName(page)).toBe('Écrit par B');
@@ -88,7 +86,7 @@ test('deux fenêtres : la seconde est en lecture seule, « Travailler ici » éc
   await page.waitForSelector('#stage .page');
   await expect(bar(page)).toBeHidden();
   await expect(bar(page2)).toBeVisible();
-  await expect(page.locator('.app-header input.fs-name')).toHaveValue('Écrit par B');
+  await expect(docNameInput(page)).toHaveValue('Écrit par B');
   expect(errors).toEqual([]);
   expect(errors2).toEqual([]);
 });

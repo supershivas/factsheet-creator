@@ -40,29 +40,11 @@ export function createHistoryUi(ctx, history, { onSync }) {
     },
     ico('history'),
   );
-  const nameIn = h('input', {
-    type: 'text',
-    class: 'fs-name',
-    spellcheck: false,
-    'aria-label': t('Nom du fichier'),
-    title: t('Nom du fichier'),
-    oninput: (e) => {
-      ctx.getDoc().name = e.target.value;
-      fitName();
-      ctx.changed();
-    },
-  });
-  const fitName = () => {
-    nameIn.style.width = Math.max(10, nameIn.value.length + 1) + 'ch';
-  };
-  const centerEl = h('div', { class: 'fs-center' }, undoBtn, redoBtn, histBtn, nameIn);
+  const centerEl = h('div', { class: 'fs-center' }, undoBtn, redoBtn, histBtn);
   function syncCenter() {
     const ro = isReadOnly(); // une autre fenêtre écrit (src/writer.js) : ni annuler, ni renommer
     undoBtn.disabled = ro || !history.canUndo();
     redoBtn.disabled = ro || !history.canRedo();
-    nameIn.readOnly = ro;
-    if (document.activeElement !== nameIn) nameIn.value = ctx.getDoc().name || '';
-    fitName();
     if (histPop) drawHistory();
     onSync();
   }
@@ -160,5 +142,5 @@ export function createHistoryUi(ctx, history, { onSync }) {
     noteTimer = setTimeout(() => el.remove(), 6000);
   }
 
-  return { centerEl, nameIn, syncCenter, toggleHistory, noteToast };
+  return { centerEl, histBtn, syncCenter, toggleHistory, noteToast };
 }
