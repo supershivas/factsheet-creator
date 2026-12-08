@@ -1045,4 +1045,6 @@ body.dragging .te-grip{cursor:grabbing}
 .pp-body .seg{max-width:100%}.pp-body .seg button{min-width:0;overflow:hidden;text-overflow:ellipsis}
 /* corbeille de l'accueil : note et « Vider la corbeille » au-dessus des cartes */
 .fh-trash-head{display:flex;align-items:center;gap:16px;justify-content:space-between;margin:0 0 16px}
+.fh-full{display:flex;align-items:center;gap:12px;margin:0 0 16px;padding:10px 14px;border:1px solid var(--danger);border-radius:var(--radius-md);color:var(--danger)}
+.fh-full p{margin:0;flex:1;min-width:0;font-size:var(--fs-sm)}.fh-full .ti{font-size:var(--fs-xl);flex:none}.fh-full button{display:flex;align-items:center;gap:8px;min-height:40px;flex:none}
 .fh-trash-head .fh-note{margin:0}.fh-trash-head button{display:flex;align-items:center;gap:8px;min-height:40px;flex:none}

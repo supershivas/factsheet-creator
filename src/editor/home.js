@@ -3,6 +3,7 @@ import { PAGE, cssVars, applyVars, paletteOf, textSetFor } from '../tokens.js';
 import { renderCtx } from '../renderctx.js';
 import { migrate, uid } from '../state.js';
 import { readRecent, readTrash, purgeTrash, deleteFromTrash, TRASH_DAYS } from '../wsstore.js';
+import { storageInfo, FULL_RATIO } from '../persist.js';
 import { openVizProject, listVizProjects, deleteVizProject, duplicateVizProject, restoreVizProject, migrateProject } from '../vizsolo.js';
 import { renderItem, itemColClass, itemTextType, layoutItems } from '../projitem.js';
 import { t, getLang } from '../i18n.js';
@@ -46,7 +47,8 @@ export function createHome({ ctx, ws, project }) {
     raf = 0,
     projects = [], // projets dataviz, lus à l'ouverture de l'accueil (vizsolo.js)
     trash = [], // corbeille, lue à l'ouverture de l'accueil
-    trashOk = false;
+    trashOk = false,
+    quota = null; // espace de stockage utilisé (persist.js), lu à l'ouverture : avertissement au-delà de FULL_RATIO
 
   const when = (at) =>
     new Date(at).toLocaleString(getLang() === 'fr' ? 'fr-FR' : 'en-GB', {
@@ -330,6 +332,7 @@ export function createHome({ ctx, ws, project }) {
       trash = [];
       trashOk = false;
     }
+    quota = await storageInfo();
   }
   async function reload() {
     await readLists();
@@ -452,6 +455,29 @@ export function createHome({ ctx, ws, project }) {
               : t('Double-cliquez sur une carte pour l’ouvrir directement.'),
         }),
       ].filter(Boolean),
+    );
+  }
+
+  /* stockage presque plein : avertissement au-dessus de la grille, avec « Vider la corbeille » s'il y a de quoi */
+  function fullWarning() {
+    if (!quota || !(quota.ratio > FULL_RATIO)) return null;
+    return h(
+      'div',
+      { class: 'fh-full', role: 'alert' },
+      ico('database-exclamation'),
+      h('p', {
+        textContent: t(
+          'Stockage presque plein ({} % de l’espace de ce navigateur) : un enregistrement pourrait échouer. Videz la corbeille, ou enregistrez des fichiers (.json) puis supprimez des projets.',
+        ).replace('{}', Math.round(quota.ratio * 100)),
+      }),
+      trash.length
+        ? h(
+            'button',
+            { type: 'button', class: 'danger', onclick: emptyTrash },
+            ico('trash-x'),
+            h('span', { textContent: t('Vider la corbeille') }),
+          )
+        : null,
     );
   }
 
@@ -614,6 +640,7 @@ export function createHome({ ctx, ws, project }) {
                   ico('x'),
                 ),
           ),
+          fullWarning(),
           grid,
         ),
         side,
@@ -662,5 +689,10 @@ export function createHome({ ctx, ws, project }) {
     window.removeEventListener('keydown', onKey, true);
     ctx.schedule();
   }
-  return { show, close, isOpen: () => !!root };
+  /** relit les listes et redessine si l'accueil est ouvert (après un import) */
+  async function refresh() {
+    if (ws.recentsOk()) await ws.loadRecents();
+    await reload();
+  }
+  return { show, close, reload: refresh, isOpen: () => !!root };
 }

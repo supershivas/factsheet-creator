@@ -24,6 +24,7 @@ import { stripMk } from './viz/util.js';
 import { confirmBox } from './dialogs.js';
 import { h, ico } from './render.js';
 import * as store from './wsstore.js';
+import { requestPersist } from './persist.js';
 import { t } from './i18n.js';
 
 export const SOLO_KEY = 'factsheet-creator-dataviz-v1';
@@ -161,6 +162,25 @@ export async function listVizProjects() {
 /** Export des réglages : les projets tels qu'enregistrés */
 export async function vizProjectsExport() {
   return { schemaVersion: SCHEMA, projects: await listVizProjects() };
+}
+/** Import d'un export des réglages : chaque projet passe par `migrateProject` ; un identifiant déjà présent devient une copie
+    (nouvel identifiant, nom suivi de « (importé) »), rien n'est écrasé. Renvoie le nombre de projets importés */
+export async function importVizProjects(list) {
+  if (!Array.isArray(list)) return 0;
+  const have = new Set((await listVizProjects()).map((x) => x.id));
+  let n = 0;
+  for (const raw of list) {
+    const p = migrateProject(raw);
+    if (!p) continue;
+    if (have.has(p.id)) {
+      p.id = uid('p');
+      p.name = `${p.name} ${t('(importé)')}`;
+    }
+    have.add(p.id);
+    await rawPut(p);
+    n++;
+  }
+  return n;
 }
 /** Supprime un projet : dans la corbeille (30 jours, accueil) si IndexedDB est là, sinon pour de bon ; renvoie true s'il est dans la corbeille */
 export async function deleteVizProject(id) {
@@ -312,6 +332,7 @@ export async function openVizProject(ctx, id = null, { item } = {}) {
     p = makeProject([newItem(1, defaultWidth(ctx), kind, grid)], palOf(ctx.getDoc()), ctx.getDoc().textSet);
     p.vizGrid = grid;
     await rawPut(p);
+    requestPersist(); // premier enregistrement : le navigateur ne doit plus effacer les projets de lui-même
     fresh = true;
   }
   if (!p.palette) p.palette = palOf(ctx.getDoc()); // projet d'avant les couleurs enregistrées : il garde celles d'aujourd'hui

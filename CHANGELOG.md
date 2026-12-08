@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.8.0 — 2026-12-08
+- Réglages : « Importer mes données » restaure un export sans rien écraser (un projet déjà présent revient en copie « (importé) »)
+- L’export des données emporte aussi les factsheets gardées dans ce navigateur ; les réglages montrent l’espace utilisé
+- Le navigateur est prié de ne plus effacer vos projets (stockage persistant) ; l’accueil avertit quand le stockage est presque plein
+
 ## 1.7.0 — 2026-12-08
 - Menus allégés : Fichier › Ouvrir récents regroupe factsheets et projets dataviz, un seul « Exporter en PDF… », zoom, espacement et format des nombres en sous-menus
 - Les menus restent disponibles sur l’accueil, même sans document ouvert

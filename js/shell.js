@@ -1,6 +1,7 @@
 /* Coque commune : en-tête, réglages (version, changelog, export JSON), mise à jour automatique, toast.
    Chargé en module par chaque page. `sub` est le nom de la rubrique affiché après « Factsheet creator » (Atelier). */
 import { startUpdateCheck, loadVersion, loadChangelog, downloadJSON } from './app-update.js';
+import { alertModal } from './dialog.js';
 
 const ROOT = new URL('../', import.meta.url);
 const VERSION_URL = new URL('version.json', ROOT).href;
@@ -34,10 +35,44 @@ async function exportData(version) {
   if (exportExtra) {
     try { Object.assign(data, await exportExtra()); } catch { /* export partiel plutôt que rien */ }
   }
-  downloadJSON({ app: 'factsheet-creator', schemaVersion: 1, version, exportedAt: new Date().toISOString(), data }, 'factsheet-creator-export.json');
+  downloadJSON({ app: 'factsheet-creator', schemaVersion: EXPORT_SCHEMA, version, exportedAt: new Date().toISOString(), data }, 'factsheet-creator-export.json');
 }
 
-/* Sections ajoutées par la page dans les réglages (ex. la langue) : [{ title, node }] */
+/* Import d'un export des réglages : la coque lit le fichier et refuse celui d'une autre app ; la page fusionne `data`
+   (importData fourni par la page : async (data) => void, elle affiche elle-même son résumé). */
+let importExtra = null;
+const EXPORT_SCHEMA = 1;
+
+function pickJsonFile() {
+  /* une fenêtre de choix annulée laisse la promesse en attente, sans effet */
+  return new Promise(res => {
+    const inp = el('input', { type: 'file', accept: '.json,application/json', hidden: true });
+    inp.addEventListener('change', () => { res(inp.files[0] || null); inp.remove(); });
+    inp.addEventListener('cancel', () => inp.remove());
+    document.body.append(inp);
+    inp.click();
+  });
+}
+
+async function importData(dlg) {
+  dlg.close(); // la réponse (résumé ou refus) s'affiche sur la page
+  const file = await pickJsonFile();
+  if (!file) return;
+  let j = null;
+  try { j = JSON.parse(await file.text()); } catch { /* pas du JSON */ }
+  if (!j || j.app !== 'factsheet-creator' || !j.data || typeof j.data !== 'object') {
+    await alertModal('Ce fichier n’est pas un export de Factsheet creator : rien n’a été importé.');
+    return;
+  }
+  if (+j.schemaVersion > EXPORT_SCHEMA) {
+    await alertModal('Cet export vient d’une version plus récente de l’app : rechargez la page, puis réessayez.');
+    return;
+  }
+  await importExtra(j.data);
+}
+
+/* Sections ajoutées par la page dans les réglages (ex. la langue) : [{ title, node, onOpen? }] ; `onOpen` est appelé à chaque
+   ouverture des réglages (ex. espace de stockage utilisé) */
 let settingsExtra = [];
 
 async function buildSettings() {
@@ -57,7 +92,9 @@ async function buildSettings() {
       el('section', {}, el('h3', { textContent: 'Labo' }), el('a', { className: 'btn', href: new URL('labo.html', ROOT).href }, icon('flask'), 'Labo')),
       el('section', {}, el('h3', { textContent: 'Version' }), el('div', { className: 'version-line', textContent: version ? 'v' + version : '—' })),
       el('section', {}, el('h3', { textContent: 'Dernières versions' }), log),
-      el('section', {}, el('h3', { textContent: 'Données' }), exp)));
+      el('section', {}, el('h3', { textContent: 'Données' }), el('div', { className: 'settings-data' }, exp, importExtra
+        ? el('button', { type: 'button', className: 'btn', onclick: () => importData(dlg) }, icon('upload'), 'Importer mes données (JSON)')
+        : null))));
   dlg.addEventListener('click', e => { if (e.target === dlg) dlg.close(); });
   document.body.append(dlg);
   return dlg;
@@ -126,14 +163,19 @@ function buildMenus(menus) {
   return nav;
 }
 
-export function initShell({ sub = '', homeUrl = new URL('./', ROOT).href, menus = [], center = null, settingsExtra: extra = [], exportData: extraData = null } = {}) {
+export function initShell({ sub = '', homeUrl = new URL('./', ROOT).href, menus = [], center = null, settingsExtra: extra = [], exportData: extraData = null, importData: importFn = null } = {}) {
   settingsExtra = extra;
   exportExtra = extraData;
+  importExtra = importFn;
   const host = document.getElementById('app-header');
   const name = el('a', { className: 'app-name', href: homeUrl, textContent: 'Factsheet creator' });
   let dlgPromise;
   const gear = el('button', { type: 'button', className: 'icon-btn', ariaLabel: 'Réglages', title: 'Réglages',
-    onclick: async () => { dlgPromise ||= buildSettings(); (await dlgPromise).showModal(); } }, icon('settings'));
+    onclick: async () => {
+      dlgPromise ||= buildSettings();
+      (await dlgPromise).showModal();
+      settingsExtra.forEach(x => { try { x.onOpen?.(); } catch { /* section non mise à jour */ } });
+    } }, icon('settings'));
   // Le nom ramène à l'accueil et referme les modales ouvertes.
   name.addEventListener('click', () => document.querySelectorAll('dialog[open]').forEach(d => d.close()));
   host.className = 'app-header' + (center ? ' has-center' : '');

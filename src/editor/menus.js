@@ -7,7 +7,8 @@ import { initI18n, getLang, LANGS } from '../i18n.js';
 import { openTextStyles } from './textstyles-ui.js';
 import { fitText, pctLabel } from './fit.js';
 import { MAC, MOD, TAB_KEYS } from './keys.js';
-import { openVizProject, listVizProjects, vizProjectsExport } from '../vizsolo.js';
+import { openVizProject, listVizProjects } from '../vizsolo.js';
+import { createBackup } from './backup.js';
 
 /* Langue de l'interface (anglais par défaut) : sélecteur des réglages, renvoyé pour `declareMenus` */
 export function initLang(ctx) {
@@ -80,6 +81,7 @@ export function declareMenus({ ctx, history, historyUi, preview, spacing, hand, 
       minute: '2-digit',
     });
   const noDoc = () => !!(ws.empty && ws.empty());
+  const backup = createBackup(ctx);
   /* depuis l'accueil, un geste qui ouvre un éditeur le referme d'abord (comme ses propres boutons) */
   const leaveHome = (fn) => () => {
     if (home && home.isOpen() && !noDoc()) home.close();
@@ -238,11 +240,9 @@ export function declareMenus({ ctx, history, historyUi, preview, spacing, hand, 
       },
     ],
     center: historyUi.centerEl,
-    settings: [{ title: 'Langue', node: langSel }],
-    /* export des réglages (js/shell.js) : les documents des onglets sont dans IndexedDB, pas dans le localStorage */
-    exportData: async () => ({
-      'factsheet-creator-workspace': ws.exportData(),
-      'factsheet-creator-dataviz-projects': await vizProjectsExport(),
-    }),
+    settings: [{ title: 'Langue', node: langSel }, backup.settings],
+    /* export et import des réglages (js/shell.js) : onglets, factsheets gardées et projets dataviz sont dans IndexedDB (backup.js) */
+    exportData: backup.exportData,
+    importData: backup.importData,
   };
 }

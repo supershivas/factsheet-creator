@@ -3,6 +3,7 @@ import { t } from '../i18n.js';
 import { confirmBox, alertBox } from '../dialogs.js';
 import * as store from '../wsstore.js';
 import { newHistState } from './history.js';
+import { requestPersist } from '../persist.js';
 
 /* ---------- Espace de travail : plusieurs documents ouverts, un par onglet ----------
    Un onglet = { id, doc, sel, collapsed, hist, view: { zoom, spacing, sx, sy }, cleanSnap, dirtyInit }.
@@ -331,7 +332,10 @@ export function createWorkspace(ctx, init, { onSwitch, onStatus, onEmpty }) {
       if (!recentsOk) return false;
       try {
         const entry = { fileId: doc.fileId, name: String(doc.name || '').trim(), at: Date.now(), doc: JSON.parse(JSON.stringify(doc)) };
-        if (saved) entry.saved = true;
+        if (saved) {
+          entry.saved = true;
+          requestPersist(); // Cmd/Ctrl + S, fermeture d'onglet : stockage persistant demandé au premier enregistrement
+        }
         const list = await store.pushRecent(entry);
         recents = list.map(({ fileId, name, at, saved: s }) => ({ fileId, name, at, saved: !!s }));
         return true;
@@ -396,6 +400,48 @@ export function createWorkspace(ctx, init, { onSwitch, onStatus, onEmpty }) {
     status() {
       if (!init.persistent) return { kind: storage.ok ? 'local' : 'error', dirty: isDirty(active()) };
       return { kind: lastError ? 'error' : 'saved', dirty: isDirty(active()) };
+    },
+
+    /** export des réglages : les factsheets gardées dans ce navigateur (magasin `recents`), documents compris */
+    async exportSheets() {
+      if (!init.persistent) return { schemaVersion: store.SHEETS_SCHEMA, sheets: [] };
+      const all = await store.readRecents();
+      return {
+        schemaVersion: store.SHEETS_SCHEMA,
+        sheets: all.map(({ fileId, name, at, saved, doc }) => ({ fileId, name, at, saved: !!saved, doc })),
+      };
+    },
+    /** import : des documents (bruts) deviennent des factsheets gardées dans ce navigateur, chacun par `migrate` ; un fichier déjà
+        présent (onglet ou copie locale) devient une copie (nouveau `fileId`, nom suivi de « (importé) »). Renvoie le nombre importé ;
+        lève une erreur si ce navigateur ne peut pas garder de copie */
+    async importSheets(list) {
+      if (!list.length) return 0;
+      if (!recentsOk) throw new Error('stockage');
+      const have = new Set([...(await store.readRecents()).map((r) => r.fileId), ...real().map((x) => x.doc.fileId)]);
+      let n = 0;
+      for (const { doc: raw, at, saved } of list) {
+        let doc;
+        try {
+          doc = migrate(JSON.parse(JSON.stringify(raw)));
+        } catch (e) {
+          continue; // document illisible : ignoré
+        }
+        if (have.has(doc.fileId)) {
+          doc.fileId = uid('f');
+          doc.name = `${String(doc.name || '').trim() || t('Sans titre')} ${t('(importé)')}`;
+        }
+        have.add(doc.fileId);
+        await store.pushRecent({
+          fileId: doc.fileId,
+          name: String(doc.name || '').trim(),
+          at: +at || Date.now(),
+          saved: saved !== false,
+          doc,
+        });
+        n++;
+      }
+      await ws.loadRecents();
+      return n;
     },
 
     /** export des réglages (js/shell.js) : tous les onglets, documents compris */

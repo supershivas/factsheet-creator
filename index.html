@@ -51,7 +51,7 @@
   await window.FS_READY; // l'éditeur lit d'abord l'espace de travail (onglets, IndexedDB)
   const { initShell } = await import(`./js/shell.js?v=${v}`);
   const ui = window.FS_UI || {};
-  initShell({ menus: ui.menus, center: ui.center, settingsExtra: ui.settings, exportData: ui.exportData });
+  initShell({ menus: ui.menus, center: ui.center, settingsExtra: ui.settings, exportData: ui.exportData, importData: ui.importData });
 })();
 </script>
 </body>

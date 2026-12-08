@@ -111,3 +111,6 @@ dialog.modal::backdrop { background: var(--modal-overlay); }
 .menu-sub[aria-expanded="true"] { background: var(--bg); }
 /* entrée survolée ou sous-menu ouvert : fond neutre, jamais la couleur d'action des boutons de la page */
 .menu-pop .menu-item:hover, .menu-pop .menu-sub[aria-expanded="true"] { color: inherit; border-color: transparent; }
+.settings-data { display: flex; flex-wrap: wrap; gap: 8px; }
+.settings-storage p { margin: 0 0 8px; }
+.settings-storage[data-persisted="0"] .settings-storage-state { color: var(--mute); }

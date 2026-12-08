@@ -4,7 +4,8 @@
    Base `factsheet-creator` (version 2 ; la 2 ajoute `vizprojects`) :
    - `tabs`    (clé `id`)     : { id, schemaVersion, doc, dirty, sel, view: { zoom, spacing }, collapsed: [], savedAt }
    - `meta`    (clé externe)  : 'workspace' → { schemaVersion, order: [id], active, legacySig }
-   - `recents` (clé `fileId`) : { fileId, name, at, doc } — copies locales des 10 derniers fichiers ouverts ou enregistrés.
+   - `recents` (clé `fileId`) : { fileId, name, at, saved, doc } — factsheets gardées dans ce navigateur (jamais évincées), comprises
+     dans l'export des réglages (`factsheet-creator-sheets`) et réimportées en copie si leur `fileId` existe déjà.
    - `vizprojects` (clé `id`) : projets dataviz { id, schemaVersion, name, at, active, items: [{ id, name, width, viz }] }
      (src/vizprojects.js), enregistrés à chaque modification, compris dans l'export des réglages.
    - corbeille, dans `meta` sous les clés `trash:<kind>:<id>` (pas de nouveau magasin : changer la version de la base casserait
@@ -19,6 +20,8 @@ export const DB_NAME = 'factsheet-creator';
 export const LEGACY_KEY = 'factsheet-creator-v1';
 export const WS_SCHEMA = 1;
 export const MAX_RECENTS = 10;
+/** format de `factsheet-creator-sheets` dans l'export des réglages : { schemaVersion, sheets: [{ fileId, name, at, saved, doc }] } */
+export const SHEETS_SCHEMA = 1;
 const DB_VERSION = 2;
 
 /** Empreinte rapide d'une chaîne (longueur + FNV-1a 32 bits) : sert à savoir si le miroir a changé hors de l'éditeur */
@@ -108,7 +111,7 @@ export async function writeWorkspace({ put = [], remove = [], meta }) {
   await done(tx);
 }
 
-/* ---------- Fichiers récents (copies locales, hors export des réglages) ---------- */
+/* ---------- Factsheets gardées dans ce navigateur (copies locales, dans l'export des réglages) ---------- */
 export async function readRecents() {
   const db = await openDb();
   const all = await req(db.transaction('recents').objectStore('recents').getAll());

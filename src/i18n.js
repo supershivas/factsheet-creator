@@ -1562,6 +1562,28 @@ const EN = {
   Affichage: 'View',
   Version: 'Version',
   'Dernières versions': 'Latest versions',
+  /* sauvegarde : export, import, stockage (backup.js, persist.js, js/shell.js) */
+  '(importé)': '(imported)',
+  'Importer mes données (JSON)': 'Import my data (JSON)',
+  Stockage: 'Storage',
+  'Ce fichier n’est pas un export de Factsheet creator : rien n’a été importé.':
+    'This file is not a Factsheet creator export: nothing was imported.',
+  'Cet export vient d’une version plus récente de l’app : rechargez la page, puis réessayez.':
+    'This export comes from a newer version of the app: reload the page, then try again.',
+  'Ce fichier ne contient ni factsheet ni projet dataviz.': 'This file contains no factsheet and no dataviz project.',
+  'Import terminé : {} factsheet(s), {} projet(s) dataviz, gardés dans ce navigateur (accueil).':
+    'Import complete: {} factsheet(s), {} dataviz project(s), kept in this browser (home).',
+  'Une partie n’a pas pu être importée (stockage indisponible ou plein).':
+    'Some items could not be imported (storage unavailable or full).',
+  'Demander le stockage persistant': 'Request persistent storage',
+  'Espace utilisé : {} sur {} ({} %).': 'Space used: {} of {} ({} %).',
+  'Espace utilisé inconnu dans ce navigateur.': 'Space used is unknown in this browser.',
+  'Stockage persistant : ce navigateur n’effacera pas ces données de lui-même.':
+    'Persistent storage: this browser will not erase this data on its own.',
+  'Stockage non persistant : le navigateur peut effacer ces données s’il manque de place (Safari : après 7 jours sans visite). Exportez-les régulièrement.':
+    'Storage is not persistent: the browser may erase this data if it runs out of space (Safari: after 7 days without a visit). Export it regularly.',
+  'Stockage presque plein ({} % de l’espace de ce navigateur) : un enregistrement pourrait échouer. Videz la corbeille, ou enregistrez des fichiers (.json) puis supprimez des projets.':
+    'Storage almost full ({} % of this browser’s space): saving may fail. Empty the trash, or save files (.json) then delete projects.',
   'Exporter mes données (JSON)': 'Export my data (JSON)',
   'Atelier du Factsheet creator': 'Factsheet creator Atelier',
   'Cette app est prévue pour un écran d’ordinateur': 'This app is designed for a computer screen',
