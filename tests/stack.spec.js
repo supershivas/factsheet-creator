@@ -91,3 +91,45 @@ test('barres empilées : un libellé reporté se tire dans l’aperçu de l’é
   expect(b1.x).toBeLessThan(b0.x - 10);
   expect(errors).toEqual([]);
 });
+
+test('barres empilées : hauteur fixe tenue (épaisseur des barres, hauteur des colonnes), rangées avec les barres', async ({ page }) => {
+  await page.goto('/tests/blank.html');
+  await page.addScriptTag({ url: '/tests/entry.bundle.js' });
+  const r = await page.evaluate(() => {
+    const { VIZ_TYPES, renderCtx, defaultDoc } = window.FSTEST;
+    const rc = renderCtx(defaultDoc()).forType('viz');
+    const env = { locale: 'en-GB', ui: null, rc };
+    const out = {};
+    for (const k of ['hstack', 'vstack']) {
+      const ty = VIZ_TYPES[k],
+        rows = [
+          { label: 'A', v: [52, 27, 13, 5, 3] },
+          { label: 'B', v: [40, 30, 20, 6, 4] },
+        ];
+      /* sans valeurs ni noms dans les barres : rien ne sort de la barre quand elle s'amincit, la hauteur peut être tenue exactement */
+      const base = { ...ty.defaults(), rows, showValues: false, names: 'legend' };
+      const nat = ty.render(base, 450, env).meta.H;
+      const fix = (h, x = {}) => +ty.render({ ...base, ...x, hmode: 'fixed', hfixed: h }, 450, env).node.getAttribute('height');
+      out[k] = {
+        nat: Math.round(nat / 3) * 3,
+        big: fix(Math.round(nat / 3) * 3 + 120),
+        small: fix(Math.max(60, Math.round(nat / 3) * 3 - 12)),
+        natV: Math.round(ty.render({ ...base, showValues: true, names: 'under' }, 450, env).meta.H / 3) * 3,
+        withValues: fix(Math.round(ty.render({ ...base, showValues: true, names: 'under' }, 450, env).meta.H / 3) * 3 + 60, {
+          showValues: true,
+          names: 'under',
+        }),
+        family: ty.family,
+        heights: ty.heights,
+      };
+    }
+    return out;
+  });
+  for (const k of ['hstack', 'vstack']) {
+    expect(r[k].family).toBe('compare'); // avec les autres barres dans le choix du type
+    expect(r[k].heights).toContain('fixed');
+    expect(r[k].big).toBeCloseTo(r[k].nat + 120, 0);
+    expect(r[k].small).toBeCloseTo(Math.max(60, r[k].nat - 12), 0);
+    expect(Math.abs(r[k].withValues - (r[k].natV + 60))).toBeLessThan(3); // valeurs et noms : au plus près
+  }
+});

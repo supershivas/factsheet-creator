@@ -27,6 +27,7 @@ import {
   cornerRad,
   CORNER_R_FIELD,
   withUnit,
+  heightOf,
 } from './util.js';
 import { styleOf, styledLines, drawStyled, tagText } from './labelstyle.js';
 import { leaderFields, leaderGeom, leaderDrag, leaderEndNode, leaderHandleNode, clearLeader } from './leader.js';
@@ -365,6 +366,33 @@ function finish(svg, content, o, env, T, W, minY, maxY, series) {
 /** Réglages absents (projet sans réglage commun) : coins arrondis aux deux bouts, traits à angle droit */
 const withDefs = (o) => ({ ...o, corners: o.corners || 'both', leaderShape: o.leaderShape || 'square' });
 
+/** Épaisseur naturelle d'une barre horizontale, hauteur naturelle des colonnes verticales */
+const natBh = (o, numPx) => Math.max(VIZ.hBar * 1.6, numPx * 1.6) * (SIZE_K[o.barSize] ?? 1);
+const natH0 = (W) => Math.max(120, Math.min(360, W * 0.5));
+
+/** Hauteur réglée (fixe, remplir, adapter à la voisine) : un 1er rendu à la taille naturelle mesure la part fixe (libellés, textes
+    reportés, légende) ; la barre (horizontales : épaisseur de chaque barre ; verticales : hauteur des colonnes) prend le reste */
+function sized(render, o, W, env, dir) {
+  if (!(o.hmode === 'fixed' || o.hmode === 'fill' || o.hmode === 'match')) return render(o, W, env);
+  const nat = render({ ...o, hmode: 'auto' }, W, env),
+    target = heightOf(o, W, env, nat.meta.H);
+  /* horizontales : épaisseur de chaque barre ; verticales : hauteur des colonnes. La hauteur totale croît avec ce réglage, mais par
+     sauts (un texte qui ne rentre plus sort de la barre) : recherche par dichotomie, en gardant le rendu le plus proche */
+  const key = dir === 'h' ? '_bh' : '_h0',
+    p0 = dir === 'h' ? natBh(o, pxOf(typeIn(env).captionNum.size)) : natH0(W);
+  let lo = dir === 'h' ? 4 : 40,
+    hi = dir === 'h' ? p0 * 6 : Math.max(p0, target) * 2,
+    best = nat;
+  for (let k = 0; k < 16 && Math.abs(best.meta.H - target) > 0.25; k++) {
+    const p = (lo + hi) / 2,
+      res = render({ ...o, hmode: 'auto', [key]: p }, W, env);
+    if (Math.abs(res.meta.H - target) < Math.abs(best.meta.H - target)) best = res;
+    if (res.meta.H > target) hi = p;
+    else lo = p;
+  }
+  return best;
+}
+
 /* ---------------------------------------------------------------- horizontales */
 function renderH(o, W, env) {
   o = withDefs(o);
@@ -375,7 +403,7 @@ function renderH(o, W, env) {
     capPx = pxOf(T.caption.size);
   const below = o.valuesOut === 'below';
   const { total, of } = scaleOf(o, rows, series);
-  const bh = Math.max(VIZ.hBar * 1.6, numPx * 1.6) * (SIZE_K[o.barSize] ?? 1),
+  const bh = o._bh || natBh(o, numPx),
     rGap = VIZ.hRowGap * 2 * (GF[o.rowSpace] ?? 1),
     rad = cornerRad(o, bh, env),
     wrapW = Math.max(60, W * 0.3);
@@ -537,8 +565,8 @@ function renderH(o, W, env) {
   /* réordonner les barres (éditeur) : sous les zones des libellés reportés */
   rowBands.forEach(([a, b], i) => content.append(reorderHit(env, 'rows', i, 'y', 0, a - rGap / 2, W, b - a + rGap)));
   drawLabels(content, labels, o, env, T);
-  finish(svg, content, o, env, T, W, minY, maxY, series);
-  return { node: svg, meta: { W, labels: labels.map(({ i, j, dx, dy, geo, P, E }) => ({ i, j, dx, dy, geo, P, E })) } };
+  const H = finish(svg, content, o, env, T, W, minY, maxY, series);
+  return { node: svg, meta: { W, H, labels: labels.map(({ i, j, dx, dy, geo, P, E }) => ({ i, j, dx, dy, geo, P, E })) } };
 }
 
 /* ---------------------------------------------------------------- verticales */
@@ -559,7 +587,7 @@ function renderV(o, W, env) {
     wrapW = Math.max(40, room - 12);
   const rad = cornerRad(o, bw, env);
   /* hauteur des colonnes : 16:9 de la largeur d'une colonne et de sa place, 120 px au moins */
-  const H0 = Math.max(120, Math.min(360, W * 0.5));
+  const H0 = o._h0 || natH0(W);
   const RLs = rows.map((r) => rowLabel(o, r, T, slot - 4)),
     labH = Math.max(0, ...RLs.map((x) => x.h));
   const barBottom = H0;
@@ -682,8 +710,8 @@ function renderV(o, W, env) {
     content.append(reorderHit(env, 'rows', i, 'x', x0, 0, slot, maxY));
   });
   drawLabels(content, labels, o, env, T);
-  finish(svg, content, o, env, T, W, minY, maxY, series);
-  return { node: svg, meta: { W, labels: labels.map(({ i, j, dx, dy, geo, P, E }) => ({ i, j, dx, dy, geo, P, E })) } };
+  const H = finish(svg, content, o, env, T, W, minY, maxY, series);
+  return { node: svg, meta: { W, H, labels: labels.map(({ i, j, dx, dy, geo, P, E }) => ({ i, j, dx, dy, geo, P, E })) } };
 }
 
 const textItems = (o) => (o.rows || []).map((r, i) => ({ obj: r, k: 'label', label: `${t('Libellé')} ${i + 1}` }));
@@ -691,23 +719,25 @@ const textItems = (o) => (o.rows || []).map((r, i) => ({ obj: r, k: 'label', lab
 export const hstack = {
   label: 'Barres empilées horizontales',
   icon: 'progress',
-  family: 'part',
+  family: 'compare',
+  heights: ['auto', 'fixed', 'fill'],
   defaults: defaults('h'),
   textItems,
   fields: stackFields('h'),
   actions,
   edit,
-  render: renderH,
+  render: (o, W, env) => sized(renderH, o, W, env, 'h'),
 };
 
 export const vstack = {
   label: 'Barres empilées verticales',
   icon: 'columns-3',
-  family: 'part',
+  family: 'compare',
+  heights: ['auto', 'fixed', 'fill'],
   defaults: defaults('v'),
   textItems,
   fields: stackFields('v'),
   actions,
   edit,
-  render: renderV,
+  render: (o, W, env) => sized(renderV, o, W, env, 'v'),
 };

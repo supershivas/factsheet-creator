@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.6.1 — 2026-12-08
+- Barres empilées horizontales et verticales : réglage de la hauteur (automatique, fixe, remplir la place, adapter à la colonne voisine)
+- Les deux types de barres empilées sont maintenant rangés avec les autres barres (famille Comparaison) dans le choix du type
+
 ## 1.6.0 — 2026-12-07
 - Deux nouveaux types de dataviz : barres empilées horizontales et barres empilées verticales
 - Valeurs et noms qui ne rentrent pas dans leur segment : reportés hors de la barre avec un trait de repère (mêmes formes que l’anneau), déplaçables à la main dans l’aperçu
