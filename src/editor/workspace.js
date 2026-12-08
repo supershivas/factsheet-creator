@@ -1,3 +1,4 @@
+import { quiet } from '../../js/errlog.js';
 import { migrate, blankDoc, newDefaultDoc, storage, uid } from '../state.js';
 import { t } from '../i18n.js';
 import { confirmBox, alertBox } from '../dialogs.js';
@@ -31,7 +32,9 @@ const parseDoc = (text) => {
   try {
     const j = JSON.parse(text);
     if (j && Array.isArray(j.sections) && j.header) return j;
-  } catch (e) {}
+  } catch (e) {
+    /* texte qui n'est pas un document (voulu : pas dans le journal) */
+  }
   return null;
 };
 
@@ -66,6 +69,7 @@ export async function loadWorkspace() {
       write: [id],
     };
   } catch (e) {
+    quiet(e, 'workspace:indexeddb');
     /* IndexedDB indisponible : comportement d'avant (un document, dans le localStorage) */
     const id = uid('t');
     return {
@@ -109,6 +113,7 @@ export function createWorkspace(ctx, init, { onSwitch, onStatus, onEmpty }) {
     try {
       doc = migrate(r.doc);
     } catch (e) {
+      quiet(e, 'workspace:tab');
       continue; // onglet illisible : ignoré (son enregistrement reste dans la base)
     }
     const v = init.views[r.id] || {};
@@ -166,6 +171,7 @@ export function createWorkspace(ctx, init, { onSwitch, onStatus, onEmpty }) {
       await store.writeWorkspace({ put, remove: removed, meta: metaRecord() });
       setOk(true);
     } catch (e) {
+      quiet(e, 'workspace:write');
       put.forEach((r) => pending.add(r.id)); // on réessaiera à la prochaine modification
       setOk(false);
     }
@@ -324,6 +330,7 @@ export function createWorkspace(ctx, init, { onSwitch, onStatus, onEmpty }) {
       try {
         recents = (await store.readRecents()).map(({ fileId, name, at, saved }) => ({ fileId, name, at, saved: !!saved }));
       } catch (e) {
+        quiet(e, 'workspace:recents');
         recentsOk = false;
       }
     },
@@ -340,7 +347,7 @@ export function createWorkspace(ctx, init, { onSwitch, onStatus, onEmpty }) {
         recents = list.map(({ fileId, name, at, saved: s }) => ({ fileId, name, at, saved: !!s }));
         return true;
       } catch (e) {
-        /* stockage plein : la liste reste celle d'avant */
+        /* stockage plein : la liste reste celle d'avant (voulu : pas dans le journal) */
         return false;
       }
     },
@@ -366,6 +373,7 @@ export function createWorkspace(ctx, init, { onSwitch, onStatus, onEmpty }) {
         recents = recents.filter((r) => r.fileId !== fileId);
         return true;
       } catch (e) {
+        quiet(e, 'workspace:trash');
         return false;
       }
     },
@@ -382,7 +390,9 @@ export function createWorkspace(ctx, init, { onSwitch, onStatus, onEmpty }) {
       let r = null;
       try {
         r = await store.readRecent(fileId);
-      } catch (e) {}
+      } catch (e) {
+        quiet(e, 'workspace:openRecent');
+      }
       if (!r || !r.doc) {
         alertBox(t('Cette copie locale n’existe plus.'));
         return;
@@ -393,7 +403,9 @@ export function createWorkspace(ctx, init, { onSwitch, onStatus, onEmpty }) {
       try {
         await store.clearRecents();
         recents = [];
-      } catch (e) {}
+      } catch (e) {
+        quiet(e, 'workspace:clearRecents');
+      }
     },
 
     /** état affiché dans la barre d'onglets */
@@ -424,6 +436,7 @@ export function createWorkspace(ctx, init, { onSwitch, onStatus, onEmpty }) {
         try {
           doc = migrate(JSON.parse(JSON.stringify(raw)));
         } catch (e) {
+          quiet(e, 'workspace:import');
           continue; // document illisible : ignoré
         }
         if (have.has(doc.fileId)) {

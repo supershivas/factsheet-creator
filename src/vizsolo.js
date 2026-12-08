@@ -9,6 +9,7 @@
    Les projets sont dans l'export des réglages (`vizProjectsExport`, menus.js).
    Ancienne dataviz seule (`localStorage` `factsheet-creator-dataviz-v1` = { schemaVersion, savedAt, width, viz }) : devenue le premier
    projet au premier passage (drapeau `factsheet-creator-dataviz-migrated`), la clé reste en place. */
+import { quiet } from '../js/errlog.js';
 import { newViz, VIZ_TYPES } from './viz/index.js';
 import { migrateViz, uid } from './state.js';
 import { openVizEditor } from './vizeditor.js';
@@ -81,6 +82,7 @@ export function readSolo() {
     if (!j || typeof j !== 'object' || !j.viz || !VIZ_TYPES[j.viz.kind]) return null;
     return { viz: migrateViz(j.viz), width: +j.width > 0 ? +j.width : null };
   } catch (e) {
+    quiet(e, 'vizsolo:readSolo');
     return null;
   }
 }
@@ -105,6 +107,7 @@ async function rawAll() {
     try {
       return await store.readVizProjects();
     } catch (e) {
+      quiet(e, 'vizsolo:read');
       idbOk = false;
     }
   return lsRead().sort((a, b) => (b.at || 0) - (a.at || 0));
@@ -114,6 +117,7 @@ async function rawPut(p) {
     try {
       return await store.putVizProject(JSON.parse(JSON.stringify(p)));
     } catch (e) {
+      quiet(e, 'vizsolo:write');
       idbOk = false;
     }
   lsWrite([p, ...lsRead().filter((x) => x.id !== p.id)]);
@@ -123,6 +127,7 @@ async function rawDelete(id) {
     try {
       return await store.deleteVizProject(id);
     } catch (e) {
+      quiet(e, 'vizsolo:delete');
       idbOk = false;
     }
   lsWrite(lsRead().filter((x) => x.id !== id));
@@ -141,11 +146,15 @@ export async function listVizProjects() {
       }
     }
     localStorage.removeItem(PENDING_KEY);
-  } catch (e) {}
+  } catch (e) {
+    quiet(e, 'vizsolo:pending'); // copie de secours illisible ou non réécrite
+  }
   let flag = null;
   try {
     flag = localStorage.getItem(MIGRATED_KEY);
-  } catch (e) {}
+  } catch (e) {
+    /* drapeau de migration non lu (voulu) */
+  }
   if (!flag) {
     const solo = readSolo();
     if (solo) {
@@ -155,7 +164,9 @@ export async function listVizProjects() {
     }
     try {
       localStorage.setItem(MIGRATED_KEY, '1');
-    } catch (e) {}
+    } catch (e) {
+      /* drapeau de migration non gardé (voulu : stockage plein) */
+    }
   }
   return all.map(migrateProject).filter(Boolean);
 }
@@ -188,6 +199,7 @@ export async function deleteVizProject(id) {
     try {
       if (await store.moveToTrash('viz', id)) return true;
     } catch (e) {
+      quiet(e, 'vizsolo:trash');
       /* corbeille indisponible : suppression définitive */
     }
   await rawDelete(id);
@@ -294,7 +306,9 @@ function flush() {
     writing = null;
     try {
       localStorage.removeItem(PENDING_KEY);
-    } catch (e) {}
+    } catch (e) {
+      /* copie de secours non retirée (voulu : stockage bloqué) */
+    }
   });
 }
 const touch = (now = false) => {
@@ -313,7 +327,9 @@ const stash = () => {
   try {
     p.at = Date.now();
     localStorage.setItem(PENDING_KEY, JSON.stringify(p));
-  } catch (e) {}
+  } catch (e) {
+    /* copie de secours non écrite (voulu : stockage plein) */
+  }
 };
 window.addEventListener('pagehide', stash);
 document.addEventListener('visibilitychange', () => document.visibilityState === 'hidden' && stash());

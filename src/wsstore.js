@@ -15,6 +15,7 @@
    La clé `factsheet-creator-v1` du localStorage reste le miroir du document de l'onglet actif (Atelier, ancienne version de l'app,
    repli sans IndexedDB). `legacySig` est l'empreinte du dernier miroir écrit : si la clé a changé hors de l'éditeur,
    l'onglet actif l'adopte au lancement. Toute lecture d'un document passe par `migrate` (appelant). */
+import { quiet } from '../js/errlog.js';
 
 export const DB_NAME = 'factsheet-creator';
 export const LEGACY_KEY = 'factsheet-creator-v1';
@@ -80,7 +81,8 @@ export function openDb() {
       late = setTimeout(() => rej(new Error('blocked')), 4000);
     };
   });
-  dbp.catch(() => {
+  dbp.catch((e) => {
+    quiet(e, 'indexeddb:open');
     dbp = null;
   });
   return dbp;
@@ -246,7 +248,9 @@ export function writeMirror(doc) {
   } catch (e) {
     try {
       localStorage.removeItem(LEGACY_KEY);
-    } catch (e2) {}
+    } catch (e2) {
+      /* stockage plein (voulu) : rien de plus à faire */
+    }
     return { ok: false, sig: null };
   }
 }
@@ -269,7 +273,9 @@ export async function readActiveDoc() {
     const mirror = readMirrorText();
     if (mirror && meta && sig(mirror) !== meta.legacySig) return JSON.parse(mirror);
     if (tab) return tab.doc;
-  } catch (e) {}
+  } catch (e) {
+    quiet(e, 'wsstore:readActiveDoc');
+  }
   try {
     return JSON.parse(readMirrorText());
   } catch (e) {

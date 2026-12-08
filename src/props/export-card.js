@@ -1,5 +1,6 @@
 /* Carte « Exporter » commune au header, aux sections, sous-sections et colonnes : l'élément seul en PNG, JPG, SVG ou PDF (ctx.exporter.exportElement),
    à sa taille ou dans un cadre standard (16:9, 4:3…, frame.js) réglé dans la fenêtre d'aperçu (frame-dialog.js). */
+import { quiet } from '../../js/errlog.js';
 import { h, ico } from '../render.js';
 import { t } from '../i18n.js';
 import { PDF_PROFILES } from '../export.js';
@@ -72,6 +73,7 @@ export function exportCard(k, path) {
       return await ctx.exporter.exportElement(path, q);
     } catch (e) {
       console.error('export élément', e);
+      quiet(e, 'export:element');
       await alertBox(t('Impossible d’exporter cet élément dans ce navigateur.') + ' (' + ((e && e.message) || '') + ')');
       return false;
     }

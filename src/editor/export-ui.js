@@ -1,3 +1,4 @@
+import { quiet } from '../../js/errlog.js';
 import { h } from '../render.js';
 import { EXPORT_MODES, PDF_PROFILES } from '../export.js';
 import { t } from '../i18n.js';
@@ -227,6 +228,7 @@ export function createExport(ctx) {
       dlg.close();
     } catch (err) {
       console.error(err);
+      quiet(err, 'export:pdf');
       alertBox(t('Impossible de générer le PDF.') + ' ' + ((err && err.message) || ''));
     } finally {
       btn.disabled = false;

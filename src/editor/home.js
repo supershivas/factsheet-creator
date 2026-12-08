@@ -1,3 +1,4 @@
+import { quiet } from '../../js/errlog.js';
 import { h, ico, renderDocument, measure } from '../render.js';
 import { PAGE, cssVars, applyVars, paletteOf, textSetFor } from '../tokens.js';
 import { renderCtx } from '../renderctx.js';
@@ -74,6 +75,7 @@ export function createHome({ ctx, ws, project }) {
         r.pages.slice(1).forEach((p) => p.el.remove());
         measure({ ...r, pages: [page] });
       } catch (e) {
+        quiet(e, 'home:thumb');
         box.classList.add('empty');
       }
     };
@@ -105,6 +107,7 @@ export function createHome({ ctx, ws, project }) {
         layoutItems(sheet);
         box.style.height = Math.ceil(sheet.offsetHeight * k) + 'px'; // le cadre suit la hauteur du graphique
       } catch (e) {
+        quiet(e, 'home:thumb');
         box.classList.add('empty');
       }
     };
@@ -322,6 +325,7 @@ export function createHome({ ctx, ws, project }) {
     try {
       projects = await listVizProjects();
     } catch (e) {
+      quiet(e, 'home:projects');
       projects = [];
     }
     try {
@@ -329,6 +333,7 @@ export function createHome({ ctx, ws, project }) {
       trash = await readTrash();
       trashOk = true;
     } catch (e) {
+      quiet(e, 'home:trash');
       trash = [];
       trashOk = false;
     }
@@ -350,6 +355,7 @@ export function createHome({ ctx, ws, project }) {
     try {
       await purgeTrash();
     } catch (e) {
+      quiet(e, 'home:emptyTrash');
       /* corbeille illisible */
     }
     await reload();

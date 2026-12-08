@@ -2,6 +2,7 @@
    rien lu ni écrit dans le localStorage. Ajouter un sujet ou une variante = ajouter une entrée dans TOPICS.
    Écran à hauteur fixe ; sujets dans la marge (puces sur mobile), variantes A, B, C… (A = l'actuelle ou la base) ;
    adresse #sujet-LETTRE ; flèches du clavier et balayage pour changer de variante. */
+import { installErrorLog } from '../js/errlog.js';
 import { initI18n, t } from './i18n.js';
 import { h } from './render.js';
 import { cssVars, applyVars, colWidth, insetW, DEFAULT_THEME, paletteOf, GAP } from './tokens.js';
@@ -19,6 +20,8 @@ import { VIZ_TYPES, renderVizFull } from './viz/index.js';
 import { buildFields, paletteOptions } from './editor.js';
 import { gridEditor, tableAdapter, recordsAdapter } from './vizdata.js';
 import { startReorder } from './vizreorder.js';
+
+installErrorLog(); // journal des erreurs non rattrapées (réglages › Diagnostic)
 
 /* ---------- Sujet « Dataviz » : tous les types, fausses données, réglages en direct ---------- */
 const VIZ_DESC = {
@@ -272,3 +275,4 @@ window.addEventListener('hashchange', () => { fromHash(); draw(); });
 
 initI18n();
 fromHash(); draw();
+window.FS_BUNDLE_OK = true; // lu par la page : le démarrage a abouti (écran de chargement)

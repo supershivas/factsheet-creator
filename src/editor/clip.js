@@ -411,7 +411,9 @@ export function createClip(ctx, ws) {
     try {
       await navigator.clipboard.writeText(b.text);
       written = true;
-    } catch (e) {}
+    } catch (e) {
+      /* presse-papiers refusé (voulu : pas dans le journal) : repli sur le dernier clip de cette page */
+    }
     copied(b.text, b.kind);
   }
   /** Colle un texte de clip dans le document de l'onglet actif */
@@ -478,7 +480,9 @@ export function createClip(ctx, ws) {
     let text = null;
     try {
       text = await navigator.clipboard.readText();
-    } catch (e) {}
+    } catch (e) {
+      /* presse-papiers refusé (voulu : pas dans le journal) : repli sur le dernier clip de cette page */
+    }
     if (memory && (!text || (!written && readClip(text).error === 'foreign'))) text = memory;
     return pasteText(text || '');
   }

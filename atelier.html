@@ -15,12 +15,45 @@
 <link rel="stylesheet" href="css/atelier.css">
 </head>
 <body class="atelier">
+<div id="boot" class="boot" role="status" aria-live="polite">
+  <div class="boot-name">Factsheet creator</div>
+  <div class="boot-bar" aria-hidden="true"><i></i></div>
+  <p class="boot-msg" id="bootMsg">Chargement…</p>
+  <p class="boot-detail" id="bootDetail" hidden></p>
+  <button type="button" class="btn primary" id="bootReload" hidden onclick="location.reload()">Recharger</button>
+</div>
+<script>
+/* Écran de chargement : dans le HTML servi, retiré par fsBoot.done() quand la page est utilisable ; fsBoot.fail() le remplace par un message d'échec. */
+window.fsBoot = (() => {
+  const $ = id => document.getElementById(id);
+  let failed = false, timer = setTimeout(() => {
+    if (failed) return;
+    $('bootMsg').textContent = 'Le chargement est plus long que d’habitude…';
+    $('bootReload').hidden = false;
+  }, 20000);
+  return {
+    fail(msg, err) {
+      failed = true; clearTimeout(timer);
+      $('boot').classList.add('failed');
+      $('bootMsg').textContent = msg + ' Vérifiez votre connexion, puis rechargez la page : vos projets restent dans ce navigateur.';
+      const d = $('bootDetail'); d.textContent = err ? String(err.message || err) : ''; d.hidden = !err;
+      $('bootReload').hidden = false;
+      try { import('./js/errlog.js').then(m => m.logError('boot', err || msg, msg)); } catch (e) { /* journal indisponible */ }
+    },
+    done() { clearTimeout(timer); if (!failed) $('boot').hidden = true; },
+  };
+})();
+</script>
 <header id="app-header"></header>
 <main id="atelier"></main>
-<script src="atelier.js"></script>
+<script src="atelier.js" onerror="fsBoot.fail('Un fichier de l’app n’a pas pu être chargé.', new Error('atelier.js introuvable'))"></script>
 <script type="module">
-import { initShell } from './js/shell.js';
-initShell({ sub: 'Atelier', homeUrl: new URL('index.html', location.href).href });
+try {
+  if (!window.FS_BUNDLE_OK) throw new Error('atelier.js n’a pas démarré');
+  const { initShell } = await import('./js/shell.js');
+  initShell({ sub: 'Atelier', homeUrl: new URL('index.html', location.href).href });
+  fsBoot.done();
+} catch (e) { fsBoot.fail('L’Atelier n’a pas pu démarrer.', e); }
 </script>
 </body>
 </html>

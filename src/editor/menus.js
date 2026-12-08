@@ -1,3 +1,4 @@
+import { quiet } from '../../js/errlog.js';
 import { DENSITIES, TEXT_SCALE_MIN, TEXT_SCALE_MAX, textSetOf, textSetIsDefault } from '../tokens.js';
 import { h } from '../render.js';
 import { openPalette } from '../palette.js';
@@ -107,6 +108,7 @@ export function declareMenus({ ctx, history, historyUi, preview, spacing, hand, 
     try {
       vizs = (await listVizProjects()).map((p) => ({ at: p.at, label: p.name, icon: 'chart-bar', run: openViz(p.id) }));
     } catch (e) {
+      quiet(e, 'menus:recents');
       /* projets dataviz illisibles : la liste garde les factsheets */
     }
     const all = [...sheets, ...vizs].sort((a, b) => (b.at || 0) - (a.at || 0));

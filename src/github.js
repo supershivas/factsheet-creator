@@ -16,7 +16,9 @@ export const getToken = () => {
 export const setToken = (v) => {
   try {
     v ? localStorage.setItem(TOKEN_KEY, v) : localStorage.removeItem(TOKEN_KEY);
-  } catch (e) {}
+  } catch (e) {
+    /* stockage plein ou bloqué (voulu) : le jeton n'est pas gardé */
+  }
 };
 
 async function gh(path, init = {}) {
@@ -35,7 +37,9 @@ async function gh(path, init = {}) {
     e.status = r.status;
     try {
       e.detail = (await r.json()).message;
-    } catch (x) {}
+    } catch (x) {
+      /* réponse sans détail JSON (voulu) */
+    }
     throw e;
   }
   return r.status === 204 ? null : r.json();

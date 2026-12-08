@@ -1,11 +1,14 @@
 /* Atelier du Factsheet creator : publier dans le dépôt GitHub (commit sur `main`) les images du document
    (logos, header, colonnes) et les projets .json, pour les retrouver sur tous les appareils.
    Les modifications restent d'abord dans le navigateur (éditeur) ; ici on les publie en un geste. */
+import { installErrorLog } from '../js/errlog.js';
 import { initI18n, t } from './i18n.js';
 import { docImages, uid } from './state.js';
 import { readActiveDoc, writeActiveDoc, openInNewTab } from './wsstore.js';
 import { REPO, getToken, setToken, checkAccess, listDir, readText, commitFiles, textToBase64, splitDataUrl, assetName } from './github.js';
 import { confirmBox } from './dialogs.js';
+
+installErrorLog(); // journal des erreurs non rattrapées (réglages › Diagnostic)
 
 /* Document de l'onglet actif de l'éditeur (IndexedDB, repli : miroir `factsheet-creator-v1`), relu avant chaque geste */
 let doc = null;
@@ -140,3 +143,4 @@ function draw() {
 
 initI18n();
 reloadDoc().then(() => { draw(); drawLog(); connect().then(refresh); });
+window.FS_BUNDLE_OK = true; // lu par la page : le démarrage a abouti (écran de chargement)

@@ -1,6 +1,7 @@
 /* Fenêtre « Exporter dans un cadre » : réglages du cadre (format, taille, marge, alignement, fond) à gauche, aperçu en direct à droite.
    L'élément est rendu une seule fois (elementSvg) ; l'aperçu est recomposé à chaque réglage avec le même calcul que l'export (frameLayout).
    Les réglages sont ceux de la carte « Exporter » (objet `p`, gardé par `save`) : la carte et la fenêtre restent d'accord. */
+import { quiet } from '../../js/errlog.js';
 import { h, ico } from '../render.js';
 import { t, getLang } from '../i18n.js';
 import { richSelect } from '../colorselect.js';
@@ -283,6 +284,7 @@ export function openFrameDialog({ ctx, path, p, save, formatLabel, download }) {
       })
       .catch((e) => {
         console.error('aperçu du cadre', e);
+        quiet(e, 'export:frame');
         stage.classList.remove('loading');
         warn.textContent = t('Aperçu indisponible dans ce navigateur.');
       });

@@ -675,7 +675,9 @@ export function richEditor(value, onChange, opts = {}) {
         let on = false;
         try {
           on = !!sl && sl.rangeCount > 0 && ed.contains(sl.anchorNode) && document.queryCommandState(b.dataset.cmd);
-        } catch (e) {}
+        } catch (e) {
+          /* commande inconnue de ce navigateur : bouton inactif (voulu) */
+        }
         b.classList.toggle('on', on);
       }),
     );

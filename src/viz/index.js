@@ -1,6 +1,7 @@
 /* Registre des dataviz. Un type = { label, icon, family, defaults(), fields[], render(opts, width, env) → { node } }.
    Pour en ajouter un : créer le fichier, l'importer ici. L'éditeur construit son formulaire depuis `fields` (+ `data` pour l'onglet Données).
    Champs : `g` range un champ dans une carte de l'onglet Visualisation (format, labels, style) ou dans l'onglet Données (data). */
+import { quiet } from '../../js/errlog.js';
 import donut from './donut.js';
 import { parseLine } from '../textstyles.js';
 import bars from './bars.js';
@@ -332,6 +333,7 @@ export function renderViz(viz, width, env) {
     return applyLookText(applyValStyle(applyOptStyle(applyTypeWeight(node, e.rc && e.rc.type), o), o), e.rc && e.rc.look);
   } catch (e) {
     console.error('dataviz', viz.kind, e);
+    quiet(e, `viz:${viz.kind}`);
     return null;
   }
 }
@@ -358,6 +360,7 @@ export function renderVizFull(viz, width, env) {
     };
   } catch (e) {
     console.error('dataviz', viz.kind, e);
+    quiet(e, `viz:${viz.kind}`);
     return null;
   }
 }

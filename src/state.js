@@ -1,5 +1,6 @@
 /* Modèle de document — un JSON, source unique de tous les exports.
    Les textes acceptent **gras**, une ligne = un paragraphe, "- " = puce. */
+import { quiet } from '../js/errlog.js';
 import { gridOf } from './vizgrid.js';
 import { DEFAULT_THEME, GRID, MAX_EXTRA_COLORS, textSetOf, TYPE } from './tokens.js';
 import { newCard, cardPresetFor } from './cardmodel.js';
@@ -217,7 +218,9 @@ export function loadDoc() {
   try {
     const j = JSON.parse(localStorage.getItem(KEY));
     if (j && Array.isArray(j.sections) && j.header) return migrate(j);
-  } catch (e) {}
+  } catch (e) {
+    quiet(e, 'state:loadDoc');
+  }
   return defaultDoc();
 }
 /** false quand le navigateur refuse d'écrire (stockage plein : images trop lourdes) */

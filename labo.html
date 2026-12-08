@@ -19,6 +19,35 @@
 <link rel="stylesheet" href="css/labo.css">
 </head>
 <body class="labo">
+<div id="boot" class="boot" role="status" aria-live="polite">
+  <div class="boot-name">Factsheet creator</div>
+  <div class="boot-bar" aria-hidden="true"><i></i></div>
+  <p class="boot-msg" id="bootMsg">Chargement…</p>
+  <p class="boot-detail" id="bootDetail" hidden></p>
+  <button type="button" class="btn primary" id="bootReload" hidden onclick="location.reload()">Recharger</button>
+</div>
+<script>
+/* Écran de chargement : dans le HTML servi, retiré par fsBoot.done() quand la page est utilisable ; fsBoot.fail() le remplace par un message d'échec. */
+window.fsBoot = (() => {
+  const $ = id => document.getElementById(id);
+  let failed = false, timer = setTimeout(() => {
+    if (failed) return;
+    $('bootMsg').textContent = 'Le chargement est plus long que d’habitude…';
+    $('bootReload').hidden = false;
+  }, 20000);
+  return {
+    fail(msg, err) {
+      failed = true; clearTimeout(timer);
+      $('boot').classList.add('failed');
+      $('bootMsg').textContent = msg + ' Vérifiez votre connexion, puis rechargez la page : vos projets restent dans ce navigateur.';
+      const d = $('bootDetail'); d.textContent = err ? String(err.message || err) : ''; d.hidden = !err;
+      $('bootReload').hidden = false;
+      try { import('./js/errlog.js').then(m => m.logError('boot', err || msg, msg)); } catch (e) { /* journal indisponible */ }
+    },
+    done() { clearTimeout(timer); if (!failed) $('boot').hidden = true; },
+  };
+})();
+</script>
 <header class="labo-head">
   <a class="labo-name" href="index.html">Factsheet creator</a>
   <span class="labo-badge">LABO</span>
@@ -26,6 +55,12 @@
   <a class="labo-link" href="atelier.html" title="Atelier" aria-label="Atelier"><i class="ti ti-brush"></i></a>
 </header>
 <div id="labo"></div>
-<script src="labo.js"></script>
+<script src="labo.js" onerror="fsBoot.fail('Un fichier de l’app n’a pas pu être chargé.', new Error('labo.js introuvable'))"></script>
+<script type="module">
+try {
+  if (!window.FS_BUNDLE_OK) throw new Error('labo.js n’a pas démarré');
+  fsBoot.done();
+} catch (e) { fsBoot.fail('Le Labo n’a pas pu démarrer.', e); }
+</script>
 </body>
 </html>

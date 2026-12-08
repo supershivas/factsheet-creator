@@ -1,6 +1,7 @@
 /* Pages du document → images (canvas), pour les textures de l'aperçu 3D.
    Chaque page est mesurée comme à l'écran, puis dessinée via un SVG <foreignObject> autonome :
    CSS du document et polices (latin, en base64) y sont embarquées, car une image SVG ne charge rien d'extérieur. */
+import { quiet } from '../js/errlog.js';
 import { PAGE, cssVars } from './tokens.js';
 import { renderDocument, measure, h } from './render.js';
 import { bleedSides } from './bleed.js';
@@ -60,6 +61,7 @@ async function inlineImages(root) {
         try {
           i.setAttribute('src', await asDataUrl(await (await fetch(i.src)).blob()));
         } catch (e) {
+          quiet(e, 'raster:image');
           /* image manquante : laissée vide */
         }
       }),

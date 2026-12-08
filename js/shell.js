@@ -2,6 +2,7 @@
    Chargé en module par chaque page. `sub` est le nom de la rubrique affiché après « Factsheet creator » (Atelier). */
 import { startUpdateCheck, loadVersion, loadChangelog, downloadJSON } from './app-update.js';
 import { alertModal } from './dialog.js';
+import { ERR_KEY, installErrorLog, readErrors, clearErrors, quiet } from './errlog.js';
 
 const ROOT = new URL('../', import.meta.url);
 const VERSION_URL = new URL('version.json', ROOT).href;
@@ -29,11 +30,11 @@ async function exportData(version) {
   const data = {};
   for (let i = 0; i < localStorage.length; i++) {
     const k = localStorage.key(i);
-    if (!DATA_PREFIXES.some(p => k.startsWith(p))) continue;
+    if (!DATA_PREFIXES.some(p => k.startsWith(p)) || k === ERR_KEY) continue; // le journal d'erreurs reste dans ce navigateur
     try { data[k] = JSON.parse(localStorage.getItem(k)); } catch { data[k] = localStorage.getItem(k); }
   }
   if (exportExtra) {
-    try { Object.assign(data, await exportExtra()); } catch { /* export partiel plutôt que rien */ }
+    try { Object.assign(data, await exportExtra()); } catch (e) { quiet(e, 'shell:export'); /* export partiel plutôt que rien */ }
   }
   downloadJSON({ app: 'factsheet-creator', schemaVersion: EXPORT_SCHEMA, version, exportedAt: new Date().toISOString(), data }, 'factsheet-creator-export.json');
 }
@@ -75,11 +76,32 @@ async function importData(dlg) {
    ouverture des réglages (ex. espace de stockage utilisé) */
 let settingsExtra = [];
 
+/* Section « Diagnostic » : les 20 dernières erreurs gardées par js/errlog.js, à copier dans un signalement */
+function buildDiagnostic() {
+  const list = el('ul', { className: 'settings-diag-list' });
+  const info = el('p', {});
+  const copy = el('button', { type: 'button', className: 'btn', onclick: async () => {
+    const txt = readErrors().map(e => `${e.at} [${e.kind}] ${e.page}${e.where ? ' ' + e.where : ''}${e.n > 1 ? ` ×${e.n}` : ''}\n${e.msg}${e.stack ? '\n' + e.stack : ''}`).join('\n\n');
+    try { await navigator.clipboard.writeText(`Factsheet creator ${document.querySelector('.version-line')?.textContent || ''}\n${navigator.userAgent}\n\n${txt}`); toast('Journal copié'); } catch { toast('Copie impossible : sélectionnez le texte à la main'); }
+  } }, icon('copy'), 'Copier le journal');
+  const clear = el('button', { type: 'button', className: 'btn', onclick: () => { clearErrors(); refresh(); } }, icon('trash'), 'Effacer');
+  function refresh() {
+    const errs = readErrors().reverse();
+    info.textContent = errs.length ? 'Les 20 dernières erreurs rencontrées, gardées dans ce navigateur uniquement.' : 'Aucune erreur enregistrée.';
+    list.replaceChildren(...errs.map(e => el('li', {}, el('small', { textContent: `${e.at.replace('T', ' ').slice(0, 19)} · ${e.kind} · ${e.page}${e.where ? ' · ' + e.where : ''}${e.n > 1 ? ` · ×${e.n}` : ''}` }), e.msg)));
+    list.hidden = copy.hidden = clear.hidden = !errs.length;
+  }
+  refresh();
+  return { node: el('div', { className: 'settings-diag' }, info, list, el('div', { className: 'settings-data' }, copy, clear)), refresh };
+}
+let diag = null;
+
 async function buildSettings() {
   const version = await loadVersion(VERSION_URL);
   const entries = await loadChangelog(CHANGELOG_URL);
   const dlg = el('dialog', { className: 'settings', ariaLabel: 'Réglages' });
   const close = el('button', { type: 'button', className: 'icon-btn', ariaLabel: 'Fermer', onclick: () => dlg.close() }, icon('x'));
+  diag = buildDiagnostic();
   const log = el('ul', { className: 'changelog' }, ...entries.map(e =>
     el('li', {}, el('b', { textContent: 'v' + e.version }), el('small', { textContent: e.date }),
       el('ul', {}, ...e.changes.map(c => el('li', { textContent: c }))))));
@@ -90,6 +112,7 @@ async function buildSettings() {
       ...settingsExtra.map(x => el('section', {}, el('h3', { textContent: x.title }), x.node)),
       el('section', {}, el('h3', { textContent: 'Atelier' }), el('a', { className: 'btn', href: new URL('atelier.html', ROOT).href }, icon('brush'), 'Atelier')),
       el('section', {}, el('h3', { textContent: 'Labo' }), el('a', { className: 'btn', href: new URL('labo.html', ROOT).href }, icon('flask'), 'Labo')),
+      el('section', {}, el('h3', { textContent: 'Diagnostic' }), diag.node),
       el('section', {}, el('h3', { textContent: 'Version' }), el('div', { className: 'version-line', textContent: version ? 'v' + version : '—' })),
       el('section', {}, el('h3', { textContent: 'Dernières versions' }), log),
       el('section', {}, el('h3', { textContent: 'Données' }), el('div', { className: 'settings-data' }, exp, importExtra
@@ -137,7 +160,7 @@ function buildMenus(menus) {
       pop.hidden = false;
       btn.setAttribute('aria-expanded', 'true');
       let items = [];
-      try { items = await (typeof it.items === 'function' ? it.items() : it.items); } catch { /* liste vide */ }
+      try { items = await (typeof it.items === 'function' ? it.items() : it.items); } catch (e) { quiet(e, 'shell:menu'); /* liste vide */ }
       if (n !== seq || pop.hidden) return; // refermé entre-temps
       render(pop, items);
       if (pop.getBoundingClientRect().right > innerWidth - 8) pop.classList.add('left');
@@ -164,6 +187,7 @@ function buildMenus(menus) {
 }
 
 export function initShell({ sub = '', homeUrl = new URL('./', ROOT).href, menus = [], center = null, settingsExtra: extra = [], exportData: extraData = null, importData: importFn = null } = {}) {
+  installErrorLog();
   settingsExtra = extra;
   exportExtra = extraData;
   importExtra = importFn;
@@ -174,7 +198,8 @@ export function initShell({ sub = '', homeUrl = new URL('./', ROOT).href, menus 
     onclick: async () => {
       dlgPromise ||= buildSettings();
       (await dlgPromise).showModal();
-      settingsExtra.forEach(x => { try { x.onOpen?.(); } catch { /* section non mise à jour */ } });
+      diag && diag.refresh();
+      settingsExtra.forEach(x => { try { x.onOpen?.(); } catch (e) { quiet(e, 'shell:settings'); /* section non mise à jour */ } });
     } }, icon('settings'));
   // Le nom ramène à l'accueil et referme les modales ouvertes.
   name.addEventListener('click', () => document.querySelectorAll('dialog[open]').forEach(d => d.close()));

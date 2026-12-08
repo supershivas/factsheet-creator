@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.8.1 — 2026-12-08
+- Un écran de chargement s’affiche tant que la page n’est pas prête ; si le démarrage échoue, un message clair et un bouton « Recharger » le remplacent
+- Réglages : nouvelle section « Diagnostic » avec les 20 dernières erreurs rencontrées (à copier dans un signalement), gardées dans ce navigateur seulement
+
 ## 1.8.0 — 2026-12-08
 - Réglages : « Importer mes données » restaure un export sans rien écraser (un projet déjà présent revient en copie « (importé) »)
 - L’export des données emporte aussi les factsheets gardées dans ce navigateur ; les réglages montrent l’espace utilisé

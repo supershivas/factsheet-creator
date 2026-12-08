@@ -2,6 +2,7 @@
    PNG et JPG passent par `rasterizeNode` (raster.js : même rendu que l'aperçu 3D, polices embarquées) à la résolution choisie
    (1 px CSS = 1/96 pouce, donc 300 dpi = ×3,125) ; la densité est écrite dans le fichier (pHYs / JFIF) pour que l'image se place à la bonne taille.
    Le SVG est vectoriel : graphique, titre et source en vrais textes, styles résolus (couleurs, polices) ; sans le chiffre à côté (du HTML). */
+import { quiet } from '../js/errlog.js';
 import { h, ico } from './render.js';
 import { cssVars, textSetFor, colWidth, densityGaps } from './tokens.js';
 import { rasterizeNode, XML_BAD } from './raster.js';
@@ -514,6 +515,7 @@ export function openVizExport({ root, viz, doc, width, bgCss, render, fileStem, 
       dlg.close();
     } catch (e) {
       console.error('export dataviz', e);
+      quiet(e, 'export:dataviz');
       await alertBox(
         t(table ? 'Impossible d’exporter le tableau dans ce navigateur.' : 'Impossible d’exporter la dataviz dans ce navigateur.') +
           ' (' +

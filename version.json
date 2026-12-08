@@ -1,9 +1,8 @@
 {
-  "version": "1.8.0",
+  "version": "1.8.1",
   "date": "2026-12-08",
   "changes": [
-    "Réglages : « Importer mes données » restaure un export sans rien écraser (un projet déjà présent revient en copie « (importé) »)",
-    "L’export des données emporte aussi les factsheets gardées dans ce navigateur ; les réglages montrent l’espace utilisé",
-    "Le navigateur est prié de ne plus effacer vos projets (stockage persistant) ; l’accueil avertit quand le stockage est presque plein"
+    "Un écran de chargement s’affiche tant que la page n’est pas prête ; si le démarrage échoue, un message clair et un bouton « Recharger » le remplacent",
+    "Réglages : nouvelle section « Diagnostic » avec les 20 dernières erreurs rencontrées (à copier dans un signalement), gardées dans ce navigateur seulement"
   ]
 }

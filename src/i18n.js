@@ -11,7 +11,9 @@ let lang = 'en';
 try {
   const v = localStorage.getItem(KEY);
   if (v && LANGS[v]) lang = v;
-} catch (e) {}
+} catch (e) {
+  /* préférence non lue (voulu : stockage bloqué) */
+}
 export const getLang = () => lang;
 
 /* français → anglais */
@@ -1562,6 +1564,14 @@ const EN = {
   Affichage: 'View',
   Version: 'Version',
   'Dernières versions': 'Latest versions',
+  Diagnostic: 'Diagnostics',
+  'Les 20 dernières erreurs rencontrées, gardées dans ce navigateur uniquement.':
+    'The last 20 errors encountered, kept in this browser only.',
+  'Aucune erreur enregistrée.': 'No errors recorded.',
+  'Copier le journal': 'Copy the log',
+  Effacer: 'Clear',
+  'Journal copié': 'Log copied',
+  'Copie impossible : sélectionnez le texte à la main': 'Copy failed: select the text by hand',
   /* sauvegarde : export, import, stockage (backup.js, persist.js, js/shell.js) */
   '(importé)': '(imported)',
   'Importer mes données (JSON)': 'Import my data (JSON)',
@@ -2207,7 +2217,9 @@ export function initI18n(onChange) {
       lang = l;
       try {
         localStorage.setItem(KEY, l);
-      } catch (e) {}
+      } catch (e) {
+        /* préférence non gardée (voulu : stockage plein ou bloqué) */
+      }
       document.documentElement.lang = l;
       observer.disconnect();
       walk(document.body);

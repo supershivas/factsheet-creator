@@ -1,3 +1,4 @@
+import { installErrorLog } from '../js/errlog.js';
 import { cssVars, applyVars } from './tokens.js';
 import { removeCol } from './state.js';
 import { columnWidth } from './render.js';
@@ -25,6 +26,8 @@ import { loadWorkspace, createWorkspace } from './editor/workspace.js';
 import { createTabsUi } from './editor/tabs-ui.js';
 import { createClip } from './editor/clip.js';
 import { createHome, homeAtLaunch } from './editor/home.js';
+
+installErrorLog(); // journal des erreurs non rattrapées (réglages › Diagnostic)
 
 /* Éditeur du Factsheet creator : `ctx` (ce que les panneaux et les modules d'`editor/` se partagent) et assemblage.
    Chaque module d'`editor/` reçoit `ctx` ; ceux qui y ajoutent des méthodes le disent en tête de fichier

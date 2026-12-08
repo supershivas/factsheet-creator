@@ -5,6 +5,7 @@
      des factsheets gardées (`ws.importSheets`, par `migrate`), les projets passent par `migrateProject` (`importVizProjects`) ; un
      identifiant déjà présent devient une copie « (importé) ». Les préférences du localStorage ne sont pas réimportées ;
    - section « Stockage » des réglages : espace utilisé, stockage persistant ou non (src/persist.js). */
+import { quiet } from '../../js/errlog.js';
 import { h } from '../render.js';
 import { t, getLang } from '../i18n.js';
 import { alertBox } from '../dialogs.js';
@@ -52,6 +53,7 @@ export function createBackup(ctx) {
     try {
       sheets = await ws().exportSheets();
     } catch (e) {
+      quiet(e, 'backup:export');
       /* magasin illisible : export des onglets et des projets quand même */
     }
     return { [K_WS]: ws().exportData(), [K_SHEETS]: sheets, [K_VIZ]: await vizProjectsExport() };
@@ -71,11 +73,13 @@ export function createBackup(ctx) {
     try {
       ns = await ws().importSheets(sheets);
     } catch (e) {
+      quiet(e, 'backup:importSheets');
       failed = true;
     }
     try {
       np = await importVizProjects(projects);
     } catch (e) {
+      quiet(e, 'backup:importViz');
       failed = true;
     }
     if (ctx.home) await ctx.home.reload();
