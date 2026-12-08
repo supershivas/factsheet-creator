@@ -44,7 +44,7 @@ for (const [file, bundle] of [
     const boot = page.locator('#boot');
     await expect(boot).toBeVisible();
     await expect(boot).toHaveClass(/failed/);
-    await expect(page.locator('#bootMsg')).toContainText('pas pu');
+    await expect(page.locator('#bootMsg')).toContainText(/could not|pas pu/);
     await expect(page.locator('#bootDetail')).toContainText(bundle);
     await expect(page.locator('#bootReload')).toBeVisible();
     await expect(page.locator('.boot-bar')).toBeHidden(); // la barre cède la place au message

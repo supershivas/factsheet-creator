@@ -138,7 +138,7 @@ Lis CLAUDE.md (« Rouge = action », pièges sur les captures et la largeur des 
 Captures de l'interface : mettre à jour seulement celles de l'interface, jamais celles des pages. Version correctif.
 ```
 
-### Session 6 — Langue de la coque, clavier, traductions (Sonnet)
+### Session 6 — Langue de la coque, clavier, traductions (Sonnet) — faite en 1.9.2
 
 ```
 Lis CLAUDE.md (Exceptions : interface anglais par défaut, coque en français), src/i18n.js, js/shell.js,

@@ -1,12 +1,12 @@
 /* `npm run check` — filet de sécurité avant un push :
    1. mise en forme Prettier de src/ ;
-   2. dictionnaire de traduction valide (clés uniques, sans espace en bordure) ;
+   2. dictionnaire de traduction valide (clés uniques, sans espace en bordure) ; avertissement (sans échec) listant les clés jamais utilisées dans src/ et js/ ;
    3. compilation de tous les bundles, sans aucun avertissement d'esbuild (scripts/build.mjs échoue sinon) ;
    4. bundles hors du dépôt : ils sont construits au déploiement, jamais commités. */
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
-import { checkI18n } from './check-i18n.mjs';
+import { checkI18n, unusedKeys } from './check-i18n.mjs';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 import { BUNDLES } from './build.mjs';
@@ -20,6 +20,8 @@ console.log('  OK');
 console.log('2/4 Traductions');
 const problems = await checkI18n();
 if (problems.length) fail('Dictionnaire de traduction invalide :\n- ' + problems.join('\n- '));
+const dead = await unusedKeys();
+if (dead.length) console.warn(`  ⚠ ${dead.length} clé(s) de src/i18n.js jamais utilisée(s) (à retirer, ou à déclarer dans DYNAMIC_KEYS de scripts/check-i18n.mjs si construite à l’exécution) :\n    - ` + dead.join('\n    - '));
 console.log('  OK');
 
 console.log('3/4 Compilation');

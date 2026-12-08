@@ -673,7 +673,8 @@ export function createHome({ ctx, ws, project }) {
     if (ws.recentsOk() && !ws.recents().length) await ws.loadRecents();
     await readLists();
     if (root || document.querySelector('.ve')) return;
-    root = h('div', { class: 'fs-home', role: 'dialog', 'aria-modal': 'true', 'aria-label': t('Accueil'), tabindex: -1 });
+    /* région principale, pas un dialogue modal : les menus de l'en-tête restent actifs (le reste de la page est inerte, donc un seul `main` visible) */
+    root = h('div', { class: 'fs-home', role: 'main', 'aria-label': t('Accueil'), tabindex: -1 });
     muted = ['fsTabs'].map((id) => document.getElementById(id)).concat([...document.querySelectorAll('body > .app')]);
     muted = muted.filter((n) => n && !n.inert);
     muted.forEach((n) => (n.inert = true));

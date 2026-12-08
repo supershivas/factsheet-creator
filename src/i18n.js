@@ -24,7 +24,6 @@ const EN = {
   'Source de la dataviz': 'Dataviz source',
   'Hauteur minimale de la colonne (px)': 'Column minimum height (px)',
   'Mise en forme': 'Formatting',
-  Renseigné: 'Filled in',
   'Rechercher un réglage': 'Search for a setting',
   /* panneau d'élément (tête collante, accordéon) et éditeur de dataviz */
   Avancé: 'Advanced',
@@ -86,8 +85,6 @@ const EN = {
   'Modifier, renommer ou ajouter des couleurs': 'Edit, rename or add colours',
   'Nom de la couleur': 'Colour name',
   'Couleurs du document': 'Document colours',
-  'Chaque choix de couleur du document propose aussi « + » pour modifier, renommer ou ajouter une couleur.':
-    'Every colour choice in the document also offers “+” to edit, rename or add a colour.',
   'Type de contenu': 'Content type',
   Espacement: 'Spacing',
   'Marges et espaces': 'Margins and spacing',
@@ -100,10 +97,6 @@ const EN = {
   'Aligner en bas de la page': 'Align to the bottom of the page',
   'Toute la hauteur': 'Full height',
   'Hauteur de la section': 'Section height',
-  'Serré — 75 %': 'Tight — 75 %',
-  'Normal — 100 %': 'Normal — 100 %',
-  'Large — 125 %': 'Wide — 125 %',
-  'Taille des textes': 'Text size',
   'Taille du texte': 'Text size',
   'Ajuster pour tenir': 'Fit to page',
   'Réduire le texte': 'Smaller text',
@@ -154,18 +147,11 @@ const EN = {
   'Nouvelle section': 'New section',
   'Nouvelle sous-section': 'New subsection',
   'Gris clair': 'Light grey',
-  'Marges de page': 'Page margins',
-  'Entre sections': 'Between sections',
-  'Entre sous-sections': 'Between subsections',
-  'Entre colonnes': 'Between columns',
   'Annuler l’action': 'Undo',
-  'Ton léger (20 %)': 'Light tone (20 %)',
   Édition: 'Edit',
   Rétablir: 'Redo',
   'Rétablir la valeur d’origine': 'Restore the original value',
   'Couleurs du document…': 'Document colours…',
-  'Les couleurs, le format des nombres et le nom du fichier sont dans le menu Édition.':
-    'Colours, number format and file name are in the Edit menu.',
   'Historique des modifications': 'Edit history',
   'Historique des modifications…': 'Edit history…',
   'Ouverture du document': 'Document opened',
@@ -232,7 +218,6 @@ const EN = {
   'Enregistré dans ce navigateur.': 'Saved in this browser.',
   'Impossible d’enregistrer dans ce navigateur (stockage indisponible ou plein). Enregistrez un fichier (.json).':
     'Cannot save in this browser (storage unavailable or full). Save a file (.json).',
-  'Enregistrer dans le navigateur': 'Save in the browser',
   Accueil: 'Home',
   'Afficher l’accueil au lancement': 'Show home at launch',
   'Ces projets sont gardés dans ce navigateur seulement. Enregistrez un fichier (.json) pour le garder ailleurs.':
@@ -241,7 +226,6 @@ const EN = {
   'Fermer l’accueil': 'Close home',
   'Fermer l’accueil (Échap)': 'Close home (Esc)',
   'Nouvelle factsheet': 'New factsheet',
-  'Dernière dataviz': 'Last dataviz',
   'Onglet ouvert': 'Open tab',
   'Onglet actif': 'Active tab',
   /* menu Fichier (sous-menu Ouvrir récents) et corbeille de l'accueil */
@@ -287,9 +271,6 @@ const EN = {
   'Gabarit de largeur': 'Width preset',
   'Colonne actuelle': 'Current column',
   'Nouvelle dataviz': 'New dataviz',
-  'Remplacer la dernière dataviz seule par une nouvelle ?': 'Replace the last standalone dataviz with a new one?',
-  'Reprendre la dernière dataviz': 'Reopen the last dataviz',
-  'Nouvelle dataviz…': 'New dataviz…',
   /* espace de travail : onglets, brouillons, fichiers récents (editor/workspace.js, editor/tabs-ui.js) */
   'Sans titre': 'Untitled',
   'Documents ouverts': 'Open documents',
@@ -329,9 +310,7 @@ const EN = {
     'This file is already open in a tab, with different content. Also open this version in a new tab?',
   'Ouvrir une copie': 'Open a copy',
   'Cette copie locale n’existe plus.': 'This local copy no longer exists.',
-  'Enregistrer (.json)': 'Save (.json)',
   'Ouvrir…': 'Open…',
-  'Exporter PDF…': 'Export PDF…',
   'Aperçu 3D': '3D preview',
   'Fichier de projet invalide.': 'Invalid project file.',
   'Image illisible.': 'Unreadable image.',
@@ -355,8 +334,6 @@ const EN = {
   'Selon la dataviz (fin)': 'Per dataviz (thin)',
   'Arrondi des coins (px)': 'Corner radius (px)',
   'Contours et arrondis': 'Outlines and corners',
-  'Par défaut pour toutes les dataviz du projet ; un contour choisi dans une dataviz garde la priorité.':
-    'Default for all the project’s datavizzes; an outline chosen in a dataviz takes priority.',
   'Couleur des contours': 'Outline colour',
   'Épaisseur des contours': 'Outline width',
   ppp: 'dpi',
@@ -447,7 +424,6 @@ const EN = {
   'Interlignage (px)': 'Line spacing (px)',
   'Aucun (blanc)': 'None (white)',
   'Revenir à la dataviz': 'Back to the dataviz',
-  'Couleurs du projet': 'Project colours',
   'Vide = style du gabarit. Corps en pt, interlignage en px.': 'Empty = template style. Size in pt, line spacing in px.',
   'Valeur de la cellule (onglet Données)': 'Cell value (Data tab)',
   'Choisir le type de dataviz': 'Choose the dataviz type',
@@ -464,8 +440,6 @@ const EN = {
   'Médias importés…': 'Imported media…',
   'Médias importés': 'Imported media',
   'Aucun média importé.': 'No imported media.',
-  'Icônes SVG importées : disponibles dans chaque choix d’icône du document. Les retirer les retire partout.':
-    'Imported SVG icons: available in every icon choice of the document. Removing one removes it everywhere.',
   'Copier l’erreur': 'Copy the error',
   Placement: 'Placement',
   'Libre (glisser dans l’aperçu)': 'Free (drag in the preview)',
@@ -477,8 +451,6 @@ const EN = {
     'Dataviz title (optional) — paragraph styles: heading 1, heading 2, key figure…',
   'Textes libres': 'Free texts',
   'Ajouter un texte': 'Add a text',
-  'Glisser un texte dans l’aperçu pour le placer où l’on veut dans la colonne.':
-    'Drag a text in the preview to place it anywhere in the column.',
   'X (% de la colonne)': 'X (% of the column)',
   'Largeur (%)': 'Width (%)',
   'Y (px)': 'Y (px)',
@@ -493,9 +465,6 @@ const EN = {
   'Texte libre': 'Free text',
   Position: 'Position',
   'En dessous': 'Below',
-  'Largeur du texte (% de la colonne)': 'Text width (% of the column)',
-  'Un texte lié à cette colonne, quel que soit son contenu : titres, paragraphes, puces, légende.':
-    'A text attached to this column, whatever its content: headings, paragraphs, bullets, caption.',
   'Position de la légende': 'Legend position',
   'Dans les barres': 'Inside the bars',
   'Épaisseur des barres': 'Bar thickness',
@@ -528,8 +497,6 @@ const EN = {
   'Espace entre les barres d’un même groupe': 'Space between bars of the same group',
   'Valeurs dans les barres (si elles rentrent)': 'Values inside the bars (if they fit)',
   'Libellés dans les barres (au pied de la barre)': 'Labels inside the bars (at the foot of the bar)',
-  'Noms des colonnes dans les barres (écrits à la verticale)': 'Column names inside the bars (written vertically)',
-  'Noms des colonnes (légende) dans les barres': 'Column names (legend) inside the bars',
   'Valeurs dans les barres (si affichées ; sinon après la barre quand ça ne rentre pas)':
     'Values inside the bars (if shown; otherwise after the bar when they do not fit)',
   Exposant: 'Superscript',
@@ -544,19 +511,13 @@ const EN = {
   'Aucun (anneau seul)': 'None (ring only)',
   'Trait de liaison : longueur au-delà de la colonne (px)': 'Link line: length beyond the column (px)',
   'Trait de liaison : couleur': 'Link line: colour',
-  'Trait de liaison vers l’extérieur (jusqu’au bord de la colonne et au-delà)': 'Link line outwards (to the column edge and beyond)',
   'Au-dessus': 'Above',
   'Libellés dans les barres': 'Labels inside the bars',
   'Accolade à gauche': 'Bracket on the left',
   Hachures: 'Stripes',
-  'Barre de progression sous le chiffre (% ; 0 = pas de barre)': 'Progress bar under the figure (%; 0 = no bar)',
-  'Autres chiffres à côté (jusqu’à 2)': 'Other figures beside (up to 2)',
-  'Barre de progression (% ; 0 = pas de barre)': 'Progress bar (%; 0 = no bar)',
   'Couleur de la barre': 'Bar colour',
   'Couleur du reste de la barre': 'Colour of the rest of the bar',
-  'En-tête (petites capitales, ex. « Sous occupation »)': 'Heading (capitals, e.g. “Under occupation”)',
   'Icône de l’en-tête': 'Heading icon',
-  'Hauteur minimale (px, 0 = automatique)': 'Minimum height (px, 0 = automatic)',
   'Ou glisser la poignée sous la colonne dans l’aperçu : elle se cale sur la colonne voisine.':
     'Or drag the handle under the column in the preview: it snaps to the neighbouring column.',
   'Glisser : hauteur du contenu (se cale sur la colonne voisine) · double-clic : adapter à la colonne voisine':
@@ -577,35 +538,22 @@ const EN = {
     'Browser storage is full: the latest changes are not saved. Save the project (.json) and use lighter images.',
   /* panneau document */
   Document: 'Document',
-  document: 'document',
   'Nom du fichier': 'File name',
-  Thème: 'Theme',
   'Bleu UE': 'EU blue',
   'Format des nombres': 'Number format',
-  'Palette du thème': 'Theme palette',
   'Sélectionnez un élément dans la structure (à gauche) ou sur la page pour modifier ses propriétés.':
     'Select an element in the structure (left) or on the page to edit its properties.',
   Bleu: 'Blue',
-  'Bleu profond': 'Deep blue',
   'Bleu ciel': 'Sky blue',
-  Lavande: 'Lavender',
-  Jaune: 'Yellow',
   Ardoise: 'Slate',
-  Acier: 'Steel',
   Blanc: 'White',
-  'Teinte ciel': 'Sky tint',
-  'Teinte lavande': 'Lavender tint',
-  'Teinte jaune': 'Yellow tint',
-  'Teinte grise': 'Grey tint',
   /* header */
   Surtitre: 'Overline',
   'Titre (taille fixe)': 'Title (fixed size)',
-  'Sous-titre (optionnel — vide = masqué)': 'Subtitle (optional — empty = hidden)',
   'Couleur de fond': 'Background colour',
   'Afficher l’image': 'Show image',
   'Afficher le logo': 'Show logo',
   Logo: 'Logo',
-  'Version du logo': 'Logo version',
   'Les 4 versions ont la même taille (138 × 42 px). PNG transparent ou SVG.':
     'The 4 versions share the same size (138 × 42 px). Transparent PNG or SVG.',
   personnalisé: 'custom',
@@ -617,7 +565,6 @@ const EN = {
   Mono: 'Mono',
   'Blanc (white)': 'White',
   Négatif: 'Negative',
-  importé: 'uploaded',
   vide: 'empty',
   'Images du header': 'Header images',
   'Image affichée (132 px de haut, largeur selon l’image) — choisissez dans la bibliothèque :':
@@ -647,7 +594,6 @@ const EN = {
   Créer: 'Create',
   Télécharger: 'Download',
   'Supprimer cette image ?': 'Delete this image?',
-  'Image du header': 'Header image',
   Image: 'Image',
   'Remplacer…': 'Replace…',
   'Importer…': 'Import…',
@@ -658,10 +604,7 @@ const EN = {
   'Titre de section': 'Section title',
   'Fond de la section': 'Section background',
   Page: 'Page',
-  '↑ Monter': '↑ Move up',
-  '↓ Descendre': '↓ Move down',
   Supprimer: 'Delete',
-  'Supprimer cette section ?': 'Delete this section?',
   'Sous-section': 'Subsection',
   'Titre de sous-section': 'Subsection title',
   'Titre de sous-section (vide = masqué)': 'Subsection title (empty = hidden)',
@@ -696,7 +639,6 @@ const EN = {
   'Plus de place dans la palette : couleurs remplacées par la plus proche':
     'No room left in the palette: colours replaced by the closest one',
   'nombre(s) de tableau réécrit(s) au format du document.': 'table number(s) rewritten in the document’s number format.',
-  'Supprimer cette sous-section ?': 'Delete this subsection?',
   '1 colonne': '1 column',
   '2 colonnes': '2 columns',
   '3 colonnes': '3 columns',
@@ -705,7 +647,6 @@ const EN = {
   Contenu: 'Content',
   Texte: 'Text',
   Dataviz: 'Dataviz',
-  'Image (recadrée au format choisi)': 'Image (cropped to the chosen ratio)',
   Format: 'Ratio',
   'Légende (optionnelle)': 'Caption (optional)',
   'Ouvrir l’éditeur de dataviz': 'Open the dataviz editor',
@@ -716,14 +657,10 @@ const EN = {
   /* structure */
   Header: 'Header',
   'Aucune section — glissez-en une ici.': 'No sections — drag one here.',
-  '+ sous-section': '+ subsection',
-  '+ section': '+ section',
   'Section sans titre': 'Untitled section',
   'Texte vide': 'Empty text',
   'Glisser pour réordonner ou changer de page': 'Drag to reorder or change page',
   /* survol */
-  Éditer: 'Edit',
-  'Afficher les propriétés': 'Show properties',
   Colonne: 'Column',
   'Dataviz…': 'Dataviz…',
   'Tableau…': 'Table…',
@@ -747,13 +684,7 @@ const EN = {
   'En-têtes de colonnes': 'Column headers',
   'Largeur des noms': 'Name width',
   'Noms sur plusieurs lignes': 'Names on several lines',
-  'Taille des noms': 'Name size',
-  'Noms en gras': 'Bold names',
   'Aucun document ouvert : créez ou ouvrez un projet.': 'No document open: create or open a project.',
-  'Taille des libellés (pt)': 'Label size (pt)',
-  'Libellés en gras': 'Bold labels',
-  'Libellés en italique': 'Italic labels',
-  'Libellés soulignés': 'Underlined labels',
   'Valeurs des barres empilées': 'Stacked bar values',
   'Total au bout de la barre': 'Total at the end of the bar',
   'Valeur de chaque segment': 'Value of each segment',
@@ -795,22 +726,14 @@ const EN = {
   'Tableau copié.': 'Table copied.',
   'Copier le tableau': 'Copy the table',
   'Copier la sélection': 'Copy the selection',
-  'Modifier le texte': 'Edit the text',
   'Taille (pt)': 'Size (pt)',
   'Couleur du libellé': 'Label colour',
   'Réduire la taille': 'Decrease size',
   'Agrandir la taille': 'Increase size',
   'Mise en forme du libellé': 'Label formatting',
   'Fermer (Échap)': 'Close (Esc)',
-  'Style de tous les libellés': 'Style of all labels',
-  'Activez « Afficher le nom des points » pour les mettre en forme.': 'Turn on “Show point names” to format them.',
-  'Activez les noms des groupes pour les mettre en forme.': 'Turn on group names to format them.',
-  'Couleur des libellés': 'Label colour',
-  'Désactivez « Libellés dans les barres » pour mettre en forme les libellés.': 'Turn off “Labels inside bars” to format the labels.',
   'Alignement des noms': 'Name alignment',
   'En-têtes sur plusieurs lignes': 'Headers on several lines',
-  'Taille des en-têtes': 'Header size',
-  'En-têtes en gras': 'Bold headers',
   'Affichez les noms des lignes (Axes et grille) pour les mettre en forme.': 'Show the row names (Axes and grid) to format them.',
   'Affichez les noms des colonnes (Axes et grille) pour les mettre en forme.': 'Show the column names (Axes and grid) to format them.',
   'Type de ligne': 'Row type',
@@ -819,8 +742,6 @@ const EN = {
   Taille: 'Size',
   Oui: 'Yes',
   Non: 'No',
-  'Une ligne par ligne du tableau, une colonne par colonne (12 au plus). Une cellule laissée vide est dessinée « en attente ». Les écarts sont calculés par rapport à la colonne de référence (Structure). Type de ligne : Titre ou Total mettent la ligne en gras sur un fond neutre léger ; Gras et Taille la règlent une à une.':
-    'One row per table row, one column per column (12 at most). An empty cell is drawn as “pending”. Gaps are computed against the reference column (Structure). Row type: Title or Total make the row bold on a light neutral background; Bold and Size set each row individually.',
   /* heatmap : hiérarchie des lignes et groupes de colonnes */
   'Groupe de colonnes : les colonnes voisines de même groupe sont réunies sous un en-tête commun':
     'Column group: neighbouring columns with the same group share a common header',
@@ -914,7 +835,6 @@ const EN = {
   'Glissez un fichier CSV, TSV ou JSON ici, ou': 'Drop a CSV, TSV or JSON file here, or',
   'importez-le…': 'import it…',
   'Exporter en CSV': 'Export as CSV',
-  'Donut / camembert': 'Donut / pie',
   /* nouveaux types de dataviz */
   'Afficher la légende (groupes)': 'Show legend (groups)',
   'Afficher la légende (niveau 1)': 'Show legend (level 1)',
@@ -942,7 +862,6 @@ const EN = {
   'Espace entre les nœuds (px)': 'Space between nodes (px)',
   'Groupe (facultatif)': 'Group (optional)',
   'Groupes par ligne (0 = automatique)': 'Groups per row (0 = automatic)',
-  'Importer un SVG…': 'Import an SVG…',
   Importé: 'Imported',
   'Largeur des nœuds (px)': 'Node width (px)',
   'Pictogrammes · barres': 'Pictograms · bars',
@@ -958,7 +877,6 @@ const EN = {
   'Répondants par point (0 = automatique)': 'Respondents per dot (0 = automatic)',
   Réponse: 'Answer',
   'Résultats d’enquête': 'Survey results',
-  'SVG illisible ou trop lourd.': 'Unreadable or too heavy SVG.',
   'Taille (facultatif)': 'Size (optional)',
   'Titre de l’axe horizontal': 'Horizontal axis title',
   'Titre de l’axe vertical': 'Vertical axis title',
@@ -979,7 +897,6 @@ const EN = {
   Cible: 'Target',
   'Largeur des libellés (se règle aussi en tirant le trait entre libellés et barres)':
     'Label width (also set by dragging the line between labels and bars)',
-  'Désactivez « Libellés dans les barres » pour régler leur largeur.': 'Turn off “Labels inside the bars” to set their width.',
   'Maj + Entrée : retour à la ligne': 'Shift + Enter: line break',
   '1 : texte gras, comme l’en-tête · 2 : texte · 3 : texte petit · 4 : texte petit en retrait.':
     '1: bold text, like the header · 2: text · 3: small text · 4: indented small text.',
@@ -1003,8 +920,6 @@ const EN = {
   'Légende (gras)': 'Caption (bold)',
   'Style des titres des libellés': 'Style of the label titles',
   'Style des textes des libellés': 'Style of the label texts',
-  'Valeur du 2e camembert': 'Value in the 2nd pie',
-  'Titre dans le 2e camembert (vide = le même)': 'Title in the 2nd pie (empty = the same)',
   'Style du titre': 'Title style',
   'Activez la comparaison pour choisir une légende commune.': 'Turn on the comparison to choose a shared legend.',
   'Libellés des deux camemberts': 'Labels of the two pies',
@@ -1024,9 +939,6 @@ const EN = {
   'Trait de liaison': 'Link line',
   'Comme la 1re': 'Same as the 1st',
   'Comme le 1er': 'Same as the 1st',
-  'Titre dans le 2e camembert': 'Title in the 2nd pie',
-  'Maj + Entrée ou Entrée dans un titre ou un texte : retour à la ligne. Mise en forme : **gras**, ~~italique~~, __souligné__, {c:yellow|couleur}, {up|capitales}.':
-    'Shift + Enter or Enter in a title or text: line break. Formatting: **bold**, ~~italic~~, __underline__, {c:yellow|colour}, {up|capitals}.',
   'Appel de note (le texte de la note suit entre accolades ; les notes vont au bas du verso)':
     'Note reference (the note text goes between the braces; notes are gathered at the bottom of the back page)',
   'Style du total au centre': 'Style of the total in the centre',
@@ -1042,10 +954,6 @@ const EN = {
   'Couleur par défaut': 'Default colour',
   'Titre et texte : sélectionnez des mots, puis la barre au-dessus de la cellule (gras, italique, souligné, capitales, couleur). Entrée : retour à la ligne.':
     'Title and text: select words, then use the bar above the cell (bold, italic, underline, capitals, colour). Enter: line break.',
-  'Taille des titres des libellés (pt)': 'Size of the label titles (pt)',
-  'Graisse des titres des libellés': 'Weight of the label titles',
-  'Taille des textes des libellés (pt)': 'Size of the label texts (pt)',
-  'Graisse des textes des libellés': 'Weight of the label texts',
   Léger: 'Light',
   Medium: 'Medium',
   'Demi-gras': 'Semibold',
@@ -1105,8 +1013,6 @@ const EN = {
     'Small line in capitals above the title, followed by a rule. Enter = line break.',
   'Le titre du header a une taille fixe (30 px). Un avertissement apparaît si le texte déborde du bandeau.':
     'The header title has a fixed size (30 px). A warning appears if the text overflows the banner.',
-  'Deux lignes tiennent dans le header ; au-delà, un avertissement s’affiche. Vide = masqué.':
-    'Two lines fit in the header; beyond that a warning is shown. Empty = hidden.',
   'Image de 132 px de haut à gauche du header, choisie dans la bibliothèque.':
     '132 px high image on the left of the header, picked from the library.',
   'Logo à droite du header ; quatre versions de même taille sont disponibles.':
@@ -1174,11 +1080,12 @@ const EN = {
   'Impossible de générer le PDF.': 'Unable to generate the PDF.',
   'Télécharger le PDF': 'Download the PDF',
   /* boîte d'export */
+  RVB: 'RGB',
+  /* fenêtre d'export (index.html) : texte autour des <b> */
   'Fichier vectoriel généré par l’app, polices incorporées, TrimBox et BleedBox renseignées.':
     'Vector file generated by the app, embedded fonts, TrimBox and BleedBox set.',
   'pour l’imprimeur : couleurs exactes de la palette, images importées converties par une conversion simple.':
     'for the printer: exact palette colours, imported images converted with a simple conversion.',
-  RVB: 'RGB',
   'pour l’écran.': 'for the screen.',
   /* PNG 3D */
   'Exporter en PNG': 'Export as PNG',
@@ -1216,9 +1123,6 @@ const EN = {
   /* outil main */
   'Outil main (Espace ou H)': 'Hand tool (Space or H)',
   /* poignée de hauteur */
-  'Glisser : hauteur de la dataviz (se cale sur la colonne voisine) · double-clic : adapter à la colonne voisine':
-    'Drag: dataviz height (snaps to the neighbouring column) · double-click: match the neighbouring column',
-  'Hauteur de la dataviz': 'Dataviz height',
   /* grille waffle */
   'Grille de pourcentage (waffle)': 'Percentage grid (waffle)',
   'Logements endommagés ou détruits': 'Housing damaged or destroyed',
@@ -1229,13 +1133,10 @@ const EN = {
   Carrée: 'Square',
   Arrondie: 'Rounded',
   Ronde: 'Round',
-  'Repère sur les cases pleines': 'Mark on filled cells',
   Croix: 'Cross',
   Point: 'Dot',
   Coche: 'Tick',
   'Couleur du repère': 'Mark colour',
-  'Une ligne par catégorie : les cases se remplissent dans cet ordre, ligne par ligne.':
-    'One row per category: cells fill in this order, row by row.',
   /* colonnes et chiffre du waffle */
   '4 colonnes': '4 columns',
   '5 colonnes': '5 columns',
@@ -1247,16 +1148,11 @@ const EN = {
   '3 colonnes (1/2 + 1/4 + 1/4)': '3 columns (1/2 + 1/4 + 1/4)',
   '3 colonnes (1/4 + 1/2 + 1/4)': '3 columns (1/4 + 1/2 + 1/4)',
   '3 colonnes (1/4 + 1/4 + 1/2)': '3 columns (1/4 + 1/4 + 1/2)',
-  'Chiffre à côté de la grille': 'Figure beside the grid',
-  'Chiffre ({pct} = part de la 1re catégorie)': 'Figure ({pct} = share of the 1st category)',
-  'Texte sous le chiffre (vide = libellé de la 1re catégorie)': 'Text under the figure (empty = label of the 1st category)',
-  'Largeur de la grille (% de la dataviz)': 'Grid width (% of the dataviz)',
   'Position verticale du chiffre': 'Figure vertical position',
   /* chiffre à côté, repères du waffle */
   'Chiffre à côté': 'Figure beside',
   'Chiffre ({pct} = part de la 1re donnée)': 'Figure ({pct} = share of the 1st item)',
   'Texte sous le chiffre ({label} = libellé de la 1re donnée)': 'Text under the figure ({label} = label of the 1st item)',
-  'Largeur de la dataviz (% de la largeur)': 'Dataviz width (% of the width)',
   'Autres logements': 'Other housing',
   Repère: 'Mark',
   'Icône ·': 'Icon ·',
@@ -1270,9 +1166,6 @@ const EN = {
   'Très grand': 'Extra large',
   'Largeur du contenu (% de la largeur)': 'Content width (% of the width)',
   /* icônes importées */
-  'Icônes importées': 'Imported icons',
-  'Une fois importée, l’icône est proposée dans le choix « Icône » de chaque élément (onglet Données).':
-    'Once imported, the icon is offered in each item’s “Icon” choice (Data tab).',
   'Taille des icônes et du texte': 'Icon and text size',
   /* types de dataviz */
   'Barres (jumelées, groupées, empilées)': 'Bars (overlapping, grouped, stacked)',
@@ -1427,7 +1320,6 @@ const EN = {
     'Turn on the grid or “Axis values” to set the number of lines.',
   'Activez « Afficher les valeurs » ou « Valeurs de l’axe » pour régler ce format.':
     'Turn on “Show values” or “Axis values” to set this format.',
-  'Désactivez « Libellés dans les barres » pour afficher la ligne de base.': 'Turn off “Labels inside the bars” to show the baseline.',
   'Rétablir l’aspect d’origine': 'Restore the original look',
   'Aspect d’origine rétabli': 'Original look restored',
   'Remet tous les réglages d’apparence (Structure, Dimensions, Axes et grille, Étiquettes, Couleurs, Accolade) à leur valeur d’origine, sans toucher aux données ni aux textes saisis.':
@@ -1509,7 +1401,6 @@ const EN = {
   'Placez les libellés autour de l’anneau pour régler leurs traits.': 'Place the labels around the ring to set their lines.',
   'Unité après la valeur (%, M€…)': 'Unit after the value (%, M€…)',
   'Afficher l’accolade « évolution »': 'Show the “change” bracket',
-  'Valeur de l’accolade (ex. +64 %)': 'Bracket value (e.g. +64 %)',
   'Texte de l’accolade': 'Bracket text',
   'Écart calculé': 'Computed difference',
   'En %': 'In %',
@@ -1520,7 +1411,6 @@ const EN = {
   Forme: 'Shape',
   'Anneau (total au centre)': 'Donut (total in the centre)',
   Camembert: 'Pie',
-  'Texte du centre ({total} = somme des valeurs)': 'Centre text ({total} = sum of the values)',
   'Décimales du total': 'Total decimals',
   Libellés: 'Labels',
   'Auto (selon la largeur)': 'Auto (depends on the width)',
@@ -1532,10 +1422,8 @@ const EN = {
   'Manuelle (glisser l’anneau dans l’éditeur)': 'Manual (drag the ring in the editor)',
   'Angle du plus grand segment (° — 0 = haut, 210 = bas gauche)': 'Largest segment angle (° — 0 = top, 210 = bottom left)',
   'Angle de départ du 1er segment (° — mode manuel)': 'Start angle of the 1st segment (° — manual mode)',
-  'Segments (sens horaire)': 'Segments (clockwise)',
   Couleur: 'Colour',
   Valeur: 'Value',
-  'Titre (gras)': 'Title (bold)',
   'Côté du libellé': 'Label side',
   Gauche: 'Left',
   Droite: 'Right',
@@ -1546,7 +1434,6 @@ const EN = {
   'Fait tourner la liste pour que le plus grand segment soit le 1er': 'Rotates the list so the largest segment comes first',
   Titre: 'Title',
   'Chiffre clé': 'Key figure',
-  'Chiffre (texte libre : « 5 000 », « 64 % »…)': 'Figure (free text: “5,000”, “64 %”…)',
   'Barres horizontales': 'Horizontal bars',
   'Premier critère': 'First criterion',
   'Deuxième critère': 'Second criterion',
@@ -1615,7 +1502,6 @@ const EN = {
   'Stockage presque plein ({} % de l’espace de ce navigateur) : un enregistrement pourrait échouer. Videz la corbeille, ou enregistrez des fichiers (.json) puis supprimez des projets.':
     'Storage almost full ({} % of this browser’s space): saving may fail. Empty the trash, or save files (.json) then delete projects.',
   'Exporter mes données (JSON)': 'Export my data (JSON)',
-  'Atelier du Factsheet creator': 'Factsheet creator Atelier',
   'Cette app est prévue pour un écran d’ordinateur': 'This app is designed for a computer screen',
   'Fermer le bandeau': 'Close the banner',
   'Alignement vertical dans la colonne': 'Vertical alignment in the column',
@@ -1704,7 +1590,6 @@ const EN = {
   'Supprimer la colonne': 'Delete the column',
   /* couleurs, cartes */
   'Modifier la couleur': 'Edit the colour',
-  'Rétablir la couleur du thème': 'Reset to the theme colour',
   'Importer une palette…': 'Import a palette…',
   'Importer une palette': 'Import a palette',
   'Choisissez d’où viennent les couleurs. Vous pourrez cocher celles à garder.':
@@ -1771,17 +1656,12 @@ const EN = {
   'Ajouter une couleur': 'Add a colour',
   Pipette: 'Eyedropper',
   Carte: 'Card',
-  'Options de la carte': 'Card options',
-  'Type de carte selon la largeur de la colonne': 'Card type follows the column width',
   'Image de la carte': 'Card image',
   NOUVEAU: 'NEW',
   'Titre de la carte': 'Card title',
   'Texte de la carte. Une ligne = un paragraphe, **gras** avec les astérisques.':
     'Card text. One line = one paragraph, **bold** with asterisks.',
   'En savoir plus': 'Read more',
-  'retenue — colonnes moyennes': 'chosen — medium columns',
-  'retenue — colonnes étroites': 'chosen — narrow columns',
-  'retenue — colonnes larges': 'chosen — wide columns',
   /* atelier */
   'Connexion à GitHub': 'GitHub connection',
   'Retirer le jeton': 'Remove the token',
@@ -1820,13 +1700,11 @@ const EN = {
     'Files published, but the site is not up to date yet. Try again in a minute to finish.',
   'Limite de requêtes GitHub atteinte : ajoutez un jeton.': 'GitHub request limit reached: add a token.',
   'Impossible de lire le dépôt.': 'Could not read the repository.',
-  'Le jeton reste dans ce navigateur, il n’est jamais exporté.': 'The token stays in this browser and is never exported.',
   'Créer un jeton :': 'Create a token:',
   'Dépôt :': 'Repository:',
   /* aperçu 3D */
   'Aperçu 3D du document': '3D document preview',
   Fermer: 'Close',
-  'Recto / verso': 'Front / back',
   Retourner: 'Flip',
   'Deux pages': 'Both pages',
   'Une feuille': 'One sheet',
@@ -1855,7 +1733,6 @@ const EN = {
   Désactivé: 'Off',
   Alignement: 'Alignment',
   Auto: 'Auto',
-  'Comme la colonne': 'Like the column',
   'À gauche': 'Left',
   Centré: 'Centred',
   'À droite': 'Right',
@@ -1895,8 +1772,6 @@ const EN = {
   'Taille du texte courant': 'Body text size',
   'Selon le style': 'From the style',
   Style: 'Style',
-  'La taille s’applique au texte courant et aux listes ; les styles de paragraphe (titres, source…) gardent leur corps. L’interlignage suit (130 %, grille de 3 px) sauf réglage dans l’icône burger.':
-    'The size applies to body text and lists; paragraph styles (headings, source…) keep their own size. Line spacing follows (130 %, 3 px grid) unless set in the burger icon.',
   Paragraphe: 'Paragraph',
   'Césure automatique': 'Automatic hyphenation',
   'Texte sur deux colonnes': 'Two-column text',
@@ -1932,8 +1807,6 @@ const EN = {
   /* traductions ajoutées par le contrôle de l'interface anglaise (tests/i18n.spec.js) */
   italique: 'italic',
   capitales: 'capitals',
-  'RVB écran': 'screen RGB',
-  'Labo du Factsheet creator': 'Factsheet creator Labo',
   Propriétés: 'Properties',
   Sélection: 'Selection',
   'Éditeur dataviz': 'Dataviz editor',
@@ -2121,6 +1994,7 @@ const PATTERNS = [
     /^Header : titre trop long, il ne tient pas dans la hauteur du header\.$/,
     () => 'Header: title too long, it does not fit in the header height.',
   ],
+  [/^Mis à jour en v(\S+)$/, (_, v) => `Updated to v${v}`],
   [/^Colonne (\d+)$/, (_, n) => `Column ${n}`],
   [/^Colonne actuelle \((\d+) px\)$/, (_, n) => `Current column (${n} px)`],
   [/^Série (\d+)$/, (_, n) => `Column ${n}`],

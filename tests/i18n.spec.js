@@ -216,3 +216,125 @@ for (const file of ['atelier.html', 'labo.html']) {
     expect(c.report()).toEqual([]);
   });
 }
+
+/* ---------- Coque (en-tête, réglages, bandeaux, toast, écran de chargement) : elle suit la langue de l'interface ---------- */
+
+const gear = (page) =>
+  page.locator('#app-header button.icon-btn[aria-label="Settings"], #app-header button.icon-btn[aria-label="Réglages"]');
+const SHELL = {
+  en: {
+    html: 'en',
+    settings: [
+      'Settings',
+      'Storage',
+      'Diagnostics',
+      'Version',
+      'Latest versions',
+      'Data',
+      'Export my data (JSON)',
+      'Import my data (JSON)',
+    ],
+  },
+  fr: {
+    html: 'fr',
+    settings: [
+      'Réglages',
+      'Stockage',
+      'Diagnostic',
+      'Version',
+      'Dernières versions',
+      'Données',
+      'Exporter mes données (JSON)',
+      'Importer mes données (JSON)',
+    ],
+  },
+};
+
+for (const lang of ['en', 'fr']) {
+  test.describe(`coque en ${lang}`, () => {
+    test(`réglages, bandeau bureau, toast de mise à jour, import refusé — index.html`, async ({ page }) => {
+      await stubExternal(page);
+      await seed(page, 'default', { lang });
+      await page.addInitScript(() => sessionStorage.setItem('app-update:updated-to', '9.9.9'));
+      await page.goto('/index.html');
+      await page.waitForSelector('#stage .page');
+      await expect(page.locator('html')).toHaveAttribute('lang', SHELL[lang].html);
+      await expect(page.locator('.desktop-banner')).toContainText(
+        lang === 'en' ? 'This app is designed for a computer screen' : 'Cette app est prévue pour un écran d’ordinateur',
+      );
+      await expect(page.locator('.toast')).toHaveText(lang === 'en' ? 'Updated to v9.9.9' : 'Mis à jour en v9.9.9');
+      await gear(page).click();
+      const dlg = page.locator('dialog.settings');
+      await expect(dlg).toBeVisible();
+      for (const txt of SHELL[lang].settings) await expect(dlg, txt).toContainText(txt);
+      /* fichier d'une autre app : la modale de refus est dans la langue de l'interface */
+      const chooser = page.waitForEvent('filechooser');
+      await dlg.getByRole('button', { name: SHELL[lang].settings[7] }).click();
+      await (await chooser).setFiles({ name: 'x.json', mimeType: 'application/json', buffer: Buffer.from('{"app":"autre"}') });
+      await expect(page.locator('dialog.modal[open]')).toContainText(
+        lang === 'en'
+          ? 'This file is not a Factsheet creator export: nothing was imported.'
+          : 'Ce fichier n’est pas un export de Factsheet creator',
+      );
+    });
+
+    for (const [file, bundle] of [
+      ['index.html', 'app.js'],
+      ['atelier.html', 'atelier.js'],
+      ['labo.html', 'labo.js'],
+    ]) {
+      test(`écran de chargement en échec — ${file}`, async ({ page }) => {
+        await stubExternal(page);
+        await seed(page, 'default', { lang });
+        await page.route(`**/${bundle}*`, (route) => route.abort());
+        await page.goto(`/${file}`);
+        await expect(page.locator('#boot')).toHaveClass(/failed/);
+        await expect(page.locator('html')).toHaveAttribute('lang', SHELL[lang].html);
+        await expect(page.locator('#bootMsg')).toContainText(lang === 'en' ? 'could not' : 'pas pu');
+        await expect(page.locator('#bootMsg')).toContainText(lang === 'en' ? 'Check your connection' : 'Vérifiez votre connexion');
+        await expect(page.locator('#bootReload')).toHaveText(lang === 'en' ? 'Reload' : 'Recharger');
+        await expect(page.locator('#bootDetail')).toContainText(lang === 'en' ? 'not found' : 'introuvable');
+      });
+    }
+  });
+}
+
+test('<html lang> et réglages suivent la langue — atelier.html', async ({ page }) => {
+  await stubExternal(page);
+  await seed(page, 'default', { lang: 'fr' });
+  await page.goto('/atelier.html');
+  await expect(page.locator('#boot')).toBeHidden();
+  await expect(page.locator('html')).toHaveAttribute('lang', 'fr');
+  await gear(page).click();
+  await expect(page.locator('dialog.settings')).toContainText('Réglages');
+  await expect(page.locator('dialog.settings')).toContainText('Dernières versions');
+});
+
+test('<html lang> suit la langue — labo.html (pas de coque : son propre en-tête)', async ({ page }) => {
+  await stubExternal(page);
+  await seed(page, 'default', { lang: 'fr' });
+  await page.goto('/labo.html');
+  await expect(page.locator('#boot')).toBeHidden();
+  await expect(page.locator('html')).toHaveAttribute('lang', 'fr');
+});
+
+test('le bandeau « ouverte dans une autre fenêtre » suit la langue, et le changement de langue met la coque à jour sans recharger', async ({
+  page,
+  context,
+}) => {
+  await openApp(page, 'default', { lang: 'en' });
+  const second = await context.newPage();
+  await stubExternal(second);
+  await second.goto('/index.html');
+  await second.waitForSelector('#stage .page');
+  await expect(second.locator('.fs-ro-bar')).toContainText('Factsheet creator is open in another window — editing disabled');
+  await expect(second.locator('.fs-ro-bar button')).toContainText('Work here');
+  await second.close();
+  /* bascule de langue en direct : réglages déjà construits */
+  await gear(page).click();
+  await expect(page.locator('dialog.settings')).toContainText('Diagnostics');
+  await page.locator('dialog.settings select').first().selectOption('fr');
+  await expect(page.locator('html')).toHaveAttribute('lang', 'fr');
+  await expect(page.locator('dialog.settings')).toContainText('Diagnostic');
+  await expect(page.locator('dialog.settings')).toContainText('Dernières versions');
+});

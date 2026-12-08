@@ -264,6 +264,9 @@ test('éditeur : contour extérieur en tirets de 1 pt sur une sélection, prér�
   const errors = watchErrors(page);
   await openApp(page, 'table');
   await cellsOf(page, 'col:0:1:0').last().dblclick();
+  await expect(page.locator('.te')).toBeVisible();
+  /* l'éditeur se redessine encore à l'ouverture (polices, taille de la zone) : un redessin au milieu d'une saisie la perdrait */
+  await page.evaluate(() => document.fonts.ready.then(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)))));
   await clickCell(page, 1, 0);
   await clickCell(page, 3, 1, { modifiers: ['Shift'] });
   expect(await page.locator('.te .te-where').textContent()).toBe('A2:B4');
@@ -278,8 +281,8 @@ test('éditeur : contour extérieur en tirets de 1 pt sur une sélection, prér�
     page
       .locator(`${scope} .tbl-lines line[stroke-dasharray]`)
       .evaluateAll((ns) => ns.map((n) => [n.dataset.o, +n.getAttribute('stroke-width'), n.getAttribute('stroke-dasharray')]));
+  await expect.poll(async () => (await dashed('.te')).length).toBe(4);
   const live = await dashed('.te');
-  expect(live).toHaveLength(4);
   live.forEach(([, sw, da]) => {
     expect(sw).toBeCloseTo(4 / 3, 3);
     expect(da).toBe('4 2.6667');
@@ -288,15 +291,16 @@ test('éditeur : contour extérieur en tirets de 1 pt sur une sélection, prér�
   /* tiret réglable en points */
   await edges.locator('input[data-k="dash0"]').fill('5');
   await edges.locator('input[data-k="dash0"]').press('Enter');
-  expect((await dashed('.te'))[0][2]).toBe('6.6667 2.6667');
+  await expect.poll(async () => (await dashed('.te'))[0]?.[2]).toBe('6.6667 2.6667');
   /* aucun trait sur le haut : le segment disparaît */
   await edges.locator('[data-pick="none"]').click();
   await edges.locator('[data-side="top"]').click();
   await edges.locator('[data-seg="style"][data-v="none"]').click();
-  expect(await dashed('.te')).toHaveLength(3);
+  await expect.poll(async () => (await dashed('.te')).length).toBe(3);
   /* préréglage : confirmation car des arêtes ont été réglées ; le texte reste */
   await page.locator('.te [data-card="presets"] [data-preset="headfill"]').click();
   await page.locator('dialog.modal[open] button:not(.primary)').click(); // refuser
+  await expect(page.locator('dialog.modal[open]')).toHaveCount(0);
   expect(await dashed('.te')).toHaveLength(3);
   await page.locator('.te [data-card="presets"] [data-preset="headfill"]').click();
   await page.locator('dialog.modal[open] button.primary').click();
@@ -312,7 +316,8 @@ test('éditeur : contour extérieur en tirets de 1 pt sur une sélection, prér�
   await expect.poll(async () => (await dashed('.te')).length).toBe(1);
   await page.locator('.te .ve-br button.primary').click();
   await expect(page.locator('.te')).toHaveCount(0);
-  expect(await dashed('#stage .page:not(.ovf-clone) [data-sel="col:0:1:0"]')).toHaveLength(1);
+  /* la page de l'aperçu se redessine après la fermeture de l'éditeur */
+  await expect.poll(async () => (await dashed('#stage .page:not(.ovf-clone) [data-sel="col:0:1:0"]')).length).toBe(1);
   expect(errors).toEqual([]);
 });
 

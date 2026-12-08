@@ -92,6 +92,7 @@ dialog.modal::backdrop { background: var(--modal-overlay); }
 .menu-item .ti { width: 18px; font-size: 18px; color: var(--mute); }
 .menu-item .ti.off { visibility: hidden; }
 @media (hover: hover) { .menu-item:hover { background: var(--bg); } }
+.menu-item:focus-visible { background: var(--bg); outline: 2px solid var(--ink); outline-offset: -2px; }
 .menu-sep { height: 1px; margin: 5px 4px; background: var(--line); }
 .menu-head { padding: 6px 10px 2px; font: 11px var(--font-mono); letter-spacing: .08em; text-transform: uppercase; color: var(--mute); }
 @media print { .app-menus { display: none; } }

@@ -332,6 +332,7 @@ test('anneau, données : titre mis en forme dans la cellule (gras, couleur) par 
     .locator('#tree .col-row', { hasText: /Dataviz/ })
     .first()
     .click();
+  await expect(page.locator('#props .pp-chev, #props button.primary').first()).toBeVisible(); // le panneau est dessiné avant de le lire
   const open = page.locator('#props button.primary').first();
   if (!(await open.count())) {
     const chev = page.locator('#props .pp-chev').first();
@@ -464,6 +465,7 @@ test('anneau : glisser le trait orange de droite dans l’aperçu règle la marg
     .locator('#tree .col-row', { hasText: /Dataviz/ })
     .first()
     .click();
+  await expect(page.locator('#props .pp-chev, #props button.primary').first()).toBeVisible(); // le panneau est dessiné avant de le lire
   const open = page.locator('#props button.primary').first();
   if (!(await open.count())) {
     const chev = page.locator('#props .pp-chev').first();
@@ -472,12 +474,24 @@ test('anneau : glisser le trait orange de droite dans l’aperçu règle la marg
   await open.click();
   await page.locator('.ve-tab[data-tab=viz]').click();
   const hit = page.locator('#ve-stage [data-hit="gap:1"] rect');
-  const bb = await hit.boundingBox();
+  await expect(hit).toBeVisible();
+  /* l'éditeur se redessine encore à l'ouverture (polices, taille de la zone) : on ne vise la poignée qu'une fois sa position stable */
+  let bb = null;
+  await expect
+    .poll(async () => {
+      const next = await hit.boundingBox();
+      const same = !!bb && !!next && ['x', 'y', 'width', 'height'].every((k) => Math.abs(bb[k] - next[k]) < 0.5);
+      bb = next;
+      await page.waitForTimeout(100);
+      return same;
+    })
+    .toBe(true);
   await page.mouse.move(bb.x + bb.width / 2, bb.y + bb.height / 2);
   await page.mouse.down();
   await page.mouse.move(bb.x + bb.width / 2 + 30, bb.y + bb.height / 2, { steps: 5 });
   await page.mouse.up();
-  const g = await page.evaluate((key) => JSON.parse(localStorage.getItem(key)).sections[0].subs[0].cols[0].viz.opts.gapR, DOC_KEY);
-  expect(g).toBeGreaterThan(12);
+  /* le miroir du document dans le localStorage s'écrit après le geste, pas pendant */
+  const gap = () => page.evaluate((key) => JSON.parse(localStorage.getItem(key)).sections[0].subs[0].cols[0].viz.opts.gapR, DOC_KEY);
+  await expect.poll(gap).toBeGreaterThan(12);
   expect(errors).toEqual([]);
 });

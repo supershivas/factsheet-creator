@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.9.2 — 2026-12-08
+- La coque (en-tête, réglages, bandeaux, toast de mise à jour, écran de chargement) suit la langue de l’interface ; <html lang> aussi
+- Menus de l’en-tête au clavier : flèches, Début / Fin, Entrée, Échap (le focus revient au bouton) ; l’accueil n’est plus une fenêtre modale
+- Traductions : repérage des clés inutilisées dans « npm run check » (118 clés mortes retirées) ; deux tests instables fiabilisés
+
 ## 1.9.1 — 2026-12-08
 - Le rouge ne marque plus que les boutons principaux : sélections, survols et fil d’Ariane passent en neutre
 - Le panneau de gauche se règle à la poignée (double-clic : largeur d’origine) ; les noms tronqués ont une infobulle
