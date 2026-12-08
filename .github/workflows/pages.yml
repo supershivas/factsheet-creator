@@ -78,7 +78,7 @@ jobs:
         run: npm run build
       - name: Liste des images du dépôt
         run: node scripts/assets-manifest.mjs
-      - name: Dossier publié (dist/ : uniquement ce que l'app sert)
+      - name: "Dossier publié : dist/, uniquement ce que l’app sert"
         run: node scripts/dist.mjs
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
