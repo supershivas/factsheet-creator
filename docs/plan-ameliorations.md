@@ -1,0 +1,213 @@
+# Plan d'amélioration — robustesse, dette technique, UI/UX, onboarding (décembre 2026)
+
+Source : `docs/audits-2026-12.md` (identifiants R*, D*, U* repris ici). Décisions du propriétaire du 2026-12-08 :
+
+- **Onboarding retenu** : visite guidée, accueil vide utile, aide et raccourcis, rappel des données. **Écartés** : modèles
+  de départ, mode simple / avancé.
+- **Deux fenêtres ouvertes** : la seconde passe en **lecture seule** (bandeau « ouverte dans une autre fenêtre » + bouton
+  « Travailler ici » qui prend la main) ; pas de synchronisation.
+- **Build en CI** : les bundles ne sont plus commités ; le déploiement compile, publie un dossier `dist/` et **attend les tests**.
+- **Langue de la coque** : en-tête, réglages, bandeau et `<html lang>` suivent la langue de l'interface (la règle
+  « la coque reste en français » du `CLAUDE.md` est à modifier).
+- **Espacement** : gardé dans la barre d'aperçu et la carte Document, **retiré du menu Affichage**.
+- **Sauvegarde** : export des réglages **complet** (onglets, factsheets gardées, projets dataviz) **+ import** qui fusionne
+  sans rien écraser.
+- **Découpage** : petites sessions, une par thème, chacune livrée, testée et poussée.
+
+## Modèles
+
+- **Opus 5.5** (`claude-opus-5-5`) : données, stockage, concurrence, CI — là où une erreur fait perdre du contenu ou casse
+  la production.
+- **Sonnet 5.5** (`claude-sonnet-5-5`) : interface, onboarding, nettoyage guidé — travail bien cadré par ce plan.
+- **Haiku 5.5** n'est pas proposé : chaque session touche des tests de référence et des règles du `CLAUDE.md` qu'il vaut
+  mieux confier à un modèle plus sûr.
+
+## Sessions
+
+| # | Thème | Points | Modèle | Version |
+|---|-------|--------|--------|---------|
+| 1 | Protéger les données | R1, R2, R8 | Opus | mineure |
+| 2 | Démarrage fiable et erreurs visibles | R5, R7, D6 | Sonnet | correctif |
+| 3 | Build et déploiement en CI | D1, R4, R9, D7, R10 | Opus | correctif |
+| 4 | Deux fenêtres : lecture seule | R3 | Opus | mineure |
+| 5 | Cohérence de l'interface | U1, U2, U3, U4, U6, U7 | Sonnet | correctif |
+| 6 | Langue de la coque, clavier, traductions | U5, U8, D3 | Sonnet | correctif |
+| 7 | Onboarding : accueil vide, rappel des données, aide et raccourcis | — | Sonnet | mineure |
+| 8 | Onboarding : visite guidée | — | Sonnet | mineure |
+| 9 | Dette : mise en forme, aides communes, CDN | D4, D5, R6 | Sonnet | correctif |
+| 10 | Dette : découpage des gros modules, docs, PDF de référence | D2, D8, R11 | Opus | aucune (sauf effet visible) |
+
+Ordre : 1 → 2 → 3 d'abord (données et production), puis 4, puis 5 → 8 (interface), 9 et 10 au fil de l'eau.
+La session 3 change la façon de livrer : les suivantes ne commitent plus les bundles.
+
+Chaque prompt ci-dessous se colle tel quel dans une nouvelle session sur `supershivas/factsheet-creator`.
+
+---
+
+### Session 1 — Protéger les données (Opus)
+
+```
+Lis CLAUDE.md, docs/audits-2026-12.md (R1, R2, R8) et docs/plan-ameliorations.md (session 1), puis docs/architecture.md
+(« Espace de travail », « Corbeille », « Enregistrer dans le navigateur »).
+
+Objectif : qu'aucun projet ne se perde.
+1. Stockage persistant : appeler navigator.storage.persist() au premier enregistrement (Cmd/Ctrl+S, fermeture d'onglet,
+   création d'un projet dataviz) ; afficher dans les réglages l'espace utilisé (storage.estimate()) et si le stockage est
+   persistant.
+2. Export complet : l'export des réglages inclut les factsheets gardées dans le navigateur (magasin recents) en plus des
+   onglets et des projets dataviz, avec un schemaVersion ; pas la corbeille.
+3. Import : « Importer mes données » dans les réglages (js/shell.js + exportData/importData fournis par la page). Fusion sans
+   rien écraser : un fileId ou un id de projet déjà présent devient une copie (nom suivi de « (importé) ») ; résumé à la
+   fin (n factsheets, n projets). Tout passe par migrate / migrateProject ; refuser proprement un fichier d'une autre app.
+4. Stockage presque plein (> 80 % du quota) : avertissement sur l'accueil avec « Vider la corbeille ».
+Tests Playwright : export → base vidée → import → tout est revenu ; double import = copies, rien d'écrasé.
+Mets à jour docs/architecture.md et CLAUDE.md (l'export n'est plus « hors factsheets gardées »). Version mineure.
+npm run check && npm test avant de pousser.
+```
+
+### Session 2 — Démarrage fiable et erreurs visibles (Sonnet)
+
+```
+Lis CLAUDE.md, .claude/conventions.md (section 8, « Écran de chargement »), docs/audits-2026-12.md (R5, R7, D6) et
+docs/plan-ameliorations.md (session 2).
+
+1. Écran de chargement dans index.html (HTML servi, pas créé par le JS) : nom de l'app, barre indéterminée figée sous
+   prefers-reduced-motion, couleurs des tokens ; retiré quand l'accueil ou l'éditeur est utilisable. Si le démarrage
+   échoue (app.js, IndexedDB, FS_READY), il affiche un message clair et un bouton « Recharger » à la place de la barre.
+   Même chose pour atelier.html et labo.html.
+2. Journal local des erreurs : window.onerror et unhandledrejection gardent les 20 dernières erreurs (localStorage, clé
+   sous le préfixe factsheet-creator, hors export) ; section « Diagnostic » dans les réglages (liste + copier).
+3. Remplacer les catch vides qui masquent une vraie panne par une fonction quiet(e, 'contexte') qui alimente ce journal ;
+   garder muets ceux qui sont voulus (stockage plein), avec un commentaire.
+Tests : démarrage avec app.js introuvable → message d'erreur visible ; erreur provoquée → visible dans Diagnostic.
+Les captures de référence des pages ne doivent pas bouger. Version correctif.
+```
+
+### Session 3 — Build et déploiement en CI (Opus)
+
+```
+Lis CLAUDE.md (Stack, Structure, Pièges « Déploiement Pages »), docs/audits-2026-12.md (D1, R4, R9, D7, R10) et
+docs/plan-ameliorations.md (session 3).
+
+1. Un seul workflow : job test (verifier, npm ci, check, playwright) puis job deploy (needs: test) qui fait npm ci,
+   npm run build, scripts/assets-manifest.mjs, et publie un dossier dist/ ne contenant que ce que l'app sert
+   (html, css, js, bundles, fonts, icc, assets, favicons, version.json, CHANGELOG.md, projects/).
+   Garder workflow_dispatch et l'option de régénération des captures.
+2. Retirer app.js, viewer3d.js, atelier.js, labo.js, pdfexport.js du dépôt (.gitignore) ; les tests et le serveur local
+   doivent construire avant de servir (globalSetup ou script npm). Adapter scripts/check.mjs et scripts/verifier.mjs.
+3. Supprimer les images orphelines de la racine (pie1.png, pie2.png, pie3.png, side0.png) après avoir vérifié qu'aucun
+   fichier ne les cite.
+4. Ajouter une Content-Security-Policy en <meta> sur les trois pages (scripts du site, CDN réellement utilisés, images
+   data: et self) ; vérifier que l'Atelier atteint toujours api.github.com.
+Mets à jour CLAUDE.md (plus de « commiter les cinq bundles »), docs/architecture.md. Vérifie un vrai déploiement après
+le push (statut des workflows) et donne l'URL. Version correctif.
+```
+
+### Session 4 — Deux fenêtres : lecture seule (Opus)
+
+```
+Lis CLAUDE.md, docs/architecture.md (« Espace de travail »), src/editor/workspace.js, src/wsstore.js,
+docs/audits-2026-12.md (R3) et docs/plan-ameliorations.md (session 4).
+
+Décision : quand l'app est ouverte dans deux fenêtres, une seule écrit. Utiliser navigator.locks (verrou
+« factsheet-creator-writer ») et BroadcastChannel. La fenêtre sans verrou passe en lecture seule : bandeau « Factsheet
+creator est ouvert dans une autre fenêtre — modifications désactivées » avec un bouton « Travailler ici » qui demande la
+main (l'autre fenêtre enregistre tout, puis passe elle-même en lecture seule). En lecture seule : aucune écriture
+IndexedDB ni miroir localStorage, éditeur, projets dataviz et accueil non modifiables (lecture et export PDF permis).
+Mise à jour automatique (app-update.js) : ne jamais recharger une fenêtre qui détient des modifications non écrites.
+Atelier : même verrou pour writeActiveDoc / openInNewTab.
+Tests Playwright à deux pages dans le même contexte : la seconde est en lecture seule, « Travailler ici » échange les
+rôles sans perte. Mets à jour docs/architecture.md et CLAUDE.md. Version mineure.
+```
+
+### Session 5 — Cohérence de l'interface (Sonnet)
+
+```
+Lis CLAUDE.md (« Rouge = action », pièges sur les captures et la largeur des panneaux), docs/audits-2026-12.md
+(U1, U2, U3, U4, U6, U7) et docs/plan-ameliorations.md (session 5).
+
+1. U1 : sélection de l'arborescence (.tn.sel) et liens du fil d'Ariane (.crumbs a) en neutre ; repérer les autres usages
+   de --ui-blue (qui vaut l'accent) pour des états et les passer en neutre.
+2. U2 : retirer l'espacement du menu Affichage (garder la barre et la carte Document).
+3. U3 : noms de l'arborescence lisibles à 1 280 px : nom complet en infobulle, et largeur du panneau de gauche
+   réglable à la poignée (editor/split.js), mémorisée — sans changer la largeur par défaut (sinon le zoom « Ajuster »
+   change les captures des pages).
+4. U4 : jauges de remplissage avec infobulle « Remplissage du recto / verso », alerte seulement au-delà de 100 %.
+5. U6 : retirer le nom du document du centre de l'en-tête (l'onglet suffit) en gardant l'historique.
+6. U7 : infobulle avec raccourci sur chaque icône de la barre de survol (hover.js).
+Captures de l'interface : mettre à jour seulement celles de l'interface, jamais celles des pages. Version correctif.
+```
+
+### Session 6 — Langue de la coque, clavier, traductions (Sonnet)
+
+```
+Lis CLAUDE.md (Exceptions : interface anglais par défaut, coque en français), src/i18n.js, js/shell.js,
+docs/audits-2026-12.md (U5, U8, D3) et docs/plan-ameliorations.md (session 6).
+
+1. Décision : la coque suit la langue de l'interface. Traduire en-tête, réglages, bandeau bureau, toast de mise à jour
+   (dans les trois pages) ; <html lang> suit la langue. Modifier la règle correspondante de CLAUDE.md.
+2. Menus de l'en-tête : flèches haut/bas, Entrée, Début/Fin, focus rendu au bouton à la fermeture ; l'accueil n'est plus
+   un role=dialog aria-modal (les menus restent actifs) mais une région principale.
+3. Ajouter à npm run check un repérage des clés de src/i18n.js jamais utilisées dans src/ et js/ (avertissement listé),
+   puis retirer les clés mortes.
+tests/i18n.spec.js doit couvrir la coque en anglais. Version correctif.
+```
+
+### Session 7 — Onboarding : accueil vide, rappel des données, aide (Sonnet)
+
+```
+Lis CLAUDE.md, src/editor/home.js, src/help.js, src/editor/shortcuts.js et docs/plan-ameliorations.md (session 7).
+
+1. Accueil vide utile : sans aucun projet (ni onglet, ni factsheet gardée, ni projet dataviz), la grille montre trois
+   grandes cartes : « Créer une factsheet », « Créer un projet dataviz », « Ouvrir un fichier .json », chacune avec une
+   phrase d'explication.
+2. Rappel des données : sur l'accueil, une ligne visible « Vos projets restent dans ce navigateur » avec un bouton
+   « Tout télécharger (.json) » (l'export complet des réglages, session 1) ; refermable, et rappelée si aucun export
+   depuis 30 jours.
+3. Aide : fenêtre « Raccourcis clavier » (touche ? hors saisie, et entrée dans un menu) générée depuis une seule liste
+   des raccourcis ; vérifier que chaque carte du panneau de droite a son « ? » (help.js) et compléter les manques.
+Tout texte passe par src/i18n.js. Tests Playwright pour les trois points. Version mineure.
+```
+
+### Session 8 — Onboarding : visite guidée (Sonnet)
+
+```
+Lis CLAUDE.md (éléments flottants : fit() de hover.js, « Rouge = action »), docs/plan-ameliorations.md (session 8).
+
+Visite guidée au premier lancement, sans dépendance : 4 bulles ancrées (1. arborescence : la structure de la page ;
+2. aperçu : cliquer un élément pour le modifier ; 3. panneau de droite : ses réglages et la recherche ;
+4. Fichier › Exporter en PDF). Boutons Précédent / Suivant / Passer, Échap = passer, flèches du clavier. Montrée une
+seule fois (préférence localStorage sous le préfixe factsheet-creator), relançable par Fichier › « Visite guidée ».
+Ne démarre qu'à l'ouverture du premier document (pas sur l'accueil), jamais pendant les tests (seed pose la
+préférence). Bulles rognées à la zone visible, contraste des tokens, zones de 44 px. Textes dans src/i18n.js.
+Test Playwright : parcours complet, Passer, relance depuis le menu. Version mineure.
+```
+
+### Session 9 — Dette : mise en forme, aides communes, CDN (Sonnet)
+
+```
+Lis CLAUDE.md, docs/audits-2026-12.md (D4, D5, R6) et docs/plan-ameliorations.md (session 9).
+
+1. Étendre Prettier à js/, tests/ et css/ (sauf fichiers synchronisés du design system : js/app-update.js,
+   css/mobile.css) : un commit de pure mise en forme, puis le check les vérifie.
+2. Une seule aide DOM h() (render.js) utilisée aussi par js/shell.js si possible sans dépendre du bundle ; un module
+   commun formatDate pour les dates de menus.js et home.js.
+3. Héberger dans le dépôt la webfont Tabler (version figée actuelle) et les polices de l'interface (DM Mono, Inter,
+   Playfair Display) au lieu des CDN ; mettre à jour la CSP de la session 3.
+Aucune capture de page ne doit changer. Version correctif.
+```
+
+### Session 10 — Dette : découpage, docs, PDF de référence (Opus)
+
+```
+Lis CLAUDE.md, docs/audits-2026-12.md (D2, D8, R11) et docs/plan-ameliorations.md (session 10).
+
+1. Découper sans changer le comportement : src/vizeditor.js (barre / panneau / aperçu), src/vizdata.js (grille /
+   sélection / presse-papiers), src/viz/util.js (mesure du texte, nombres, mise en forme en ligne). Un commit par
+   module, tests complets entre chaque.
+2. Scinder docs/architecture.md en un fichier par grande fonctionnalité (dataviz, tableau, PDF, espace de travail,
+   texte) avec un index ; réduire CLAUDE.md aux règles et aux renvois.
+3. PDF de référence : un test qui exporte la factsheet par défaut en CMJN et vérifie sa structure (TrimBox, BleedBox,
+   OutputIntent FOGRA39, polices incorporées).
+Pas de changement de version sauf effet visible.
+```
