@@ -37,6 +37,8 @@ async function exportData(version) {
     try { Object.assign(data, await exportExtra()); } catch (e) { quiet(e, 'shell:export'); /* export partiel plutôt que rien */ }
   }
   downloadJSON({ app: 'factsheet-creator', schemaVersion: EXPORT_SCHEMA, version, exportedAt: new Date().toISOString(), data }, 'factsheet-creator-export.json');
+  /* la page note la date du dernier export (rappel de l'accueil) : la coque ne garde rien elle-même */
+  window.dispatchEvent(new CustomEvent('fs-exported'));
 }
 
 /* Import d'un export des réglages : la coque lit le fichier et refuse celui d'une autre app ; la page fusionne `data`
@@ -239,6 +241,8 @@ export function initShell({ sub = '', homeUrl = new URL('./', ROOT).href, menus 
   settingsExtra = extra;
   exportExtra = extraData;
   importExtra = importFn;
+  /* export complet des données à la demande de la page (bouton « Tout télécharger » de l'accueil) : même fichier que les réglages */
+  window.FS_SHELL = { exportAll: async () => exportData(await loadVersion(VERSION_URL)) };
   const host = document.getElementById('app-header');
   const name = el('a', { className: 'app-name', href: homeUrl, textContent: 'Factsheet creator' });
   let dlgPromise;

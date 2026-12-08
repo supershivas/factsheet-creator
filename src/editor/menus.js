@@ -7,7 +7,8 @@ import { LOCALES } from '../state.js';
 import { initI18n, getLang, LANGS } from '../i18n.js';
 import { openTextStyles } from './textstyles-ui.js';
 import { fitText, pctLabel } from './fit.js';
-import { MAC, MOD, TAB_KEYS } from './keys.js';
+import { keyOf } from './shortcut-list.js';
+import { openShortcuts } from './shortcuts-ui.js';
 import { openVizProject, listVizProjects } from '../vizsolo.js';
 import { createBackup } from './backup.js';
 
@@ -89,10 +90,11 @@ export function declareMenus({ ctx, history, historyUi, preview, spacing, hand, 
     fn();
   };
   /* l'accueil se ferme toujours : sans document, il revient à la fermeture de l'éditeur de dataviz (vizsolo.js) */
-  const openViz = (id) => () => {
+  const openViz = (id) => async () => {
     if (ws.busy()) return;
     if (home && home.isOpen()) home.close();
-    openVizProject(ctx, id);
+    await openVizProject(ctx, id);
+    if (noDoc() && home && !document.querySelector('.ve')) home.show(); // type non choisi (Annuler) sans document : retour à l'accueil
   };
   /* Ouvrir récents : factsheets gardées dans ce navigateur et projets dataviz, les plus récents d'abord ; le reste est sur l'accueil */
   const recentItems = async () => {
@@ -124,7 +126,7 @@ export function declareMenus({ ctx, history, historyUi, preview, spacing, hand, 
     noDoc()
       ? [
           { label: 'Aucune factsheet ouverte', icon: 'info-circle', disabled: () => true },
-          { label: 'Nouvelle factsheet', icon: 'file-plus', hint: TAB_KEYS.add, run: project.newBlank },
+          { label: 'Nouvelle factsheet', icon: 'file-plus', hint: keyOf('tabAdd'), run: project.newBlank },
         ]
       : typeof items === 'function'
         ? items()
@@ -144,18 +146,18 @@ export function declareMenus({ ctx, history, historyUi, preview, spacing, hand, 
         items: () => [
           { label: 'Accueil', icon: 'home', run: () => home && home.show() },
           '-',
-          { label: 'Nouvelle factsheet', icon: 'file-plus', hint: TAB_KEYS.add, run: project.newBlank },
+          { label: 'Nouvelle factsheet', icon: 'file-plus', hint: keyOf('tabAdd'), run: project.newBlank },
           /* projets dataviz (src/vizsolo.js) : des dataviz nommées, sans factsheet à remplir */
           { label: 'Nouveau projet dataviz…', icon: 'chart-bar', run: openViz(null) },
           { label: 'Ouvrir un fichier…', icon: 'folder-open', run: () => !ws.busy() && project.open() },
           { label: 'Ouvrir récents', icon: 'clock', items: recentItems },
           '-',
-          { label: 'Enregistrer', icon: 'device-floppy', hint: MOD + 'S', run: () => ws.saveLocal(), disabled: noDoc },
+          { label: 'Enregistrer', icon: 'device-floppy', hint: keyOf('save'), run: () => ws.saveLocal(), disabled: noDoc },
           { label: 'Télécharger le fichier (.json)', icon: 'file-download', run: project.save, disabled: noDoc },
           /* un seul export : la fenêtre propose l'usage (impression, écran, personnalisé) et garde le dernier choisi */
-          { label: 'Exporter en PDF…', icon: 'file-type-pdf', hint: MOD + 'P', run: () => exporter.openExport(), disabled: noDoc },
+          { label: 'Exporter en PDF…', icon: 'file-type-pdf', hint: keyOf('pdf'), run: () => exporter.openExport(), disabled: noDoc },
           '-',
-          { label: 'Fermer l’onglet', icon: 'x', hint: TAB_KEYS.close, run: () => ws.close(), disabled: noDoc },
+          { label: 'Fermer l’onglet', icon: 'x', hint: keyOf('tabClose'), run: () => ws.close(), disabled: noDoc },
         ],
       },
       {
@@ -164,14 +166,14 @@ export function declareMenus({ ctx, history, historyUi, preview, spacing, hand, 
           {
             label: 'Annuler l’action',
             icon: 'arrow-back-up',
-            hint: MOD + 'Z',
+            hint: keyOf('undo'),
             run: () => history.undo(),
             disabled: () => !history.canUndo(),
           },
           {
             label: 'Rétablir',
             icon: 'arrow-forward-up',
-            hint: MAC ? '⇧⌘Z' : 'Ctrl+Y',
+            hint: keyOf('redo'),
             run: () => history.redo(),
             disabled: () => !history.canRedo(),
           },
@@ -181,11 +183,11 @@ export function declareMenus({ ctx, history, historyUi, preview, spacing, hand, 
           {
             label: 'Copier l’élément sélectionné',
             icon: 'clipboard-copy',
-            hint: MOD + 'C',
+            hint: keyOf('copy'),
             run: () => ctx.clip.copy(),
             disabled: () => !ctx.clip.canCopy(),
           },
-          { label: 'Coller l’élément', icon: 'clipboard-plus', hint: MOD + 'V', run: () => ctx.clip.paste() },
+          { label: 'Coller l’élément', icon: 'clipboard-plus', hint: keyOf('paste'), run: () => ctx.clip.paste() },
           '-',
           { label: 'Couleurs du document…', icon: 'palette', run: () => openPalette(historyUi.histBtn, ctx) },
           { label: 'Médias importés…', icon: 'photo', run: () => openMedia(ctx) },
@@ -226,6 +228,8 @@ export function declareMenus({ ctx, history, historyUi, preview, spacing, hand, 
           { label: 'Aperçu 3D', icon: '3d-cube-sphere', run: () => exporter.open3d() },
         ]),
       },
+      /* aide : présente sur l'accueil comme dans l'éditeur (la touche ? ouvre la même fenêtre) */
+      { label: 'Aide', items: [{ label: 'Raccourcis clavier', icon: 'keyboard', hint: keyOf('help'), run: openShortcuts }] },
     ],
     center: historyUi.centerEl,
     settings: [{ title: 'Langue', node: langSel }, backup.settings],

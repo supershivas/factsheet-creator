@@ -1048,6 +1048,27 @@ body.dragging .te-grip{cursor:grabbing}
 .fh-full{display:flex;align-items:center;gap:12px;margin:0 0 16px;padding:10px 14px;border:1px solid var(--danger);border-radius:var(--radius-md);color:var(--danger)}
 .fh-full p{margin:0;flex:1;min-width:0;font-size:var(--fs-sm)}.fh-full .ti{font-size:var(--fs-xl);flex:none}.fh-full button{display:flex;align-items:center;gap:8px;min-height:40px;flex:none}
 .fh-trash-head .fh-note{margin:0}.fh-trash-head button{display:flex;align-items:center;gap:8px;min-height:40px;flex:none}
+/* accueil vide : trois grandes cartes de départ */
+.fh-starts{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px;margin-top:24px}
+.fh-start{display:flex;flex-direction:column;align-items:flex-start;gap:8px;min-height:160px;padding:20px;border:1px solid var(--ui-line);border-radius:var(--radius-lg);background:var(--ui-panel);color:inherit;font:inherit;text-align:left;cursor:pointer}
+.fh-start>.ti{font-size:var(--fs-xl);color:var(--ui-mute)}
+.fh-start-t{font-size:var(--fs-lg);font-weight:600}
+.fh-start-d{font-size:var(--fs-sm);color:var(--ui-mute);line-height:1.5;overflow-wrap:anywhere}
+@media (hover:hover){.fh-start:hover{border-color:var(--ui-ink)}}
+.fh-start:focus-visible{outline:2px solid var(--ui-ink);outline-offset:2px}
+/* rappel des données : une ligne neutre (le rouge est réservé à l'action) */
+.fh-keep{display:flex;align-items:center;gap:12px;margin:0 0 16px;padding:8px 8px 8px 14px;border:1px solid var(--ui-line);border-radius:var(--radius-md);background:var(--ui-panel)}
+.fh-keep>.ti{font-size:var(--fs-xl);color:var(--ui-mute);flex:none}
+.fh-keep p{margin:0;flex:1;min-width:0;font-size:var(--fs-sm);overflow-wrap:anywhere}
+.fh-download{display:flex;align-items:center;gap:8px;min-height:40px;flex:none}
+.fh-keep-x{display:inline-flex;align-items:center;justify-content:center;width:40px;min-height:40px;flex:none;padding:0}
+/* fenêtre « Raccourcis clavier » (liste : editor/shortcut-list.js) */
+dialog.fs-keys{--modal-max-width:560px}
+.fs-keys-list{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px 16px;margin:0;align-items:center;font-size:var(--fs-md)}
+.fs-keys-list dt{min-width:0;overflow-wrap:anywhere}
+.fs-keys-list dd{display:flex;align-items:center;justify-content:flex-end;flex-wrap:wrap;gap:4px;margin:0}
+.fs-keys-list kbd{display:inline-block;min-width:24px;padding:2px 6px;border:1px solid var(--ui-line);border-radius:var(--radius-xs);background:var(--ui-bg);font-family:var(--font-mono);font-size:var(--fs-sm);text-align:center}
+.fs-keys-or{font-size:var(--fs-xs);color:var(--ui-mute)}
 /* Fenêtre en lecture seule (une autre fenêtre écrit : src/writer.js, editor/readonly-ui.js) : bandeau fixe (la taille de #stage
    ne change pas), au-dessus de l'accueil et sous les toasts ; contrôles du panneau de droite grisés, gestes de modification masqués */
 .fs-ro-bar{position:fixed;left:50%;bottom:14px;transform:translateX(-50%);z-index:65;display:flex;align-items:center;gap:12px;max-width:calc(100vw - 28px);padding:6px 6px 6px 14px;background:var(--ui-panel);color:var(--ui-ink);border:1px solid var(--ui-line);border-radius:var(--radius-lg);box-shadow:var(--shadow-pop);font-size:var(--fs-md)}

@@ -153,7 +153,7 @@ docs/audits-2026-12.md (U5, U8, D3) et docs/plan-ameliorations.md (session 6).
 tests/i18n.spec.js doit couvrir la coque en anglais. Version correctif.
 ```
 
-### Session 7 — Onboarding : accueil vide, rappel des données, aide (Sonnet)
+### Session 7 — Onboarding : accueil vide, rappel des données, aide (Sonnet) — faite en 1.10.0
 
 ```
 Lis CLAUDE.md, src/editor/home.js, src/help.js, src/editor/shortcuts.js et docs/plan-ameliorations.md (session 7).

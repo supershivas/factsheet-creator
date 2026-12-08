@@ -2,7 +2,7 @@
    Les textes sont dans HELP, indexés par le libellé (clé française, comme le dictionnaire i18n) : il suffit d'ajouter une entrée
    pour qu'un champ, un interrupteur ou une carte reçoive son « ? » automatiquement (props/kit.js, editor.js, cards.js, vizheight.js). */
 import { h, ico } from './render.js';
-import { t } from './i18n.js';
+import { t, frOf } from './i18n.js';
 
 export const HELP = {
   /* header */
@@ -97,6 +97,47 @@ export const HELP = {
   Chiffre: 'Texte libre : « 5 000 », « 64 % », « €7,5 Md »… Dans un chiffre clé, un chiffre trop long rétrécit pour tenir sur une ligne.',
 };
 
+/* Aide des cartes du panneau de droite, indexée par le titre de la carte (clé française). À part de HELP : des titres génériques
+   (Texte, Image, Section…) sont aussi des libellés de champ, qui ne doivent pas hériter de ces textes. Chaque carte a son « ? »
+   (tests/help.spec.js le vérifie pour chaque sorte d'élément). */
+export const CARD_HELP = {
+  Document:
+    'Réglages de tout le document : nom du fichier, espacement, taille et interlignage du texte, puis couleurs, images, grilles des dataviz et options avancées.',
+  'Pied de page': 'Texte dans la marge basse de chaque page, au style Source. Un pied de page par page (recto et verso) ; vide = aucun.',
+  'Couleurs du document':
+    'La palette du document : les éléments gardent des clés de couleur, donc changer une couleur ici la change partout. Ajoutez, renommez ou supprimez des couleurs.',
+  'Images du document':
+    'Logos, images du header et autres images importées dans ce document ; un clic sur un logo ou une image du header l’applique.',
+  'Grilles des dataviz':
+    'Grille des graphiques : un choix s’applique tout de suite à toutes les dataviz à grille du document, et aux nouvelles.',
+  'Options avancées':
+    'Réglages typographiques fins : typographie française (espaces insécables), ordinaux et fractions, texte ajusté (pas de mot seul en dernière ligne).',
+  Texte: 'Surtitre, titre et sous-titre du header, avec mise en forme en ligne (gras, italique, souligné, exposant, indice).',
+  'Image de fond':
+    'Image derrière le texte du header, cadrée sur toute sa surface (fond perdu compris). Un avertissement signale une définition trop faible ou un cadrage qui coupe trop.',
+  Image: 'Image affichée dans le header ou dans la colonne : choisissez-la dans la bibliothèque, ajoutez-en ou remplacez-la.',
+  Logo: 'Quatre versions de logo de même taille (défaut, mono, blanc, négatif), au choix selon le fond du header.',
+  Exporter:
+    'Télécharge cet élément seul en image PNG (fond transparent possible, résolution au choix, fond perdu) ou dans un cadre (16:9, 4:3…).',
+  Section: 'Titre, filets et page (recto ou verso) de la section : une section est une bande qui contient des sous-sections.',
+  'Sous-section': 'Titre, nombre de colonnes et emplacement de la sous-section : elle range ses colonnes côte à côte dans une section.',
+  Contenu:
+    'Le type de contenu de la colonne (texte, chiffre clé, carte, image, dataviz, tableau) et ses textes. Les réglages sont dans les cartes à la suite.',
+  Icône: 'Icône devant le chiffre : son choix, son style (pictogramme seul ou dans une pastille) et le trait de la pastille.',
+  'Barre de progression': 'Barre sous le chiffre, de 0 à 100 % ; 0 = aucune. Choisissez sa couleur et son aspect.',
+  'Textes libres': 'Textes placés librement dans la colonne : glissez-les dans l’aperçu, ou mettez-les au-dessus ou en dessous du contenu.',
+  'Police et taille': 'Police, taille du texte courant, interlignage et interlettrage (en millièmes de la taille du texte).',
+  Paragraphe: 'Césure, deux colonnes de texte, filets au-dessus et en dessous, chiffres tabulaires. L’alignement est dans « Disposition ».',
+  'Éléments de la carte':
+    'Ce que la carte affiche : étiquette, icône, titre, chiffre, texte et lien ; chaque élément se coupe ou se règle ici.',
+  'Image de la carte': 'Image de la carte : position (à côté, en haut), cadrage et choix dans la bibliothèque.',
+  Textes: 'Titre, source et autres textes du graphique ; leur mise en forme se règle dans l’aperçu, en cliquant le texte.',
+  'Axes et grille': 'Grille derrière le graphique, axes, ligne de base et échelle des valeurs.',
+  'Réglages avancés': 'Copier les réglages de cette dataviz pour les coller dans une autre, ou les remettre à leur valeur d’origine.',
+  Pictogramme: 'Icône qui représente une valeur dans le graphique : choix du pictogramme, de sa taille et de son remplissage.',
+  'Style de la carte': 'Alignement du contenu, contour et fond de la carte.',
+};
+
 let tip = null;
 const place = (btn) => {
   const r = btn.getBoundingClientRect(),
@@ -125,7 +166,7 @@ window.addEventListener('scroll', hide, true);
 /** « ? » pour un libellé (ou pour un texte donné) ; null s'il n'y a rien à dire. `demo` : fonction qui rend une petite animation
     montrée sous le texte (griddemo.js), recréée à chaque ouverture pour repartir du début. */
 export function helpBtn(label, text, demo) {
-  const msg = text || HELP[label];
+  const msg = text || HELP[label] || HELP[frOf(label)]; // en anglais, le libellé est déjà traduit : on retrouve son français
   if (!msg) return null;
   const b = h('button', { type: 'button', class: 'hlp', 'aria-label': t('Aide'), tabindex: 0 }, ico('help-circle'));
   b.addEventListener('pointerenter', () => show(b, msg, demo));
@@ -139,3 +180,7 @@ export function helpBtn(label, text, demo) {
   });
   return b;
 }
+
+/** « ? » de l'en-tête d'une carte : son texte propre (CARD_HELP), sinon celui du même libellé dans HELP */
+export const cardHelpBtn = (name) =>
+  helpBtn(name, CARD_HELP[name] || CARD_HELP[frOf(name)] || (/^Type · /.test(name) ? HELP['Type de dataviz'] : undefined));

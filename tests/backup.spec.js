@@ -197,7 +197,8 @@ test('stockage persistant demandé au premier enregistrement ; espace utilisé ;
   await page.locator('.fs-tab-home').click();
   const warn = page.locator('.fs-home .fh-full');
   await expect(warn).toContainText('Storage almost full (90 %');
-  await expect(warn.locator('button')).toHaveCount(0); // corbeille vide
+  await expect(warn.locator('button', { hasText: 'Empty trash' })).toHaveCount(0); // corbeille vide : seul « Tout télécharger » reste
+  await expect(warn.locator('.fh-download')).toBeVisible();
   await page.keyboard.press('Escape');
   await page.locator('.fs-tab-add').click();
   await page.locator('#fsTabs .fs-tab.on .fs-tab-x').click();
@@ -210,6 +211,6 @@ test('stockage persistant demandé au premier enregistrement ; espace utilisé ;
   await expect(warn.locator('button', { hasText: 'Empty trash' })).toBeVisible();
   await warn.locator('button', { hasText: 'Empty trash' }).click();
   await page.locator('dialog.modal[open] button.primary').click();
-  await expect(warn.locator('button')).toHaveCount(0);
+  await expect(warn.locator('button', { hasText: 'Empty trash' })).toHaveCount(0);
   expect(errors).toEqual([]);
 });

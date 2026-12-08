@@ -1981,6 +1981,88 @@ const EN = {
     'hard to read. Reduce the margin or choose a frame closer to the shape of the element.',
   'Aperçu indisponible dans ce navigateur.': 'Preview unavailable in this browser.',
   'Une page de la taille du cadre, textes et formes vectoriels.': 'One page the size of the frame, vector text and shapes.',
+  'Réglages de tout le document : nom du fichier, espacement, taille et interlignage du texte, puis couleurs, images, grilles des dataviz et options avancées.':
+    'Settings for the whole document: file name, spacing, text size and line spacing, then colours, images, dataviz grids and advanced options.',
+  'Texte dans la marge basse de chaque page, au style Source. Un pied de page par page (recto et verso) ; vide = aucun.':
+    'Text in the bottom margin of each page, in the Source style. One footer per page (front and back); empty = none.',
+  'La palette du document : les éléments gardent des clés de couleur, donc changer une couleur ici la change partout. Ajoutez, renommez ou supprimez des couleurs.':
+    'The document palette: elements keep colour keys, so changing a colour here changes it everywhere. Add, rename or delete colours.',
+  'Logos, images du header et autres images importées dans ce document ; un clic sur un logo ou une image du header l’applique.':
+    'Logos, header images and other images imported into this document; a click on a logo or a header image applies it.',
+  'Grille des graphiques : un choix s’applique tout de suite à toutes les dataviz à grille du document, et aux nouvelles.':
+    'Chart grid: a choice applies right away to every dataviz with a grid in the document, and to new ones.',
+  'Réglages typographiques fins : typographie française (espaces insécables), ordinaux et fractions, texte ajusté (pas de mot seul en dernière ligne).':
+    'Fine typographic settings: French typography (non-breaking spaces), ordinals and fractions, balanced text (no lone word on the last line).',
+  'Surtitre, titre et sous-titre du header, avec mise en forme en ligne (gras, italique, souligné, exposant, indice).':
+    'Eyebrow, title and subtitle of the header, with inline formatting (bold, italic, underline, superscript, subscript).',
+  'Image derrière le texte du header, cadrée sur toute sa surface (fond perdu compris). Un avertissement signale une définition trop faible ou un cadrage qui coupe trop.':
+    'Image behind the header text, cropped to fill it (bleed included). A warning flags a low resolution or a crop that cuts too much.',
+  'Image affichée dans le header ou dans la colonne : choisissez-la dans la bibliothèque, ajoutez-en ou remplacez-la.':
+    'Image shown in the header or in the column: pick it from the library, add one or replace it.',
+  'Quatre versions de logo de même taille (défaut, mono, blanc, négatif), au choix selon le fond du header.':
+    'Four logo versions of the same size (default, mono, white, negative), to suit the header background.',
+  'Télécharge cet élément seul en image PNG (fond transparent possible, résolution au choix, fond perdu) ou dans un cadre (16:9, 4:3…).':
+    'Downloads this element alone as a PNG image (transparent background possible, resolution of your choice, bleed) or in a frame (16:9, 4:3…).',
+  'Titre, filets et page (recto ou verso) de la section : une section est une bande qui contient des sous-sections.':
+    'Title, rules and page (front or back) of the section: a section is a band that holds subsections.',
+  'Titre, nombre de colonnes et emplacement de la sous-section : elle range ses colonnes côte à côte dans une section.':
+    'Title, number of columns and location of the subsection: it lays out its columns side by side within a section.',
+  'Le type de contenu de la colonne (texte, chiffre clé, carte, image, dataviz, tableau) et ses textes. Les réglages sont dans les cartes à la suite.':
+    'The column’s content type (text, key figure, card, image, dataviz, table) and its texts. Settings are in the cards that follow.',
+  'Icône devant le chiffre : son choix, son style (pictogramme seul ou dans une pastille) et le trait de la pastille.':
+    'Icon in front of the figure: its choice, its style (icon alone or in a badge) and the badge outline.',
+  'Barre sous le chiffre, de 0 à 100 % ; 0 = aucune. Choisissez sa couleur et son aspect.':
+    'Bar under the figure, from 0 to 100 %; 0 = none. Choose its colour and look.',
+  'Textes placés librement dans la colonne : glissez-les dans l’aperçu, ou mettez-les au-dessus ou en dessous du contenu.':
+    'Texts placed freely in the column: drag them in the preview, or put them above or below the content.',
+  'Police, taille du texte courant, interlignage et interlettrage (en millièmes de la taille du texte).':
+    'Font, body text size, line spacing and letter spacing (in thousandths of the text size).',
+  'Césure, deux colonnes de texte, filets au-dessus et en dessous, chiffres tabulaires. L’alignement est dans « Disposition ».':
+    'Hyphenation, two text columns, rules above and below, tabular figures. Alignment is under “Layout”.',
+  'Ce que la carte affiche : étiquette, icône, titre, chiffre, texte et lien ; chaque élément se coupe ou se règle ici.':
+    'What the card shows: label, icon, title, figure, text and link; each element is switched off or adjusted here.',
+  'Image de la carte : position (à côté, en haut), cadrage et choix dans la bibliothèque.':
+    'Card image: position (beside, on top), crop and choice from the library.',
+  'Titre, source et autres textes du graphique ; leur mise en forme se règle dans l’aperçu, en cliquant le texte.':
+    'Title, source and other texts of the chart; their formatting is set in the preview, by clicking the text.',
+  'Grille derrière le graphique, axes, ligne de base et échelle des valeurs.': 'Grid behind the chart, axes, baseline and value scale.',
+  'Copier les réglages de cette dataviz pour les coller dans une autre, ou les remettre à leur valeur d’origine.':
+    'Copy this dataviz’s settings to paste them into another, or reset them to their original values.',
+  'Icône qui représente une valeur dans le graphique : choix du pictogramme, de sa taille et de son remplissage.':
+    'Icon that stands for a value in the chart: the choice of icon, its size and its fill.',
+  'Alignement du contenu, contour et fond de la carte.': 'Content alignment, outline and fill of the card.',
+  'Enregistrer dans le navigateur': 'Save in this browser',
+  ou: 'or',
+  clic: 'click',
+  Espace: 'Space',
+  Échap: 'Esc',
+  Suppr: 'Del',
+  'Retour arrière': 'Backspace',
+  'Raccourcis clavier': 'Keyboard shortcuts',
+  'Fichier et onglets': 'File and tabs',
+  'Supprimer l’élément sélectionné': 'Delete the selected element',
+  'Outil main (déplacer l’aperçu)': 'Hand tool (pan the preview)',
+  'Fermer une fenêtre, annuler un glissement': 'Close a window, cancel a drag',
+  'Grille de données et tableaux': 'Data grid and tables',
+  'Étendre la sélection': 'Extend the selection',
+  'Ajouter à la sélection': 'Add to the selection',
+  'Copier la sélection (texte tabulé)': 'Copy the selection (tab-separated text)',
+  'Vider la sélection': 'Clear the selection',
+  'Déplacer une ligne ou une colonne d’un rang (poignée au focus)': 'Move a row or a column by one place (grip focused)',
+  'Créer une factsheet': 'Create a factsheet',
+  'Créer un projet dataviz': 'Create a dataviz project',
+  'Ouvrir un fichier .json': 'Open a .json file',
+  'Une fiche A4 recto-verso au design system, avec dataviz, tableaux et export PDF.':
+    'A two-sided A4 sheet in the design system, with dataviz, tables and PDF export.',
+  'Des graphiques et des tableaux seuls, à exporter en image ou en PDF, sans mise en page de fiche.':
+    'Charts and tables on their own, to export as an image or a PDF, without a sheet layout.',
+  'Reprenez une factsheet téléchargée depuis le menu Fichier. Une sauvegarde complète se restaure dans Réglages › Importer mes données.':
+    'Pick up a factsheet downloaded from the File menu. A full backup is restored in Settings › Import my data.',
+  'Vos projets restent dans ce navigateur': 'Your projects stay in this browser',
+  'dernier export : {}': 'last export: {}',
+  'aucun export pour l’instant': 'no export yet',
+  'Tout télécharger (.json)': 'Download everything (.json)',
+  'Masquer ce rappel': 'Hide this reminder',
 };
 export const DICT = { en: EN }; // exporté pour scripts/check-i18n.mjs
 
@@ -2035,6 +2117,17 @@ function tr(s) {
 }
 /** Traduit un texte français (pour alert, confirm, valeurs créées dans le document…). */
 export const t = (s) => tr(s);
+/** Texte français d'une chaîne déjà traduite (le nom d'une carte, par exemple) : sert à retrouver une entrée indexée par le français
+    (help.js). Une chaîne non traduite est rendue telle quelle. */
+let rev = { lang: '', map: null };
+export function frOf(s) {
+  if (lang === 'fr' || !DICT[lang]) return s;
+  if (rev.lang !== lang) {
+    rev = { lang, map: new Map() };
+    for (const [k, v] of Object.entries(DICT[lang])) if (!rev.map.has(v)) rev.map.set(v, k);
+  }
+  return rev.map.get(String(s).trim()) ?? s;
+}
 
 /* ---------- Passe DOM ---------- */
 const ATTRS = ['placeholder', 'title', 'aria-label'];

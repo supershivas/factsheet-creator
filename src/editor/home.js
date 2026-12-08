@@ -42,6 +42,20 @@ const setAtLaunch = (on) => {
 };
 const THUMB_W = 200; // largeur de la vignette, px
 
+/* Rappel des données : « Vos projets restent dans ce navigateur » + « Tout télécharger (.json) ». Refermable ; revient quand aucun export
+   n'a eu lieu depuis REMIND_DAYS jours (à compter du dernier export ou de la fermeture). Préférences de ce navigateur seulement : en lecture
+   seule (une autre fenêtre écrit) on n'y touche pas, la fermeture ne vaut alors que pour cette fenêtre. */
+const LAST_EXPORT = 'factsheet-creator-last-export',
+  REMINDER_SEEN = 'factsheet-creator-home-reminder',
+  REMIND_DAYS = 30;
+const readTime = (key) => {
+  try {
+    return +localStorage.getItem(key) || 0;
+  } catch (e) {
+    return 0; // préférence non lue
+  }
+};
+
 export function createHome({ ctx, ws, project }) {
   let root = null,
     muted = [],
@@ -50,6 +64,8 @@ export function createHome({ ctx, ws, project }) {
     projects = [], // projets dataviz, lus à l'ouverture de l'accueil (vizsolo.js)
     trash = [], // corbeille, lue à l'ouverture de l'accueil
     trashOk = false,
+    keepSlot = null, // emplacement du rappel des données (dessiné à part : l'export le rafraîchit)
+    memTimes = {}, // dates du rappel gardées en mémoire quand la fenêtre est en lecture seule
     quota = null; // espace de stockage utilisé (persist.js), lu à l'ouverture : avertissement au-delà de FULL_RATIO
 
   const when = (at) =>
@@ -60,6 +76,37 @@ export function createHome({ ctx, ws, project }) {
       hour: '2-digit',
       minute: '2-digit',
     });
+
+  const timeOf = (key) => Math.max(readTime(key), memTimes[key] || 0);
+  const stamp = (key) => {
+    const now = Date.now();
+    memTimes[key] = now;
+    if (isReadOnly()) return;
+    try {
+      localStorage.setItem(key, String(now));
+    } catch (e) {
+      /* voulu : préférence non gardée (stockage plein ou refusé), le rappel reste valable pour cette session */
+    }
+  };
+  const day = (at) =>
+    new Date(at).toLocaleDateString(getLang() === 'fr' ? 'fr-FR' : 'en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
+  /* export complet des réglages (la coque, js/shell.js) : la date du dernier export est notée à l'événement `fs-exported` */
+  const downloadAll = async () => {
+    const shell = window.FS_SHELL;
+    if (shell && shell.exportAll)
+      try {
+        await shell.exportAll();
+      } catch (e) {
+        quiet(e, 'home:exportAll');
+      }
+  };
+  const downloadBtn = () =>
+    h(
+      'button',
+      { type: 'button', class: 'fh-download', onclick: downloadAll },
+      ico('download'),
+      h('span', { textContent: t('Tout télécharger (.json)') }),
+    );
 
   /* vignette du recto : rendue plus tard (file d'attente), à l'échelle de la carte */
   function thumb(getDoc) {
@@ -176,6 +223,45 @@ export function createHome({ ctx, ws, project }) {
   /* sans document ouvert (tous les onglets fermés), l'accueil ne se ferme pas à vide : « Ouvrir… » le garde ouvert tant qu'aucun
      fichier n'est lu (le changement d'onglet le referme), et il revient après la dataviz seule (vizsolo.js) */
   const keep = (fn) => () => (ws.empty() ? fn() : go(fn)());
+
+  /* sans document ouvert, l'accueil reste tant que la fenêtre de choix du type n'a pas abouti : Annuler y ramène, jamais un écran vide */
+  const startViz = () =>
+    ws.empty() ? openVizProject(ctx).then(() => document.querySelector('.ve') && close()) : go(() => openVizProject(ctx))();
+  /* les trois gestes de départ : boutons de la colonne de gauche et grandes cartes de l'accueil vide */
+  const starters = [
+    [
+      'factsheet',
+      'file-plus',
+      'Nouvelle factsheet',
+      'Créer une factsheet',
+      'Une fiche A4 recto-verso au design system, avec dataviz, tableaux et export PDF.',
+      go(() => ws.newBlank()),
+    ],
+    [
+      'viz',
+      'chart-bar',
+      'Nouveau projet dataviz',
+      'Créer un projet dataviz',
+      'Des graphiques et des tableaux seuls, à exporter en image ou en PDF, sans mise en page de fiche.',
+      startViz,
+    ],
+    [
+      'open',
+      'folder-open',
+      'Ouvrir…',
+      'Ouvrir un fichier .json',
+      'Reprenez une factsheet téléchargée depuis le menu Fichier. Une sauvegarde complète se restaure dans Réglages › Importer mes données.',
+      keep(project.open),
+    ],
+  ];
+  const startCard = ([k, icon, , title, text, run]) =>
+    h(
+      'button',
+      { type: 'button', class: 'fh-start', 'data-start': k, onclick: run },
+      ico(icon),
+      h('span', { class: 'fh-start-t', textContent: t(title) }),
+      h('span', { class: 'fh-start-d', textContent: t(text) }),
+    );
 
   /* ---------- copies : la copie reste sur l'accueil, sélectionnée (factsheet : copie enregistrée dans ce navigateur, sinon nouvel onglet) ---------- */
   const copyName = (name) => `${name || t('Sans titre')} (${t('copie')})`;
@@ -480,6 +566,7 @@ export function createHome({ ctx, ws, project }) {
           'Stockage presque plein ({} % de l’espace de ce navigateur) : un enregistrement pourrait échouer. Videz la corbeille, ou enregistrez des fichiers (.json) puis supprimez des projets.',
         ).replace('{}', Math.round(quota.ratio * 100)),
       }),
+      downloadBtn(),
       trash.length
         ? h(
             'button',
@@ -491,6 +578,46 @@ export function createHome({ ctx, ws, project }) {
     );
   }
 
+  /* rappel des données : une ligne au-dessus de la grille ; pas quand l'avertissement de stockage presque plein s'affiche (il porte déjà
+     le bouton « Tout télécharger »), ni sans projet à sauvegarder */
+  const reminderDue = () => {
+    const seen = timeOf(REMINDER_SEEN);
+    return !seen || Date.now() - Math.max(seen, timeOf(LAST_EXPORT)) > REMIND_DAYS * 864e5;
+  };
+  function drawKeep() {
+    if (!keepSlot) return;
+    const full = !!(quota && quota.ratio > FULL_RATIO),
+      last = timeOf(LAST_EXPORT);
+    if (full || !list.some(inAll) || !reminderDue()) return keepSlot.replaceChildren();
+    keepSlot.replaceChildren(
+      h(
+        'div',
+        { class: 'fh-keep', role: 'note' },
+        ico('database'),
+        h('p', {
+          textContent:
+            t('Vos projets restent dans ce navigateur') +
+            ' · ' +
+            (last ? t('dernier export : {}').replace('{}', day(last)) : t('aucun export pour l’instant')),
+        }),
+        downloadBtn(),
+        h(
+          'button',
+          {
+            type: 'button',
+            class: 'fh-keep-x',
+            title: t('Masquer ce rappel'),
+            'aria-label': t('Masquer ce rappel'),
+            onclick: () => {
+              stamp(REMINDER_SEEN);
+              drawKeep();
+            },
+          },
+          ico('x'),
+        ),
+      ),
+    );
+  }
   const grid = h('div', { class: 'fh-main' });
   function drawGrid() {
     const q = query.trim().toLowerCase(),
@@ -523,7 +650,9 @@ export function createHome({ ctx, ws, project }) {
         if (xs.length) parts.push(h('h2', { textContent: t(SECTION[k]) }), h('div', { class: 'fh-grid' }, ...xs.map(cardOf)));
       }
     else if (shown.length) parts.push(h('div', { class: 'fh-grid' }, ...shown.map(cardOf)));
-    if (!shown.length)
+    const blank = cat === 'all' && !q && !list.some(inAll); // aucun projet (ni onglet, ni factsheet gardée, ni projet dataviz)
+    if (blank) parts.push(h('div', { class: 'fh-starts' }, ...starters.map(startCard)));
+    else if (!shown.length)
       parts.push(
         h('p', {
           class: 'fh-note fh-empty',
@@ -531,7 +660,7 @@ export function createHome({ ctx, ws, project }) {
             ? t('Aucun projet ne correspond à la recherche.')
             : cat === 'trash'
               ? t('La corbeille est vide.')
-              : cat === 'open' || (cat === 'all' && !list.some(inAll))
+              : cat === 'open'
                 ? t('Aucun document ouvert : créez ou ouvrez un projet.')
                 : t('Aucun projet dans cette catégorie.'),
         }),
@@ -578,6 +707,7 @@ export function createHome({ ctx, ws, project }) {
         ),
       ),
     );
+    keepSlot = h('div', { class: 'fh-keep-slot' });
     const title = h('h1', { textContent: t(cat === 'all' ? 'Projets' : CATS.find(([k]) => k === cat)[2]) });
     const search = h('input', {
       type: 'search',
@@ -601,19 +731,14 @@ export function createHome({ ctx, ws, project }) {
           h(
             'div',
             { class: 'fh-acts' },
-            h(
-              'button',
-              { type: 'button', class: 'primary', onclick: go(() => ws.newBlank()) },
-              ico('file-plus'),
-              h('span', { textContent: t('Nouvelle factsheet') }),
+            ...starters.map(([k, icon, label, , , run], i) =>
+              h(
+                'button',
+                { type: 'button', class: i ? '' : 'primary', 'data-start': k, onclick: run },
+                ico(icon),
+                h('span', { textContent: t(label) }),
+              ),
             ),
-            h(
-              'button',
-              { type: 'button', onclick: go(() => openVizProject(ctx)) },
-              ico('chart-bar'),
-              h('span', { textContent: t('Nouveau projet dataviz') }),
-            ),
-            h('button', { type: 'button', onclick: keep(project.open) }, ico('folder-open'), h('span', { textContent: t('Ouvrir…') })),
           ),
           nav,
           h(
@@ -651,6 +776,7 @@ export function createHome({ ctx, ws, project }) {
                 ),
           ),
           fullWarning(),
+          keepSlot,
           grid,
         ),
         side,
@@ -658,6 +784,7 @@ export function createHome({ ctx, ws, project }) {
     );
     drawGrid();
     drawSide();
+    drawKeep();
   }
 
   const onKey = (e) => {
@@ -689,6 +816,7 @@ export function createHome({ ctx, ws, project }) {
     if (!root) return;
     root.remove();
     root = null;
+    keepSlot = null;
     queue = [];
     thumbs = new Map();
     selKey = null;
@@ -705,5 +833,10 @@ export function createHome({ ctx, ws, project }) {
     if (ws.recentsOk()) await ws.loadRecents();
     await reload();
   }
+  /* un export vient d'avoir lieu (ici ou dans les réglages) : on note la date, le rappel se met à jour */
+  window.addEventListener('fs-exported', () => {
+    stamp(LAST_EXPORT);
+    drawKeep();
+  });
   return { show, close, reload: refresh, isOpen: () => !!root };
 }

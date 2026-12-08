@@ -1,0 +1,232 @@
+const fs = require('fs');
+const { test, expect } = require('@playwright/test');
+const { openApp, watchErrors, stubExternal, settle, docNameInput } = require('./helpers');
+
+/* Onboarding (session 7) : accueil vide utile, rappel des données, fenêtre « Raccourcis clavier » et « ? » de chaque carte. */
+
+const LAST_EXPORT = 'factsheet-creator-last-export',
+  SEEN = 'factsheet-creator-home-reminder',
+  DAY = 864e5;
+const home = (page) => page.locator('.fs-home');
+const setTimes = (page, { exported, seen }) =>
+  page.evaluate(
+    ([a, b, ka, kb]) => {
+      a == null ? localStorage.removeItem(ka) : localStorage.setItem(ka, String(a));
+      b == null ? localStorage.removeItem(kb) : localStorage.setItem(kb, String(b));
+    },
+    [exported, seen, LAST_EXPORT, SEEN],
+  );
+async function showHome(page) {
+  await page.evaluate(() => localStorage.setItem('factsheet-creator-home', '1'));
+  await page.reload();
+  await expect(home(page)).toBeVisible();
+}
+
+test('accueil vide : trois grandes cartes ; la corbeille ne compte pas comme un projet', async ({ page }) => {
+  const errors = watchErrors(page);
+  await openApp(page, 'default');
+  // avec un projet ouvert : pas de cartes de départ
+  await page.locator('.fs-tab-home').click();
+  await expect(home(page)).toBeVisible();
+  await expect(home(page).locator('.fh-start')).toHaveCount(0);
+  await page.keyboard.press('Escape');
+  // dernier onglet fermé : sa copie est gardée dans « Factsheets », puis mise à la corbeille
+  await page.locator('.fs-tab-x').click();
+  await expect(home(page)).toBeVisible();
+  await expect(home(page).locator('.fh-start')).toHaveCount(0); // la copie gardée est un projet
+  await home(page).locator('.fh-cat[data-cat=saved]').click();
+  await home(page).locator('.fh-cell').first().hover();
+  await home(page).locator('.fh-cell .fh-del').first().click();
+  await home(page).locator('.fh-cat[data-cat=all]').click();
+
+  const cards = home(page).locator('.fh-start');
+  await expect(cards).toHaveCount(3);
+  await expect(cards.nth(0)).toContainText('Create a factsheet');
+  await expect(cards.nth(0)).toContainText('two-sided A4 sheet');
+  await expect(cards.nth(1)).toContainText('Create a dataviz project');
+  await expect(cards.nth(1)).toContainText('Charts and tables on their own');
+  await expect(cards.nth(2)).toContainText('Open a .json file');
+  await expect(cards.nth(2)).toContainText('Settings › Import my data');
+  await expect(home(page).locator('.fh-keep')).toHaveCount(0); // rien à sauvegarder : pas de rappel
+  await expect(home(page).locator('.fh-note.fh-empty')).toHaveCount(0);
+
+  // la recherche garde son message habituel
+  await home(page).locator('.fh-search').fill('zzz');
+  await expect(home(page).locator('.fh-start')).toHaveCount(0);
+  await home(page).locator('.fh-search').fill('');
+
+  // « Ouvrir un fichier .json » : le sélecteur de fichier s'ouvre
+  const [chooser] = await Promise.all([page.waitForEvent('filechooser'), cards.nth(2).click()]);
+  expect(chooser.isMultiple()).toBe(false);
+  await expect(home(page)).toBeVisible(); // sans fichier lu, l'accueil reste
+
+  // « Créer un projet dataviz » : la fenêtre de choix du type ; Annuler ne crée rien et l'accueil reste
+  await cards.nth(1).click();
+  await expect(page.locator('dialog.vtp')).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(page.locator('dialog.vtp')).toHaveCount(0);
+  await expect(home(page).locator('.fh-start')).toHaveCount(3);
+
+  // « Créer une factsheet » : l'accueil se ferme sur un nouvel onglet
+  await cards.nth(0).click();
+  await expect(home(page)).toHaveCount(0);
+  await expect(page.locator('.fs-tab')).toHaveCount(1);
+  expect(errors).toEqual([]);
+});
+
+test('rappel des données : télécharger, refermer, revient après 30 jours sans export', async ({ page }, info) => {
+  const errors = watchErrors(page);
+  await openApp(page, 'default');
+  await showHome(page);
+  const keep = home(page).locator('.fh-keep');
+  await expect(keep).toContainText('Your projects stay in this browser');
+  await expect(keep).toContainText('no export yet');
+
+  // « Tout télécharger » : l'export complet des réglages, la date du dernier export est notée
+  const [dl] = await Promise.all([page.waitForEvent('download'), keep.locator('.fh-download').click()]);
+  expect(dl.suggestedFilename()).toBe('factsheet-creator-export.json');
+  const file = info.outputDir + '/all.json';
+  fs.mkdirSync(info.outputDir, { recursive: true });
+  await dl.saveAs(file);
+  const json = JSON.parse(fs.readFileSync(file, 'utf8'));
+  expect(json.app).toBe('factsheet-creator');
+  expect(json.data['factsheet-creator-workspace'].tabs.length).toBeGreaterThan(0);
+  expect(json.data).toHaveProperty('factsheet-creator-sheets');
+  await expect(keep).toContainText('last export:');
+  const stamped = await page.evaluate((k) => +localStorage.getItem(k), LAST_EXPORT);
+  expect(Date.now() - stamped).toBeLessThan(60e3);
+
+  // refermé : n'apparaît plus, même après rechargement
+  await keep.locator('.fh-keep-x').click();
+  await expect(keep).toHaveCount(0);
+  await page.reload();
+  await expect(home(page)).toBeVisible();
+  await expect(home(page).locator('.fh-keep')).toHaveCount(0);
+
+  // refermé il y a 31 jours, dernier export il y a 5 jours : toujours masqué ; dernier export il y a 31 jours : rappelé
+  const now = Date.now();
+  await setTimes(page, { exported: now - 5 * DAY, seen: now - 31 * DAY });
+  await page.reload();
+  await expect(home(page)).toBeVisible();
+  await expect(home(page).locator('.fh-keep')).toHaveCount(0);
+  await setTimes(page, { exported: now - 31 * DAY, seen: now - 32 * DAY });
+  await page.reload();
+  await expect(home(page).locator('.fh-keep')).toBeVisible();
+  // jamais refermé : toujours visible, même après un export récent
+  await setTimes(page, { exported: now - DAY, seen: null });
+  await page.reload();
+  await expect(home(page).locator('.fh-keep')).toBeVisible();
+  expect(errors).toEqual([]);
+});
+
+test('rappel des données : un export fait depuis les réglages le met à jour', async ({ page }) => {
+  const errors = watchErrors(page);
+  await openApp(page, 'default');
+  await showHome(page);
+  await expect(home(page).locator('.fh-keep')).toContainText('no export yet');
+  await page.locator('.app-right .icon-btn').click();
+  const dlg = page.locator('dialog.settings[open]');
+  await Promise.all([page.waitForEvent('download'), dlg.locator('button', { hasText: 'Export my data' }).click()]);
+  await dlg.locator('.panel-head .icon-btn').click();
+  await expect(home(page).locator('.fh-keep')).toContainText('last export:');
+  expect(errors).toEqual([]);
+});
+
+test('stockage presque plein : un seul message (l’avertissement), avec le même bouton de téléchargement', async ({ page }) => {
+  const errors = watchErrors(page);
+  await page.addInitScript(() => {
+    navigator.storage.estimate = async () => ({ usage: 90e6, quota: 100e6 });
+  });
+  await openApp(page, 'default');
+  await showHome(page);
+  await expect(home(page).locator('.fh-full')).toBeVisible();
+  await expect(home(page).locator('.fh-keep')).toHaveCount(0);
+  await expect(home(page).locator('.fh-full .fh-download')).toBeVisible();
+  expect(errors).toEqual([]);
+});
+
+test('lecture seule : le rappel se referme sans rien écrire dans le navigateur', async ({ page, context }) => {
+  await openApp(page, 'default');
+  await showHome(page);
+  const page2 = await context.newPage();
+  const errors2 = watchErrors(page2);
+  await stubExternal(page2);
+  await page2.goto('/index.html');
+  await page2.waitForSelector('#stage .page');
+  await settle(page2);
+  await expect(page2.locator('.fs-ro-bar')).toBeVisible();
+  await expect(home(page2)).toBeVisible();
+  await page2.locator('.fh-keep .fh-keep-x').click();
+  await expect(page2.locator('.fh-keep')).toHaveCount(0);
+  expect(await page2.evaluate((k) => localStorage.getItem(k), SEEN)).toBeNull();
+  // l'export reste permis (lecture), sans noter de date
+  await page2.reload();
+  await expect(home(page2)).toBeVisible();
+  const [dl] = await Promise.all([page2.waitForEvent('download'), page2.locator('.fh-keep .fh-download').click()]);
+  expect(dl.suggestedFilename()).toBe('factsheet-creator-export.json');
+  await expect(page2.locator('.fh-keep')).toContainText('last export:');
+  expect(await page2.evaluate((k) => localStorage.getItem(k), LAST_EXPORT)).toBeNull();
+  expect(errors2).toEqual([]);
+});
+
+test('raccourcis clavier : touche ?, menu Aide, une seule liste, jamais pendant une saisie', async ({ page }) => {
+  const errors = watchErrors(page);
+  await openApp(page, 'default');
+  const dlg = page.locator('dialog.fs-keys');
+  await page.locator('#stage').click({ position: { x: 4, y: 4 } });
+  await page.keyboard.press('?');
+  await expect(dlg).toBeVisible();
+  await expect(dlg.locator('h2')).toHaveText('Keyboard shortcuts');
+  await expect(dlg.locator('h3')).toHaveText(['File and tabs', 'Edit', 'View', 'Data grid and tables']);
+  await expect(dlg.locator('dt', { hasText: 'Save in this browser' })).toBeVisible();
+  await expect(dlg.locator('dd', { hasText: 'Ctrl+S' }).first()).toBeVisible();
+  await expect(dlg.locator('kbd', { hasText: 'Esc' }).first()).toBeVisible(); // noms de touches traduits
+  // même liste que les menus : l'indication du menu Fichier est celle de la fenêtre
+  await page.keyboard.press('?'); // la même touche referme
+  await expect(dlg).toHaveCount(0);
+  await page.keyboard.press('?');
+  await expect(dlg).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(dlg).toHaveCount(0);
+
+  // pas pendant une saisie : le ? est tapé
+  const name = docNameInput(page);
+  await name.focus();
+  await page.keyboard.type('Quoi?');
+  await expect(dlg).toHaveCount(0);
+  await expect(name).toHaveValue(/Quoi\?$/);
+  await name.blur();
+
+  // menu Aide, au clavier (Entrée)
+  const helpBtn = page.locator('#app-header .menu-btn', { hasText: 'Help' });
+  await helpBtn.focus();
+  await page.keyboard.press('ArrowDown');
+  await expect(page.locator('.menu-pop:not([hidden]) .menu-item', { hasText: 'Keyboard shortcuts' })).toBeFocused();
+  await page.keyboard.press('Enter');
+  await expect(dlg).toBeVisible();
+  await dlg.locator('.panel-head .icon-btn').click();
+  await expect(dlg).toHaveCount(0);
+
+  // le menu Fichier affiche les mêmes touches que la liste
+  await page.locator('.menu-btn', { hasText: 'File' }).click();
+  const save = page.locator('.menu-pop:not([hidden]) .menu-item', { hasText: 'Save' }).first();
+  await expect(save.locator('.menu-hint')).toHaveText('Ctrl+S');
+  await page.keyboard.press('Escape');
+  expect(errors).toEqual([]);
+});
+
+test('raccourcis clavier : sur l’accueil vide aussi, et en français', async ({ page }) => {
+  const errors = watchErrors(page);
+  await openApp(page, 'default', { lang: 'fr' });
+  await page.locator('.menu-btn', { hasText: 'Aide' }).click();
+  await page.locator('.menu-pop:not([hidden]) .menu-item', { hasText: 'Raccourcis clavier' }).click();
+  const dlg = page.locator('dialog.fs-keys');
+  await expect(dlg.locator('h2')).toHaveText('Raccourcis clavier');
+  await expect(dlg.locator('kbd', { hasText: 'Échap' }).first()).toBeVisible();
+  await page.keyboard.press('Escape');
+  await page.locator('.fs-tab-home').click();
+  await expect(home(page)).toBeVisible();
+  await page.keyboard.press('?');
+  await expect(dlg).toBeVisible();
+  expect(errors).toEqual([]);
+});

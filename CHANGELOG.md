@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.10.0 — 2026-12-08
+- Accueil sans projet : trois grandes cartes (créer une factsheet, créer un projet dataviz, ouvrir un fichier .json) ; annuler le choix du type de dataviz ramène à l’accueil
+- Rappel sur l’accueil : « Vos projets restent dans ce navigateur » avec « Tout télécharger (.json) » ; refermable, il revient après 30 jours sans export ; l’avertissement de stockage presque plein porte le même bouton
+- Fenêtre « Raccourcis clavier » (touche ? hors saisie, ou menu Aide), tirée d’une seule liste ; chaque carte du panneau de droite et de l’éditeur de dataviz a son « ? », aussi en anglais
+
 ## 1.9.2 — 2026-12-08
 - La coque (en-tête, réglages, bandeaux, toast de mise à jour, écran de chargement) suit la langue de l’interface ; <html lang> aussi
 - Menus de l’en-tête au clavier : flèches, Début / Fin, Entrée, Échap (le focus revient au bouton) ; l’accueil n’est plus une fenêtre modale

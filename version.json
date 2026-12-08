@@ -1,9 +1,9 @@
 {
-  "version": "1.9.2",
+  "version": "1.10.0",
   "date": "2026-12-08",
   "changes": [
-    "La coque (en-tête, réglages, bandeaux, toast de mise à jour, écran de chargement) suit la langue de l’interface ; <html lang> aussi",
-    "Menus de l’en-tête au clavier : flèches, Début / Fin, Entrée, Échap (le focus revient au bouton) ; l’accueil n’est plus une fenêtre modale",
-    "Traductions : repérage des clés inutilisées dans « npm run check » (118 clés mortes retirées) ; deux tests instables fiabilisés"
+    "Accueil sans projet : trois grandes cartes (créer une factsheet, créer un projet dataviz, ouvrir un fichier .json)",
+    "Rappel sur l’accueil : « Vos projets restent dans ce navigateur » avec « Tout télécharger (.json) » ; refermable, il revient après 30 jours sans export",
+    "Fenêtre « Raccourcis clavier » (touche ? ou menu Aide) ; chaque carte du panneau de droite a son « ? », aussi en anglais"
   ]
 }

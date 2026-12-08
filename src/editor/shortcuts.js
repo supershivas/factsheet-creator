@@ -1,16 +1,28 @@
-/* Raccourcis clavier de l'éditeur, inactifs pendant une saisie ou quand une fenêtre est ouverte.
+/* Raccourcis clavier de l'éditeur (liste affichée à l'utilisateur : shortcut-list.js, à tenir à jour), inactifs pendant une saisie ou quand une fenêtre est ouverte.
    Suppr / Retour arrière : supprime l'élément sélectionné.
    Cmd/Ctrl + Z : annuler ; + Maj (ou Ctrl + Y) : rétablir — un champ de saisie garde son propre annuler.
    Cmd/Ctrl + C / V (hors saisie, sans texte sélectionné) : copier-coller de structure, événements copy / paste écoutés par editor/clip.js.
    Cmd/Ctrl + P : fenêtre d'export PDF, partout (l'impression du navigateur ne donne pas le document).
+   ? : fenêtre « Raccourcis clavier ».
    W : affiche / masque « Marges et espaces ».
    Alt (⌥) + N : nouvel onglet ; Alt (⌥) + W : fermer l'onglet. Ctrl/Cmd + T et + W sont réservés par Firefox et Chrome
    (la page ne reçoit jamais ces touches) ; Alt + N / W ne correspondent à aucun menu de Firefox. Lettre selon la disposition du clavier (`letterOf` : `e.key`, AZERTY compris ;
    repli sur `e.code` quand ⌥ produit un autre caractère sur Mac). AltGr (= Ctrl + Alt sous Windows) n'est pas concerné. */
+import { openShortcuts, SHORTCUTS_DIALOG } from './shortcuts-ui.js';
 /** Lettre de la touche selon la disposition du clavier (AZERTY, QWERTY…) : le caractère produit s'il s'agit d'une lettre ;
     sinon (Mac : ⌥ + lettre donne un autre caractère) la touche physique */
 const letterOf = (e) => (/^[a-z]$/i.test(e.key) ? e.key.toLowerCase() : /^Key[A-Z]$/.test(e.code) ? e.code.slice(3).toLowerCase() : '');
 export function initShortcuts(ctx, history, exporter, ws, spacing) {
+  /* ? (Maj + / selon la disposition : on lit le caractère produit) : fenêtre « Raccourcis clavier », hors saisie ; la même touche la referme */
+  window.addEventListener('keydown', (e) => {
+    if (e.key !== '?' || e.altKey || e.ctrlKey || e.metaKey || e.repeat) return;
+    const tag = e.target.tagName || '';
+    if (/INPUT|TEXTAREA|SELECT/.test(tag) || e.target.isContentEditable) return;
+    const other = [...document.querySelectorAll('dialog[open]')].some((d) => !d.matches(SHORTCUTS_DIALOG));
+    if (other) return;
+    e.preventDefault();
+    openShortcuts();
+  });
   /* W (sans modificateur) : affiche / masque « Marges et espaces ». Caractère produit (`e.key`), pas touche physique : sur AZERTY, la touche W est ailleurs que sur QWERTY */
   window.addEventListener('keydown', (e) => {
     if (letterOf(e) !== 'w' || e.altKey || e.ctrlKey || e.metaKey || e.shiftKey || e.repeat || !spacing) return;

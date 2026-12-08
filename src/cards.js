@@ -2,7 +2,7 @@
    shut = Set des cartes repliées (gardé par l'appelant), refresh() = redessin du panneau, toggle = nœud de l'interrupteur, live = false replie le corps. */
 import { h, ico } from './render.js';
 import { t } from './i18n.js';
-import { helpBtn } from './help.js';
+import { cardHelpBtn } from './help.js';
 
 /* Recherche de réglage : `st` = { q, focus } gardé par le panneau ; les cartes s'ouvrent toutes quand une recherche est en cours, puis `applyFilter` masque ce qui ne correspond pas */
 export function searchBox(st, refresh) {
@@ -126,7 +126,7 @@ export function cardEl(
       },
       ico(icon),
       h('b', { textContent: name }),
-      helpBtn(name),
+      cardHelpBtn(name),
       h('span', { class: 'pp-sp' }),
       headExtra,
       !open && sum ? h('em', { class: 'pp-sum', textContent: sum }) : null,
