@@ -11,6 +11,7 @@ import { keyOf } from './shortcut-list.js';
 import { openShortcuts } from './shortcuts-ui.js';
 import { openVizProject, listVizProjects } from '../vizsolo.js';
 import { createBackup } from './backup.js';
+import { isReadOnly } from '../writer.js';
 
 /* Langue de l'interface (anglais par défaut) : sélecteur des réglages, renvoyé pour `declareMenus` */
 export function initLang(ctx) {
@@ -74,7 +75,7 @@ function textItems(ctx) {
    la langue est dans les réglages. Chaque menu ne garde que l'essentiel ; les listes (récents, zoom, densité, format des nombres)
    sont dans des sous-menus. Les menus restent sur l'accueil : sans document ouvert, ceux qui agissent sur la factsheet le disent. */
 const MAX_RECENT_ITEMS = 10;
-export function declareMenus({ ctx, history, historyUi, preview, spacing, hand, project, exporter, langSel, ws, home }) {
+export function declareMenus({ ctx, history, historyUi, preview, spacing, hand, project, exporter, langSel, ws, home, tour }) {
   const when = (at) =>
     new Date(at).toLocaleString(getLang() === 'fr' ? 'fr-FR' : 'en-GB', {
       day: 'numeric',
@@ -229,7 +230,19 @@ export function declareMenus({ ctx, history, historyUi, preview, spacing, hand, 
         ]),
       },
       /* aide : présente sur l'accueil comme dans l'éditeur (la touche ? ouvre la même fenêtre) */
-      { label: 'Aide', items: [{ label: 'Raccourcis clavier', icon: 'keyboard', hint: keyOf('help'), run: openShortcuts }] },
+      {
+        label: 'Aide',
+        items: [
+          { label: 'Raccourcis clavier', icon: 'keyboard', hint: keyOf('help'), run: openShortcuts },
+          /* la visite guidée parle de l'éditeur : sans document ouvert (accueil) ou en lecture seule, elle est grisée */
+          {
+            label: 'Visite guidée',
+            icon: 'route',
+            run: () => tour.start(),
+            disabled: () => noDoc() || isReadOnly() || (home && home.isOpen()),
+          },
+        ],
+      },
     ],
     center: historyUi.centerEl,
     settings: [{ title: 'Langue', node: langSel }, backup.settings],

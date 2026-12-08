@@ -2039,6 +2039,20 @@ const EN = {
   Suppr: 'Del',
   'Retour arrière': 'Backspace',
   'Raccourcis clavier': 'Keyboard shortcuts',
+  'Visite guidée': 'Guided tour',
+  Passer: 'Skip',
+  Précédent: 'Previous',
+  Suivant: 'Next',
+  'Structure de la page': 'Page structure',
+  'L’arborescence liste les sections, sous-sections et colonnes de la page : cliquez pour sélectionner, glissez pour réorganiser.':
+    'The tree lists the sections, sub-sections and columns of the page: click to select, drag to reorder.',
+  'Cliquez un élément de la page pour le modifier : ses réglages s’affichent à droite.':
+    'Click an element on the page to edit it: its settings appear on the right.',
+  'Réglages et recherche': 'Settings and search',
+  'Le panneau de droite règle l’élément sélectionné ; la recherche en haut retrouve un réglage par son nom.':
+    'The right panel adjusts the selected element; the search at the top finds a setting by name.',
+  'Fichier › Exporter en PDF… (ou ⌘/Ctrl + P) : impression CMJN, écran RVB ou réglages personnalisés.':
+    'File › Export as PDF… (or ⌘/Ctrl + P): CMYK print, RGB screen or custom settings.',
   'Fichier et onglets': 'File and tabs',
   'Supprimer l’élément sélectionné': 'Delete the selected element',
   'Outil main (déplacer l’aperçu)': 'Hand tool (pan the preview)',

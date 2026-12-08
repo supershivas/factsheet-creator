@@ -29,6 +29,7 @@ import { createClip } from './editor/clip.js';
 import { createHome, homeAtLaunch } from './editor/home.js';
 import { claimWriter, isReadOnly, blocked, setBlockedNotifier } from './writer.js';
 import { createReadOnlyUi } from './editor/readonly-ui.js';
+import { createTour } from './editor/tour.js';
 import { vizUnsaved, vizSettled } from './vizsolo.js';
 
 installErrorLog(); // journal des erreurs non rattrapées (réglages › Diagnostic)
@@ -283,7 +284,9 @@ window.FS_READY = (async () => {
   ctx.clip = createClip(ctx, ws); // copier-coller de structure (sections, sous-sections, colonnes) entre onglets
   initShortcuts(ctx, history, exporter, ws, spacing);
   const langSel = initLang(ctx);
-  declareMenus({ ctx, history, historyUi, preview, spacing, hand, project, exporter, langSel, ws, home });
+  const tour = createTour({ ctx, ws, home });
+  ctx.tour = tour;
+  declareMenus({ ctx, history, historyUi, preview, spacing, hand, project, exporter, langSel, ws, home, tour });
   /* mise à jour automatique (js/app-update.js) : jamais de rechargement tant que des modifications ne sont pas écrites */
   window.FS_UI.unsaved = () => ws.unsaved() || vizUnsaved();
   setBlockedNotifier((msg) => ctx.note(msg));
@@ -299,6 +302,7 @@ window.FS_READY = (async () => {
   /* Changement d'onglet : tout ce qui montre le document est redessiné d'après l'onglet actif */
   function showTab() {
     home.close(); // un autre onglet (nouveau, ouvert, récent) : l'accueil laisse place à l'éditeur
+    tour.maybeStart(); // premier document ouvert : visite guidée (une seule fois)
     ctx.hover.hide();
     document.querySelectorAll('.fs-toast').forEach((n) => n.remove());
     fixSelection();
@@ -328,5 +332,6 @@ window.FS_READY = (async () => {
   history.record(false);
   historyUi.syncCenter(); // état de départ de l'historique
   tabsUi.render();
+  tour.maybeStart();
   if (homeAtLaunch() || ws.empty()) home.show(); // écran d'accueil : on choisit le projet à ouvrir (toujours si aucun document n'est ouvert)
 })();

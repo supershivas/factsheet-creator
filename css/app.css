@@ -1086,3 +1086,17 @@ body.fs-ro .fh-acts button{opacity:.5}
 @media (hover:hover){.tree-grip:hover{background:var(--ui-line)}}
 .tree-grip.on{background:var(--ui-mute);opacity:.5}
 @media print{.tree-grip{display:none}}
+
+/* Visite guidée (editor/tour.js) : éléments flottants hors des pages, jamais exportés ; anneau neutre (le rouge ne marque que l'action) */
+.tour-ring{position:fixed;z-index:60;pointer-events:none;border:2px solid var(--ui-ink);border-radius:var(--radius-sm);box-shadow:0 0 0 2px var(--ui-panel)}
+.tour-bubble{position:fixed;z-index:61;box-sizing:border-box;width:min(320px,calc(100vw - 16px));display:grid;gap:8px;padding:14px;background:var(--ui-panel);color:var(--ui-ink);border:1px solid var(--ui-line);border-radius:var(--radius-lg);box-shadow:var(--shadow-pop);font-size:var(--fs-md)}
+.tour-bubble:focus{outline:none}
+.tour-head{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.tour-count{font-size:var(--fs-sm);color:var(--ui-mute)}
+.tour-title{font-size:var(--fs-lg)}
+.tour-text{margin:0;line-height:1.45}
+.tour-acts{display:flex;justify-content:flex-end;gap:8px}
+.tour-bubble button{min-height:44px;min-width:44px}
+.tour-skip{background:none;border-color:transparent}
+.tour-bubble [hidden]{display:none}
+@media print{.tour-ring,.tour-bubble{display:none!important}}

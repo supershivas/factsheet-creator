@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.11.0 — 2026-12-08
+- Visite guidée au premier document ouvert : 4 bulles (structure, aperçu, réglages, export PDF), Passer / Précédent / Suivant, flèches et Échap
+- Relançable à tout moment par le menu Aide › « Visite guidée », aussi en anglais
+
 ## 1.10.0 — 2026-12-08
 - Accueil sans projet : trois grandes cartes (créer une factsheet, créer un projet dataviz, ouvrir un fichier .json) ; annuler le choix du type de dataviz ramène à l’accueil
 - Rappel sur l’accueil : « Vos projets restent dans ce navigateur » avec « Tout télécharger (.json) » ; refermable, il revient après 30 jours sans export ; l’avertissement de stockage presque plein porte le même bouton
