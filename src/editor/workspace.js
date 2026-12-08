@@ -355,11 +355,24 @@ export function createWorkspace(ctx, init, { onSwitch, onStatus, onEmpty }) {
       ctx.note(t('Enregistré dans ce navigateur.'));
       return true;
     },
+    /** met une factsheet gardée dans la corbeille (30 jours) ; true si c'est fait */
     async deleteRecent(fileId) {
       try {
-        await store.deleteRecent(fileId);
+        await store.moveToTrash('sheet', fileId);
         recents = recents.filter((r) => r.fileId !== fileId);
-      } catch (e) {}
+        return true;
+      } catch (e) {
+        return false;
+      }
+    },
+    /** remet une factsheet de la corbeille parmi les factsheets gardées (copie à part si son fichier a été rouvert entre-temps) */
+    async restoreRecent(fileId) {
+      const r = await store.restoreFromTrash('sheet', fileId, (data) => {
+        const fid = uid('f');
+        return { ...data, fileId: fid, doc: { ...data.doc, fileId: fid }, at: Date.now() };
+      });
+      await ws.loadRecents();
+      return r;
     },
     async openRecent(fileId) {
       let r = null;

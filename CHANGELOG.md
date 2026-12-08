@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.7.0 — 2026-12-08
+- Menus allégés : Fichier › Ouvrir récents regroupe factsheets et projets dataviz, un seul « Exporter en PDF… », zoom, espacement et format des nombres en sous-menus
+- Les menus restent disponibles sur l’accueil, même sans document ouvert
+- Corbeille sur l’accueil : un projet supprimé y reste 30 jours, restaurable
+
 ## 1.6.1 — 2026-12-08
 - Barres empilées horizontales et verticales : réglage de la hauteur (automatique, fixe, remplir la place, adapter à la colonne voisine)
 - Les deux types de barres empilées sont maintenant rangés avec les autres barres (famille Comparaison) dans le choix du type

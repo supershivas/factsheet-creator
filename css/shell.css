@@ -103,3 +103,11 @@ dialog.modal::backdrop { background: var(--modal-overlay); }
 .app-header input.fs-name { background: transparent; color: #fff; border: 1px solid transparent; padding: 6px 8px; font: 500 14px var(--font-sans); }
 @media (hover: hover) { .app-header input.fs-name:hover { border-color: rgba(255,255,255,.25); } }
 .app-header input.fs-name:focus { outline: 0; border-color: rgba(255,255,255,.6); background: rgba(255,255,255,.08); }
+/* sous-menus (Fichier › Ouvrir récents) */
+.menu-subwrap { position: relative; }
+.menu-sub .menu-chev { margin-left: auto; width: auto; font-size: 16px; }
+.menu-subpop { left: calc(100% + 4px); top: -6px; }
+.menu-subpop.left { left: auto; right: calc(100% + 4px); }
+.menu-sub[aria-expanded="true"] { background: var(--bg); }
+/* entrée survolée ou sous-menu ouvert : fond neutre, jamais la couleur d'action des boutons de la page */
+.menu-pop .menu-item:hover, .menu-pop .menu-sub[aria-expanded="true"] { color: inherit; border-color: transparent; }

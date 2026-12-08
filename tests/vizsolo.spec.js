@@ -28,6 +28,12 @@ async function menu(page, label) {
   await page.locator('.menu-btn', { hasText: 'File' }).click();
   await page.locator('.menu-pop:not([hidden]) .menu-item', { hasText: label }).click();
 }
+/* Fichier › Ouvrir récents › le projet dataviz le plus récent */
+async function openLastViz(page) {
+  await page.locator('.menu-btn', { hasText: 'File' }).click();
+  await page.locator('.menu-pop:not([hidden]) .menu-sub', { hasText: 'Open recent' }).click();
+  await page.locator('.menu-subpop:not([hidden]) .menu-item', { hasText: '_dataviz' }).first().click();
+}
 async function exportDl(page) {
   const dlg = page.locator('dialog.vexp');
   const [dl] = await Promise.all([page.waitForEvent('download'), dlg.locator('button.primary').click()]);
@@ -102,7 +108,7 @@ test('dataviz seule : ouverture, enregistrement, largeur libre et export à la t
   await page.locator('.ve-close').click();
   await expect(page.locator('.ve')).toHaveCount(0);
   expect(await page.evaluate((k) => localStorage.getItem(k), DOC_KEY)).toBe(before);
-  await menu(page, 'Reopen the last dataviz project');
+  await openLastViz(page);
   await expect(wNum).toHaveValue('237.913');
   await page.keyboard.press('Escape');
   await expect(page.locator('.ve')).toHaveCount(0);
@@ -166,7 +172,7 @@ test('ancienne dataviz seule : devient un projet dataviz', async ({ page }) => {
       }),
     );
   });
-  await menu(page, 'Reopen the last dataviz project');
+  await openLastViz(page);
   await expect(page.locator('.ve-side .vp-list li')).toHaveCount(1);
   await expect(page.locator('.ve-wnum')).toHaveValue('300');
   expect(errors).toEqual([]);
@@ -205,7 +211,7 @@ test('projet dataviz : ses couleurs sont enregistrées avec lui, indépendantes 
     p.id,
   );
   const docBefore = await page.evaluate((k) => localStorage.getItem(k), DOC_KEY);
-  await menu(page, 'Reopen the last dataviz project');
+  await openLastViz(page);
   await expect.poll(() => page.locator('.ve').evaluate((n) => n.style.getPropertyValue('--c-blue').trim().toUpperCase())).toBe('#FF0000');
   await page.locator('.ve-close').click();
   // la factsheet garde ses couleurs

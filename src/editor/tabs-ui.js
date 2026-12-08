@@ -98,7 +98,7 @@ export function createTabsUi(ws, host, { onHome } = {}) {
     status.classList.toggle('err', s.kind === 'error');
     statusTxt.textContent = s.dirty ? `${text} · ${t('Modifié depuis le dernier export')}` : text;
     status.title = t(
-      'Les brouillons restent dans ce navigateur. Fichier › Enregistrer dans le navigateur, ou un fichier (.json) pour garder une copie ailleurs.',
+      'Les brouillons restent dans ce navigateur. Fichier › Enregistrer, ou Fichier › Télécharger le fichier (.json) pour garder une copie ailleurs.',
     );
   }
 

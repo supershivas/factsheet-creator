@@ -74,7 +74,8 @@ test('deux onglets isolés : document, historique, sélection et zoom propres à
   const fitW = await pageWidth(page);
   expect(fitW).toBeGreaterThan(0);
   await page.locator('.menu-btn', { hasText: 'View' }).click();
-  await page.locator('.menu-pop:not([hidden]) .menu-item', { hasText: '200 %' }).click();
+  await page.locator('.menu-pop:not([hidden]) .menu-sub', { hasText: 'Zoom' }).click();
+  await page.locator('.menu-subpop:not([hidden]) .menu-item', { hasText: '200 %' }).click();
   await expect.poll(() => pageWidth(page)).toBeGreaterThan(fitW);
   expect((await docOfActive(page)).sections.length).toBe(1); // factsheet vierge
   await expect(page.locator('.fs-hbtn[aria-label="Undo"]')).toBeEnabled();
@@ -148,15 +149,18 @@ test('enregistrer (.json) : indicateur remis à zéro, fichier récent, réouver
   await rename(page, 'Rapport');
   await expect(tabs(page).first().locator('.fs-tab-dot')).toHaveCount(1);
   await page.locator('.menu-btn', { hasText: 'File' }).click();
-  const [dl] = await Promise.all([page.waitForEvent('download'), page.locator('.menu-item', { hasText: 'Save a file (.json)' }).click()]);
+  const [dl] = await Promise.all([
+    page.waitForEvent('download'),
+    page.locator('.menu-item', { hasText: 'Download the file (.json)' }).click(),
+  ]);
   expect(dl.suggestedFilename()).toMatch(/^Rapport_\d{6}_\d{4}\.json$/);
   const saved = await (await dl.createReadStream()).toArray();
   await expect(tabs(page).first().locator('.fs-tab-dot')).toHaveCount(0);
   await drafted(page, (db) => db.recents.map((r) => r.name)).toEqual(['Rapport']);
   // le menu liste la copie locale
   await page.locator('.menu-btn', { hasText: 'File' }).click();
-  await expect(page.locator('.menu-pop:not([hidden])')).toContainText('Recent factsheets');
-  await expect(page.locator('.menu-pop:not([hidden]) .menu-item', { hasText: 'Rapport' })).toHaveCount(1);
+  await page.locator('.menu-pop:not([hidden]) .menu-sub', { hasText: 'Open recent' }).click();
+  await expect(page.locator('.menu-subpop:not([hidden]) .menu-item', { hasText: 'Rapport' })).toHaveCount(1);
   await page.keyboard.press('Escape');
   // rouvrir le fichier enregistré depuis un autre onglet : on revient sur son onglet
   await page.keyboard.press('Alt+n');
@@ -171,7 +175,8 @@ test('enregistrer (.json) : indicateur remis à zéro, fichier récent, réouver
   // fichier récent ouvert depuis le menu : même onglet aussi
   await tabs(page).nth(1).locator('.fs-tab-btn').click();
   await page.locator('.menu-btn', { hasText: 'File' }).click();
-  await page.locator('.menu-pop:not([hidden]) .menu-item', { hasText: 'Rapport' }).click();
+  await page.locator('.menu-pop:not([hidden]) .menu-sub', { hasText: 'Open recent' }).click();
+  await page.locator('.menu-subpop:not([hidden]) .menu-item', { hasText: 'Rapport' }).click();
   await expect.poll(() => activeName(page)).toBe('Rapport');
   await expect(tabs(page)).toHaveCount(2);
   // plus de « Vider la liste » : ce serait effacer toutes les factsheets gardées (suppression une à une sur l'accueil)

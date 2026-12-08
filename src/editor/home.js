@@ -2,8 +2,8 @@ import { h, ico, renderDocument, measure } from '../render.js';
 import { PAGE, cssVars, applyVars, paletteOf, textSetFor } from '../tokens.js';
 import { renderCtx } from '../renderctx.js';
 import { migrate, uid } from '../state.js';
-import { readRecent } from '../wsstore.js';
-import { openVizProject, listVizProjects, deleteVizProject, duplicateVizProject } from '../vizsolo.js';
+import { readRecent, readTrash, purgeTrash, deleteFromTrash, TRASH_DAYS } from '../wsstore.js';
+import { openVizProject, listVizProjects, deleteVizProject, duplicateVizProject, restoreVizProject, migrateProject } from '../vizsolo.js';
 import { renderItem, itemColClass, itemTextType, layoutItems } from '../projitem.js';
 import { t, getLang } from '../i18n.js';
 import { confirmBox } from '../dialogs.js';
@@ -15,7 +15,9 @@ import { confirmBox } from '../dialogs.js';
    - « Factsheets » : toutes les factsheets gardées dans ce navigateur (copies locales, la plus récente d'abord, jamais évincées)
      qui ne sont pas ouvertes (un clic les ouvre dans un onglet) ;
    - « Projets dataviz » ;
-   - la dernière dataviz seule, et les gestes de départ (nouvelle factsheet, nouvelle dataviz, ouvrir un fichier).
+   - « Corbeille » : factsheets gardées et projets dataviz supprimés, gardés `TRASH_DAYS` jours (wsstore.js) puis effacés à
+     l'ouverture de l'accueil ; restaurer, supprimer définitivement, vider. Hors de « Tout ».
+   - les gestes de départ (nouvelle factsheet, nouvelle dataviz, ouvrir un fichier).
    Vignette : le recto rendu par `renderDocument` à l'échelle (une par image d'animation, pour ne pas figer l'écran).
    Superposé sous l'en-tête : la barre d'onglets et l'éditeur sont inertes tant qu'il est ouvert ; il se referme dès que l'onglet
    actif change (`close` appelé par main.js) ou à Échap. */
@@ -42,7 +44,9 @@ export function createHome({ ctx, ws, project }) {
     muted = [],
     queue = [],
     raf = 0,
-    projects = []; // projets dataviz, lus à l'ouverture de l'accueil (vizsolo.js)
+    projects = [], // projets dataviz, lus à l'ouverture de l'accueil (vizsolo.js)
+    trash = [], // corbeille, lue à l'ouverture de l'accueil
+    trashOk = false;
 
   const when = (at) =>
     new Date(at).toLocaleString(getLang() === 'fr' ? 'fr-FR' : 'en-GB', {
@@ -121,12 +125,15 @@ export function createHome({ ctx, ws, project }) {
     ['open', 'files', 'Ouverts'],
     ['saved', 'file-text', 'Factsheets'],
     ['viz', 'chart-bar', 'Projets dataviz'],
+    ['trash', 'trash', 'Corbeille'],
   ];
   const SECTION = {
     open: 'Ouverts',
     saved: 'Factsheets gardées dans ce navigateur',
     viz: 'Projets dataviz',
+    trash: 'Corbeille',
   };
+  const inAll = (e) => e.cat !== 'trash'; // la corbeille n'est pas dans « Tout »
   let cat = 'all',
     query = '',
     selKey = null,
@@ -221,18 +228,12 @@ export function createHome({ ctx, ws, project }) {
         const x = await readRecent(r.fileId);
         return x && x.doc ? x.doc : null;
       }),
-      delLabel: t('Supprimer cette copie locale'),
+      delLabel: t('Mettre à la corbeille'),
       del: async () => {
-        if (
-          !(await confirmBox(t('Supprimer la copie locale « {} » ?').replace('{}', r.name || t('Sans titre')), {
-            ok: t('Supprimer'),
-            danger: true,
-          }))
-        )
-          return;
-        await ws.deleteRecent(r.fileId);
+        if (!(await ws.deleteRecent(r.fileId))) return;
+        trashed(r.name || t('Sans titre'));
         if (selKey === 'rec:' + r.fileId) selKey = null;
-        if (root) build();
+        await reload();
       },
     });
     out.push(...recents.map(local));
@@ -248,24 +249,107 @@ export function createHome({ ctx, ws, project }) {
           thumb: () => vizThumb({ item: it, width: it.width || 454, palette: p.palette }),
           open: go(() => openVizProject(ctx, p.id)),
           dup: dupViz(p),
-          delLabel: t('Supprimer ce projet dataviz'),
+          delLabel: t(trashOk ? 'Mettre à la corbeille' : 'Supprimer ce projet dataviz'),
           del: async () => {
+            /* sans corbeille (IndexedDB indisponible), la suppression est définitive : on demande d'abord */
             if (
+              !trashOk &&
               !(await confirmBox(t('Supprimer le projet dataviz « {} » et ses dataviz ?').replace('{}', p.name), {
                 ok: t('Supprimer'),
                 danger: true,
               }))
             )
               return;
-            await deleteVizProject(p.id);
-            projects = projects.filter((x) => x !== p);
+            if (await deleteVizProject(p.id)) trashed(p.name);
             if (selKey === 'viz:' + p.id) selKey = null;
-            if (root) build();
+            await reload();
+          },
+        };
+      }),
+    );
+    /* corbeille : restaurer (ouvrir = remettre à sa place), supprimer définitivement */
+    out.push(
+      ...trash.map((x) => {
+        const left = Math.max(1, Math.ceil(((x.deletedAt || 0) + TRASH_DAYS * 864e5 - Date.now()) / 864e5));
+        const key = 'bin:' + x.kind + ':' + x.id;
+        const p = x.kind === 'viz' ? migrateProject(x.data) : null;
+        const it = p && (p.items.find((y) => y.id === p.active) || p.items[0]);
+        return {
+          key,
+          cat: 'trash',
+          name: x.name || t('Sans titre'),
+          sub: `${t(x.kind === 'viz' ? 'Projet dataviz' : 'Factsheet')} · ${t('supprimé le {}').replace('{}', when(x.deletedAt))}`,
+          badge: t('Effacé dans {} j').replace('{}', left),
+          thumb: () =>
+            it
+              ? vizThumb({ item: it, width: it.width || 454, palette: p.palette })
+              : thumb(async () => (x.data.doc ? migrate(x.data.doc) : null)),
+          openLabel: t('Restaurer'),
+          openIcon: 'restore',
+          open: async () => {
+            const r = x.kind === 'viz' ? await restoreVizProject(x.id) : await ws.restoreRecent(x.id);
+            if (!r) return;
+            selKey = (x.kind === 'viz' ? 'viz:' + r.id : 'rec:' + r.fileId) || null;
+            ctx.note(t('« {} » restauré.').replace('{}', x.name || t('Sans titre')));
+            await reload();
+          },
+          delLabel: t('Supprimer définitivement'),
+          del: async () => {
+            if (
+              !(await confirmBox(
+                t('Supprimer définitivement « {} » ? Cette action est irréversible.').replace('{}', x.name || t('Sans titre')),
+                {
+                  ok: t('Supprimer définitivement'),
+                  danger: true,
+                },
+              ))
+            )
+              return;
+            await deleteFromTrash(x.kind, x.id);
+            if (selKey === key) selKey = null;
+            await reload();
           },
         };
       }),
     );
     return out;
+  }
+  const trashed = (name) => ctx.note(t('« {} » est dans la corbeille ({} jours).').replace('{}', name).replace('{}', TRASH_DAYS));
+  /** relit les projets dataviz et la corbeille (les plus anciens éléments de la corbeille sont effacés), puis redessine */
+  async function readLists() {
+    try {
+      projects = await listVizProjects();
+    } catch (e) {
+      projects = [];
+    }
+    try {
+      await purgeTrash(TRASH_DAYS);
+      trash = await readTrash();
+      trashOk = true;
+    } catch (e) {
+      trash = [];
+      trashOk = false;
+    }
+  }
+  async function reload() {
+    await readLists();
+    if (root) build();
+  }
+  async function emptyTrash() {
+    if (
+      !trash.length ||
+      !(await confirmBox(t('Vider la corbeille ? Les {} éléments seront supprimés définitivement.').replace('{}', trash.length), {
+        ok: t('Vider la corbeille'),
+        danger: true,
+      }))
+    )
+      return;
+    try {
+      await purgeTrash();
+    } catch (e) {
+      /* corbeille illisible */
+    }
+    await reload();
   }
 
   /* carte : un clic la sélectionne (panneau de droite), double clic ou Entrée l'ouvre ; suppression à côté (jamais un bouton dans
@@ -343,14 +427,30 @@ export function createHome({ ctx, ws, project }) {
         h(
           'div',
           { class: 'fh-side-acts' },
-          h('button', { type: 'button', class: 'primary', onclick: e.open }, ico('folder-open'), h('span', { textContent: t('Ouvrir') })),
+          h(
+            'button',
+            { type: 'button', class: 'primary', onclick: e.open },
+            ico(e.openIcon || 'folder-open'),
+            h('span', { textContent: e.openLabel || t('Ouvrir') }),
+          ),
           e.dup ? h('button', { type: 'button', onclick: e.dup }, ico('copy'), h('span', { textContent: t('Dupliquer') })) : null,
           e.del
-            ? h('button', { type: 'button', class: 'danger', onclick: e.del }, ico('trash'), h('span', { textContent: t('Supprimer') }))
+            ? h(
+                'button',
+                { type: 'button', class: 'danger', onclick: e.del },
+                ico('trash'),
+                h('span', { textContent: e.cat === 'trash' ? t('Supprimer définitivement') : t('Supprimer') }),
+              )
             : null,
           h('button', { type: 'button', onclick: () => select(selKey) }, ico('x'), h('span', { textContent: t('Désélectionner') })),
         ),
-        h('p', { class: 'hint', textContent: t('Double-cliquez sur une carte pour l’ouvrir directement.') }),
+        h('p', {
+          class: 'hint',
+          textContent:
+            e.cat === 'trash'
+              ? t('Double-cliquez sur une carte pour la restaurer.')
+              : t('Double-cliquez sur une carte pour l’ouvrir directement.'),
+        }),
       ].filter(Boolean),
     );
   }
@@ -358,8 +458,29 @@ export function createHome({ ctx, ws, project }) {
   const grid = h('div', { class: 'fh-main' });
   function drawGrid() {
     const q = query.trim().toLowerCase(),
-      shown = list.filter((e) => (cat === 'all' || e.cat === cat) && (!q || e.name.toLowerCase().includes(q)));
+      shown = list.filter((e) => (cat === 'all' ? inAll(e) : e.cat === cat) && (!q || e.name.toLowerCase().includes(q)));
     const parts = [];
+    if (cat === 'trash')
+      parts.push(
+        h(
+          'div',
+          { class: 'fh-trash-head' },
+          h('p', {
+            class: 'fh-note',
+            textContent: trashOk
+              ? t('Les projets supprimés restent ici {} jours, puis sont effacés.').replace('{}', TRASH_DAYS)
+              : t('Corbeille indisponible dans ce navigateur : une suppression y est définitive.'),
+          }),
+          trash.length
+            ? h(
+                'button',
+                { type: 'button', class: 'danger', onclick: emptyTrash },
+                ico('trash-x'),
+                h('span', { textContent: t('Vider la corbeille') }),
+              )
+            : null,
+        ),
+      );
     if (cat === 'all')
       for (const k of ['open', 'saved', 'viz']) {
         const xs = shown.filter((e) => e.cat === k);
@@ -372,9 +493,11 @@ export function createHome({ ctx, ws, project }) {
           class: 'fh-note fh-empty',
           textContent: q
             ? t('Aucun projet ne correspond à la recherche.')
-            : cat === 'open' || (cat === 'all' && !list.length)
-              ? t('Aucun document ouvert : créez ou ouvrez un projet.')
-              : t('Aucun projet dans cette catégorie.'),
+            : cat === 'trash'
+              ? t('La corbeille est vide.')
+              : cat === 'open' || (cat === 'all' && !list.some(inAll))
+                ? t('Aucun document ouvert : créez ou ouvrez un projet.')
+                : t('Aucun projet dans cette catégorie.'),
         }),
       );
     grid.replaceChildren(...parts);
@@ -390,7 +513,7 @@ export function createHome({ ctx, ws, project }) {
     if (selKey && !list.some((e) => e.key === selKey)) selKey = null;
     const keys = new Set(list.map((e) => e.key));
     [...thumbs.keys()].forEach((k) => !keys.has(k) && thumbs.delete(k));
-    const count = (k) => (k === 'all' ? list.length : list.filter((e) => e.cat === k).length);
+    const count = (k) => list.filter((e) => (k === 'all' ? inAll(e) : e.cat === k)).length;
     const nav = h(
       'nav',
       { class: 'fh-cats', 'aria-label': t('Catégories') },
@@ -501,7 +624,8 @@ export function createHome({ ctx, ws, project }) {
   }
 
   const onKey = (e) => {
-    if (e.key !== 'Escape' || !root || document.querySelector('dialog[open]') || ws.empty()) return;
+    /* un menu de l'en-tête ouvert : Échap ne referme que lui (js/shell.js) */
+    if (e.key !== 'Escape' || !root || document.querySelector('dialog[open], .app-menus .menu-pop:not([hidden])') || ws.empty()) return;
     e.preventDefault();
     e.stopPropagation();
     close();
@@ -510,11 +634,7 @@ export function createHome({ ctx, ws, project }) {
   async function show() {
     if (root || document.querySelector('.ve')) return;
     if (ws.recentsOk() && !ws.recents().length) await ws.loadRecents();
-    try {
-      projects = await listVizProjects();
-    } catch (e) {
-      projects = [];
-    }
+    await readLists();
     if (root || document.querySelector('.ve')) return;
     root = h('div', { class: 'fs-home', role: 'dialog', 'aria-modal': 'true', 'aria-label': t('Accueil'), tabindex: -1 });
     muted = ['fsTabs'].map((id) => document.getElementById(id)).concat([...document.querySelectorAll('body > .app')]);

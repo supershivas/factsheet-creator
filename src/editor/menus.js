@@ -7,8 +7,7 @@ import { initI18n, getLang, LANGS } from '../i18n.js';
 import { openTextStyles } from './textstyles-ui.js';
 import { fitText, pctLabel } from './fit.js';
 import { MAC, MOD, TAB_KEYS } from './keys.js';
-import { openVizProject, openLastVizProject, vizProjectsExport } from '../vizsolo.js';
-import { MAX_RECENTS } from '../wsstore.js';
+import { openVizProject, listVizProjects, vizProjectsExport } from '../vizsolo.js';
 
 /* Langue de l'interface (anglais par défaut) : sélecteur des réglages, renvoyé pour `declareMenus` */
 export function initLang(ctx) {
@@ -68,10 +67,11 @@ function textItems(ctx) {
   ];
 }
 
-/* Fichier / Édition / Affichage : menus de l'en-tête (rendus par js/shell.js, lus dans `window.FS_UI` par factsheet/index.html) ;
-   la langue est dans les réglages. Chaque entrée appelle les modules de l'éditeur reçus en paramètres. */
+/* Fichier / Édition / Texte / Affichage : menus de l'en-tête (rendus par js/shell.js, lus dans `window.FS_UI` par index.html) ;
+   la langue est dans les réglages. Chaque menu ne garde que l'essentiel ; les listes (récents, zoom, densité, format des nombres)
+   sont dans des sous-menus. Les menus restent sur l'accueil : sans document ouvert, ceux qui agissent sur la factsheet le disent. */
+const MAX_RECENT_ITEMS = 10;
 export function declareMenus({ ctx, history, historyUi, preview, spacing, hand, project, exporter, langSel, ws, home }) {
-  /* Fichiers récents : copies locales (IndexedDB) des 10 derniers fichiers ouverts ou enregistrés, propres à ce navigateur */
   const when = (at) =>
     new Date(at).toLocaleString(getLang() === 'fr' ? 'fr-FR' : 'en-GB', {
       day: 'numeric',
@@ -79,21 +79,52 @@ export function declareMenus({ ctx, history, historyUi, preview, spacing, hand, 
       hour: '2-digit',
       minute: '2-digit',
     });
-  const recentItems = () => {
-    if (!ws.recentsOk()) return [{ label: 'Fichiers récents indisponibles dans ce navigateur', icon: 'clock-off', disabled: () => true }];
-    const list = ws.recents();
-    if (!list.length) return [{ label: 'Aucun fichier récent', icon: 'clock', disabled: () => true }];
-    /* les plus récentes seulement : toutes les factsheets gardées sont sur l'accueil (pas de « Vider la liste » : ce serait toutes les effacer) */
+  const noDoc = () => !!(ws.empty && ws.empty());
+  /* depuis l'accueil, un geste qui ouvre un éditeur le referme d'abord (comme ses propres boutons) */
+  const leaveHome = (fn) => () => {
+    if (home && home.isOpen() && !noDoc()) home.close();
+    fn();
+  };
+  /* l'accueil se ferme toujours : sans document, il revient à la fermeture de l'éditeur de dataviz (vizsolo.js) */
+  const openViz = (id) => () => {
+    if (ws.busy()) return;
+    if (home && home.isOpen()) home.close();
+    openVizProject(ctx, id);
+  };
+  /* Ouvrir récents : factsheets gardées dans ce navigateur et projets dataviz, les plus récents d'abord ; le reste est sur l'accueil */
+  const recentItems = async () => {
+    const sheets = ws.recentsOk()
+      ? ws.recents().map((r) => ({
+          at: r.at,
+          label: r.name || 'Sans titre',
+          icon: 'file-text',
+          run: leaveHome(() => ws.openRecent(r.fileId)),
+        }))
+      : [];
+    let vizs = [];
+    try {
+      vizs = (await listVizProjects()).map((p) => ({ at: p.at, label: p.name, icon: 'chart-bar', run: openViz(p.id) }));
+    } catch (e) {
+      /* projets dataviz illisibles : la liste garde les factsheets */
+    }
+    const all = [...sheets, ...vizs].sort((a, b) => (b.at || 0) - (a.at || 0));
+    if (!all.length) return [{ label: 'Aucun projet récent', icon: 'clock', disabled: () => true }];
     return [
-      ...list.slice(0, MAX_RECENTS).map((r) => ({
-        label: r.name || 'Sans titre',
-        icon: 'file-time',
-        hint: when(r.at),
-        run: () => ws.openRecent(r.fileId),
-      })),
-      ...(list.length > MAX_RECENTS ? [{ label: 'Toutes les factsheets…', icon: 'layout-grid', run: () => home && home.show() }] : []),
+      ...all.slice(0, MAX_RECENT_ITEMS).map((x) => ({ ...x, hint: when(x.at) })),
+      '-',
+      { label: 'Tous les projets…', icon: 'layout-grid', run: () => home && home.show() },
     ];
   };
+  /* menus qui agissent sur la factsheet : sans document ouvert, une ligne le dit et propose d'en créer une */
+  const docOnly = (items) => () =>
+    noDoc()
+      ? [
+          { label: 'Aucune factsheet ouverte', icon: 'info-circle', disabled: () => true },
+          { label: 'Nouvelle factsheet', icon: 'file-plus', hint: TAB_KEYS.add, run: project.newBlank },
+        ]
+      : typeof items === 'function'
+        ? items()
+        : items;
   const zoomItem = (label, v) => ({
     label,
     checked: () => preview.getZoom() === v,
@@ -106,31 +137,26 @@ export function declareMenus({ ctx, history, historyUi, preview, spacing, hand, 
     menus: [
       {
         label: 'Fichier',
-        /* liste recalculée à chaque ouverture du menu (fichiers récents) */
         items: () => [
-          { label: 'Accueil : tous les projets', icon: 'layout-grid', run: () => home && home.show() },
+          { label: 'Accueil', icon: 'home', run: () => home && home.show() },
           '-',
-          { label: 'Nouvelle factsheet vierge', icon: 'file-plus', hint: TAB_KEYS.add, run: project.newBlank },
-          /* projets dataviz (src/vizsolo.js) : des dataviz nommées, sans factsheet à remplir ; les autres projets sont sur l'accueil */
-          { label: 'Nouveau projet dataviz…', icon: 'chart-bar', run: () => !ws.busy() && openVizProject(ctx) },
-          { label: 'Reprendre le dernier projet dataviz', icon: 'chart-arrows', run: () => !ws.busy() && openLastVizProject(ctx) },
-          { label: 'Ouvrir…', icon: 'folder-open', run: project.open },
-          { heading: 'Factsheets récentes' },
-          ...recentItems(),
+          { label: 'Nouvelle factsheet', icon: 'file-plus', hint: TAB_KEYS.add, run: project.newBlank },
+          /* projets dataviz (src/vizsolo.js) : des dataviz nommées, sans factsheet à remplir */
+          { label: 'Nouveau projet dataviz…', icon: 'chart-bar', run: openViz(null) },
+          { label: 'Ouvrir un fichier…', icon: 'folder-open', run: () => !ws.busy() && project.open() },
+          { label: 'Ouvrir récents', icon: 'clock', items: recentItems },
           '-',
-          { label: 'Enregistrer dans le navigateur', icon: 'device-floppy', hint: MOD + 'S', run: () => ws.saveLocal() },
-          { label: 'Enregistrer un fichier (.json)', icon: 'file-download', run: project.save },
+          { label: 'Enregistrer', icon: 'device-floppy', hint: MOD + 'S', run: () => ws.saveLocal(), disabled: noDoc },
+          { label: 'Télécharger le fichier (.json)', icon: 'file-download', run: project.save, disabled: noDoc },
+          /* un seul export : la fenêtre propose l'usage (impression, écran, personnalisé) et garde le dernier choisi */
+          { label: 'Exporter en PDF…', icon: 'file-type-pdf', hint: MOD + 'P', run: () => exporter.openExport(), disabled: noDoc },
           '-',
-          { label: 'Exporter PDF pour l’impression…', icon: 'printer', run: () => exporter.openExport('print') },
-          { label: 'Exporter PDF pour l’écran…', icon: 'device-desktop', run: () => exporter.openExport('screen') },
-          { label: 'Exporter PDF personnalisé…', icon: 'file-type-pdf', hint: MOD + 'P', run: () => exporter.openExport('custom') },
-          '-',
-          { label: 'Fermer l’onglet', icon: 'x', hint: TAB_KEYS.close, run: () => ws.close() },
+          { label: 'Fermer l’onglet', icon: 'x', hint: TAB_KEYS.close, run: () => ws.close(), disabled: noDoc },
         ],
       },
       {
         label: 'Édition',
-        items: [
+        items: docOnly([
           {
             label: 'Annuler l’action',
             icon: 'arrow-back-up',
@@ -159,44 +185,56 @@ export function declareMenus({ ctx, history, historyUi, preview, spacing, hand, 
           '-',
           { label: 'Couleurs du document…', icon: 'palette', run: () => openPalette(historyUi.nameIn, ctx) },
           { label: 'Médias importés…', icon: 'photo', run: () => openMedia(ctx) },
-          { heading: 'Format des nombres' },
-          ...Object.entries(LOCALES).map(([k, l]) => ({
-            label: l,
-            checked: () => ctx.getDoc().locale === k,
-            run: () => {
-              ctx.getDoc().locale = k;
-              ctx.restructure();
-            },
-          })),
-        ],
+          {
+            label: 'Format des nombres',
+            icon: 'decimal',
+            items: () =>
+              Object.entries(LOCALES).map(([k, l]) => ({
+                label: l,
+                checked: () => ctx.getDoc().locale === k,
+                run: () => {
+                  ctx.getDoc().locale = k;
+                  ctx.restructure();
+                },
+              })),
+          },
+        ]),
       },
-      { label: 'Texte', items: () => textItems(ctx) },
+      { label: 'Texte', items: docOnly(() => textItems(ctx)) },
       {
         label: 'Affichage',
-        items: [
-          { heading: 'Zoom' },
-          zoomItem('Ajuster', 'fit'),
-          zoomItem('50 %', '0.5'),
-          zoomItem('75 %', '0.75'),
-          zoomItem('100 %', '1'),
-          zoomItem('200 %', '2'),
-          zoomItem('400 %', '4'),
-          '-',
-          { heading: 'Espacement' },
+        items: docOnly([
+          {
+            label: 'Zoom',
+            icon: 'zoom-in',
+            items: [
+              zoomItem('Ajuster', 'fit'),
+              zoomItem('50 %', '0.5'),
+              zoomItem('75 %', '0.75'),
+              zoomItem('100 %', '1'),
+              zoomItem('200 %', '2'),
+              zoomItem('400 %', '4'),
+            ],
+          },
+          {
+            label: 'Espacement',
+            icon: 'layout-distribute-vertical',
+            items: () =>
+              Object.entries(DENSITIES).map(([k, d]) => ({
+                label: `${d.label} — ${Math.round(d.f * 100)} %`,
+                checked: () => (ctx.getDoc().density || 'normal') === k,
+                run: () => {
+                  ctx.getDoc().density = k;
+                  ctx.restructure();
+                  spacing.sync();
+                },
+              })),
+          },
           { label: 'Marges et espaces', icon: 'ruler-measure', checked: () => spacing.isOn(), run: () => spacing.toggle() },
-          ...Object.entries(DENSITIES).map(([k, d]) => ({
-            label: `${d.label} — ${Math.round(d.f * 100)} %`,
-            checked: () => (ctx.getDoc().density || 'normal') === k,
-            run: () => {
-              ctx.getDoc().density = k;
-              ctx.restructure();
-              spacing.sync();
-            },
-          })),
           '-',
           { label: 'Outil main (Espace ou H)', icon: 'hand-stop', checked: () => hand.tool(), run: () => hand.toggle() },
           { label: 'Aperçu 3D', icon: '3d-cube-sphere', run: () => exporter.open3d() },
-        ],
+        ]),
       },
     ],
     center: historyUi.centerEl,

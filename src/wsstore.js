@@ -7,6 +7,9 @@
    - `recents` (clé `fileId`) : { fileId, name, at, doc } — copies locales des 10 derniers fichiers ouverts ou enregistrés.
    - `vizprojects` (clé `id`) : projets dataviz { id, schemaVersion, name, at, active, items: [{ id, name, width, viz }] }
      (src/vizprojects.js), enregistrés à chaque modification, compris dans l'export des réglages.
+   - corbeille, dans `meta` sous les clés `trash:<kind>:<id>` (pas de nouveau magasin : changer la version de la base casserait
+     les autres apps de la même origine qui l'ouvrent en version 2) : { schemaVersion, kind: 'sheet' | 'viz', id, name, deletedAt,
+     data } — `data` = l'enregistrement retiré de `recents` ou de `vizprojects`, tel quel. Gardée `TRASH_DAYS` jours, hors export des réglages.
 
    La clé `factsheet-creator-v1` du localStorage reste le miroir du document de l'onglet actif (Atelier, ancienne version de l'app,
    repli sans IndexedDB). `legacySig` est l'empreinte du dernier miroir écrit : si la clé a changé hors de l'éditeur,
@@ -159,6 +162,75 @@ export async function deleteVizProject(id) {
   const tx = db.transaction('vizprojects', 'readwrite');
   tx.objectStore('vizprojects').delete(id);
   await done(tx);
+}
+
+/* ---------- Corbeille : factsheets gardées et projets dataviz supprimés, gardés TRASH_DAYS jours ---------- */
+export const TRASH_DAYS = 30;
+const TRASH = 'trash:';
+const TRASH_STORE = { sheet: 'recents', viz: 'vizprojects' };
+const trashKey = (kind, id) => TRASH + kind + ':' + id;
+const trashRange = () => IDBKeyRange.bound(TRASH, TRASH + '\uffff');
+/** Met dans la corbeille une factsheet gardée (`sheet`, clé `fileId`) ou un projet dataviz (`viz`), en une transaction ; false si absent */
+export async function moveToTrash(kind, id) {
+  const name = TRASH_STORE[kind],
+    db = await openDb();
+  const tx = db.transaction([name, 'meta'], 'readwrite'),
+    st = tx.objectStore(name);
+  const data = await req(st.get(id));
+  if (data) {
+    tx.objectStore('meta').put({ schemaVersion: 1, kind, id, name: data.name || '', deletedAt: Date.now(), data }, trashKey(kind, id));
+    st.delete(id);
+  }
+  await done(tx);
+  return !!data;
+}
+/** Contenu de la corbeille, le dernier supprimé d'abord */
+export async function readTrash() {
+  const db = await openDb();
+  const all = await req(db.transaction('meta').objectStore('meta').getAll(trashRange()));
+  return all.filter((e) => e && TRASH_STORE[e.kind] && e.data).sort((a, b) => (b.deletedAt || 0) - (a.deletedAt || 0));
+}
+/** Remet un élément à sa place ; si un autre a repris son identifiant entre-temps (fichier rouvert), `renew(data)` en fait une copie
+    à part. Renvoie l'enregistrement remis, ou null */
+export async function restoreFromTrash(kind, id, renew) {
+  const name = TRASH_STORE[kind],
+    db = await openDb();
+  const tx = db.transaction([name, 'meta'], 'readwrite'),
+    st = tx.objectStore(name),
+    meta = tx.objectStore('meta');
+  const e = await req(meta.get(trashKey(kind, id)));
+  if (!e || !e.data) return null;
+  let data = e.data;
+  if (await req(st.get(id))) data = renew(data);
+  st.put(data);
+  meta.delete(trashKey(kind, id));
+  await done(tx);
+  return data;
+}
+/** Supprime définitivement un élément de la corbeille */
+export async function deleteFromTrash(kind, id) {
+  const db = await openDb();
+  const tx = db.transaction('meta', 'readwrite');
+  tx.objectStore('meta').delete(trashKey(kind, id));
+  await done(tx);
+}
+/** Vide la corbeille, ou seulement ce qui y est depuis plus de `days` jours ; renvoie le nombre d'éléments supprimés */
+export async function purgeTrash(days = null) {
+  const db = await openDb();
+  const tx = db.transaction('meta', 'readwrite'),
+    meta = tx.objectStore('meta');
+  const limit = days == null ? Infinity : Date.now() - days * 864e5;
+  const keys = await req(meta.getAllKeys(trashRange())),
+    vals = await req(meta.getAll(trashRange()));
+  let n = 0;
+  keys.forEach((k, i) => {
+    if (days == null || !vals[i] || !(vals[i].deletedAt >= limit)) {
+      meta.delete(k);
+      n++;
+    }
+  });
+  await done(tx);
+  return n;
 }
 
 /* ---------- Miroir localStorage du document actif ---------- */

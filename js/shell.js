@@ -63,26 +63,59 @@ async function buildSettings() {
   return dlg;
 }
 
-/* Menus déroulants de l'en-tête : [{ label, items: (liste, ou fonction qui la renvoie à chaque ouverture) [{ label, icon?, hint?, href?, run?, checked?(), disabled?() } | { heading } | '-'] }] */
+/* Menus déroulants de l'en-tête : [{ label, items: (liste, ou fonction qui la renvoie à chaque ouverture) [entrée | { heading } | '-'] }]
+   entrée = { label, icon?, hint?, href?, run?, checked?(), disabled?() } ou sous-menu { label, icon?, items } (`items` : liste, ou
+   fonction appelée à l'ouverture du sous-menu, qui peut renvoyer une promesse). Sous-menu : survol, clic ou flèche droite. */
 function buildMenus(menus) {
   const nav = el('nav', { className: 'app-menus', ariaLabel: 'Menu' });
   const pops = [];
   const closeAll = () => pops.forEach(({ btn, pop }) => { pop.hidden = true; btn.setAttribute('aria-expanded', 'false'); });
   const open = m => { closeAll(); m.fill(); m.pop.hidden = false; m.btn.setAttribute('aria-expanded', 'true'); };
+  const closeSubs = pop => pop.querySelectorAll(':scope > .menu-subwrap').forEach(w => w._close());
+  const render = (pop, items) => pop.replaceChildren(...items.map(it => {
+    if (it === '-') return el('div', { className: 'menu-sep', role: 'separator' });
+    if (it.heading) return el('div', { className: 'menu-head', textContent: it.heading });
+    if (it.items) return subMenu(pop, it);
+    const mark = it.checked ? el('i', { className: 'ti ti-check' + (it.checked() ? '' : ' off') }) : it.icon ? icon(it.icon) : el('i', { className: 'ti' });
+    const off = !!(it.disabled && it.disabled());
+    const item = el(it.href ? 'a' : 'button', { className: 'menu-item', role: it.checked ? 'menuitemradio' : 'menuitem', ariaChecked: it.checked ? String(it.checked()) : null, disabled: off,
+      ...(it.href ? { href: it.href } : { type: 'button' }), onclick: () => { closeAll(); if (it.run) it.run(); } }, mark, el('span', { textContent: it.label }), it.hint ? el('small', { className: 'menu-hint', textContent: it.hint }) : null);
+    item.addEventListener('pointerenter', () => closeSubs(pop));
+    return item;
+  }));
+  /* sous-menu : liste lue à chaque ouverture, placée à droite de l'entrée (à gauche si l'écran manque de place) */
+  function subMenu(parent, it) {
+    const btn = el('button', { type: 'button', className: 'menu-item menu-sub', role: 'menuitem', ariaHasPopup: 'menu', ariaExpanded: 'false' },
+      it.icon ? icon(it.icon) : el('i', { className: 'ti' }), el('span', { textContent: it.label }), el('i', { className: 'ti ti-chevron-right menu-chev' }));
+    const pop = el('div', { className: 'menu-pop menu-subpop', role: 'menu', hidden: true });
+    const wrap = el('div', { className: 'menu-subwrap' }, btn, pop);
+    let seq = 0;
+    wrap._close = () => { seq++; pop.hidden = true; btn.setAttribute('aria-expanded', 'false'); };
+    const show = async (focus = false) => {
+      if (!pop.hidden) return;
+      closeSubs(parent);
+      const n = ++seq;
+      pop.classList.remove('left');
+      render(pop, [{ label: '…', disabled: () => true }]);
+      pop.hidden = false;
+      btn.setAttribute('aria-expanded', 'true');
+      let items = [];
+      try { items = await (typeof it.items === 'function' ? it.items() : it.items); } catch { /* liste vide */ }
+      if (n !== seq || pop.hidden) return; // refermé entre-temps
+      render(pop, items);
+      if (pop.getBoundingClientRect().right > innerWidth - 8) pop.classList.add('left');
+      if (focus) pop.querySelector('.menu-item:not(:disabled)')?.focus();
+    };
+    btn.addEventListener('click', () => show()); // déjà ouvert par le survol : le clic le laisse ouvert
+    wrap.addEventListener('pointerenter', () => show());
+    btn.addEventListener('keydown', e => { if (e.key === 'ArrowRight') { e.preventDefault(); show(true); } });
+    pop.addEventListener('keydown', e => { if (e.key === 'ArrowLeft') { e.preventDefault(); e.stopPropagation(); wrap._close(); btn.focus(); } });
+    return wrap;
+  }
   for (const def of menus) {
     const btn = el('button', { type: 'button', className: 'menu-btn', textContent: def.label, ariaHasPopup: 'menu', ariaExpanded: 'false' });
     const pop = el('div', { className: 'menu-pop', role: 'menu', hidden: true });
-    const m = { btn, pop, fill() {
-      const items = typeof def.items === 'function' ? def.items() : def.items;
-      pop.replaceChildren(...items.map(it => {
-        if (it === '-') return el('div', { className: 'menu-sep', role: 'separator' });
-        if (it.heading) return el('div', { className: 'menu-head', textContent: it.heading });
-        const mark = it.checked ? el('i', { className: 'ti ti-check' + (it.checked() ? '' : ' off') }) : it.icon ? icon(it.icon) : el('i', { className: 'ti' });
-        const off = !!(it.disabled && it.disabled());
-        return el(it.href ? 'a' : 'button', { className: 'menu-item', role: it.checked ? 'menuitemradio' : 'menuitem', ariaChecked: it.checked ? String(it.checked()) : null, disabled: off,
-          ...(it.href ? { href: it.href } : { type: 'button' }), onclick: () => { closeAll(); if (it.run) it.run(); } }, mark, el('span', { textContent: it.label }), it.hint ? el('small', { className: 'menu-hint', textContent: it.hint }) : null);
-      }));
-    } };
+    const m = { btn, pop, fill: () => render(pop, typeof def.items === 'function' ? def.items() : def.items) };
     pops.push(m);
     btn.addEventListener('click', () => (pop.hidden ? open(m) : closeAll()));
     btn.addEventListener('pointerenter', () => { if (pops.some(x => !x.pop.hidden) && pop.hidden) open(m); });

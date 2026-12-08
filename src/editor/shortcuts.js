@@ -37,7 +37,7 @@ export function initShortcuts(ctx, history, exporter, ws, spacing) {
     if (!(e.metaKey || e.ctrlKey) || e.altKey || e.shiftKey || e.key.toLowerCase() !== 'p') return;
     e.preventDefault();
     /* une fenêtre, l'éditeur de dataviz ou l'aperçu 3D est ouvert : on ne superpose pas l'export */
-    if (!document.querySelector('dialog[open], .ve, .v3d, .ce')) exporter.openExport();
+    if (!document.querySelector('dialog[open], .ve, .v3d, .ce') && !(ws.empty && ws.empty())) exporter.openExport(); // sans document : rien à exporter
   });
   /* Cmd/Ctrl + S : enregistrer dans le navigateur (jamais la page web du navigateur) */
   window.addEventListener('keydown', (e) => {

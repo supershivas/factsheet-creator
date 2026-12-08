@@ -100,6 +100,12 @@ test.describe('interface en anglais : aucun texte français', () => {
     for (let i = 0; i < (await menus.count()); i++) {
       await menus.nth(i).click();
       await c.scan(`menu ${await menus.nth(i).innerText()}`);
+      const subs = page.locator('.menu-pop:not([hidden]) .menu-sub'); // sous-menus (Ouvrir récents, Zoom…)
+      for (let j = 0; j < (await subs.count()); j++) {
+        await subs.nth(j).click();
+        await expect(page.locator('.menu-subpop:not([hidden]) .menu-item').first()).not.toHaveText('…');
+        await c.scan(`menu ${await menus.nth(i).innerText()} › ${await subs.nth(j).innerText()}`);
+      }
       await page.keyboard.press('Escape');
     }
     await page.locator('#app-header button[aria-label="Settings"]').click();
@@ -152,7 +158,7 @@ test.describe('interface en anglais : aucun texte français', () => {
       await page.locator('.menu-pop:not([hidden]) [role=menuitem]', { hasText: item }).first().click();
       await page.waitForTimeout(250);
     };
-    await menu(0, 'Export PDF');
+    await menu(0, 'Export as PDF');
     await expect(page.locator('#exportDlg')).toBeVisible();
     await c.scan('fenêtre d’export');
     await page.locator('#exportCancel').click();

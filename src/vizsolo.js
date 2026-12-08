@@ -162,8 +162,20 @@ export async function listVizProjects() {
 export async function vizProjectsExport() {
   return { schemaVersion: SCHEMA, projects: await listVizProjects() };
 }
+/** Supprime un projet : dans la corbeille (30 jours, accueil) si IndexedDB est là, sinon pour de bon ; renvoie true s'il est dans la corbeille */
 export async function deleteVizProject(id) {
+  if (idbOk)
+    try {
+      if (await store.moveToTrash('viz', id)) return true;
+    } catch (e) {
+      /* corbeille indisponible : suppression définitive */
+    }
   await rawDelete(id);
+  return false;
+}
+/** Remet un projet de la corbeille parmi les projets (nouvel identifiant si le sien a été repris) ; renvoie le projet, ou null */
+export async function restoreVizProject(id) {
+  return store.restoreFromTrash('viz', id, (d) => ({ ...d, id: uid('p') }));
 }
 /** Copie d'un projet (écran d'accueil) : nouvel identifiant, nom suivi de « (copie) », date du jour → le projet copié */
 export async function duplicateVizProject(id) {

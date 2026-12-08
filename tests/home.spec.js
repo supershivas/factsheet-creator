@@ -99,11 +99,105 @@ test('enregistrer dans le navigateur : copie gardée, indicateur remis à zéro,
   await expect(home.locator('h2', { hasText: 'Factsheets kept in this browser' })).toHaveCount(1);
   const cell = home.locator('.fh-cell', { hasText: 'factsheet' });
   await expect(cell).toHaveCount(1);
-  // supprimer la copie
+  // supprimer la copie : elle passe dans la corbeille, sans confirmation
   await cell.hover();
   await cell.locator('.fh-del').click();
-  await page.locator('dialog.modal[open]').getByRole('button', { name: 'Delete' }).click();
+  await expect(page.locator('dialog.modal[open]')).toHaveCount(0);
   await expect(home.locator('.fh-cell')).toHaveCount(0);
+  await expect(home.locator('.fh-cat[data-cat=trash] .fh-count')).toHaveText('1');
+  expect(errors).toEqual([]);
+});
+
+/* Corbeille : une factsheet gardée ou un projet dataviz supprimé y reste 30 jours ; restaurer le remet à sa place, supprimer
+   définitivement l'efface ; ce qui y est depuis plus de 30 jours est effacé à l'ouverture de l'accueil. */
+test('corbeille : restaurer, supprimer définitivement, effacement après 30 jours', async ({ page }) => {
+  const errors = watchErrors(page);
+  await openApp(page, 'default');
+  await page.keyboard.press('Control+s');
+  await page.locator('.fs-tab-x').click();
+  const home = page.locator('.fs-home');
+  const count = (k) => home.locator(`.fh-cat[data-cat=${k}] .fh-count`);
+  await expect(count('saved')).toHaveText('1');
+  // mise à la corbeille, puis restauration
+  const cell = home.locator('.fh-cell').first();
+  await cell.hover();
+  await cell.locator('.fh-del').click();
+  await expect(count('saved')).toHaveText('0');
+  await expect(count('trash')).toHaveText('1');
+  await expect(count('all')).toHaveText('0'); // la corbeille n'est pas dans « Tout »
+  await home.locator('.fh-cat[data-cat=trash]').click();
+  await expect(home.locator('.fh-badge', { hasText: 'Erased in 30 d' })).toHaveCount(1);
+  await home.locator('.fh-card').first().click();
+  await home.locator('.fh-side button.primary', { hasText: 'Restore' }).click();
+  await expect(count('trash')).toHaveText('0');
+  await expect(count('saved')).toHaveText('1');
+  // de nouveau à la corbeille, puis supprimée définitivement
+  await home.locator('.fh-cat[data-cat=saved]').click();
+  await home.locator('.fh-cell').first().hover();
+  await home.locator('.fh-cell').first().locator('.fh-del').click();
+  await home.locator('.fh-cat[data-cat=trash]').click();
+  await home.locator('.fh-card').first().click();
+  await home.locator('.fh-side button.danger').click();
+  await page.locator('dialog.modal[open]').getByRole('button', { name: 'Delete permanently' }).click();
+  await expect(count('trash')).toHaveText('0');
+  await expect(home.locator('.fh-empty')).toHaveText('The trash is empty.');
+  // un élément supprimé il y a 31 jours est effacé à la réouverture de l'accueil
+  await page.evaluate(
+    () =>
+      new Promise((res, rej) => {
+        const r = indexedDB.open('factsheet-creator');
+        r.onsuccess = () => {
+          const tx = r.result.transaction('meta', 'readwrite');
+          const data = { fileId: 'f_old', name: 'Vieille', at: 1, doc: {} };
+          tx.objectStore('meta').put(
+            { schemaVersion: 1, kind: 'sheet', id: 'f_old', name: 'Vieille', deletedAt: Date.now() - 31 * 864e5, data },
+            'trash:sheet:f_old',
+          );
+          tx.objectStore('meta').put(
+            {
+              schemaVersion: 1,
+              kind: 'sheet',
+              id: 'f_new',
+              name: 'Récente',
+              deletedAt: Date.now() - 2 * 864e5,
+              data: { ...data, fileId: 'f_new' },
+            },
+            'trash:sheet:f_new',
+          );
+          tx.oncomplete = () => {
+            r.result.close();
+            res();
+          };
+          tx.onerror = () => rej(tx.error);
+        };
+      }),
+  );
+  await page.reload();
+  await expect(home).toBeVisible();
+  await expect(count('trash')).toHaveText('1');
+  await home.locator('.fh-cat[data-cat=trash]').click();
+  await expect(home.locator('.fh-name')).toHaveText(['Récente']);
+  await expect(home.locator('.fh-badge')).toHaveText(['Erased in 28 d']);
+  expect(errors).toEqual([]);
+});
+
+/* Menus : présents sur l'accueil même sans document ouvert ; ceux qui agissent sur la factsheet le disent */
+test('menus sur l’accueil sans document ouvert', async ({ page }) => {
+  const errors = watchErrors(page);
+  await openApp(page, 'default');
+  await page.locator('.fs-tab-x').click();
+  await expect(page.locator('.fs-home')).toBeVisible();
+  await expect(page.locator('#app-header .menu-btn', { hasText: 'File' })).toBeVisible();
+  await page.locator('.menu-btn', { hasText: 'Edit' }).click();
+  await expect(page.locator('.menu-pop:not([hidden]) .menu-item', { hasText: 'No factsheet open' })).toBeDisabled();
+  await page.keyboard.press('Escape');
+  await expect(page.locator('.fs-home')).toBeVisible(); // Échap ferme le menu, pas l'accueil
+  await page.locator('.menu-btn', { hasText: 'File' }).click();
+  await expect(page.locator('.menu-pop:not([hidden]) .menu-item', { hasText: 'Export as PDF' })).toBeDisabled();
+  await expect(page.locator('.menu-pop:not([hidden]) .menu-item', { hasText: 'Reopen the last' })).toHaveCount(0);
+  await page.locator('.menu-pop:not([hidden]) .menu-item', { hasText: 'New factsheet' }).click();
+  await expect(page.locator('.fs-home')).toHaveCount(0);
+  await expect(page.locator('.fs-tab')).toHaveCount(1);
   expect(errors).toEqual([]);
 });
 
@@ -111,9 +205,10 @@ test('export PDF : préréglages impression et écran', async ({ page }) => {
   const errors = watchErrors(page);
   await openApp(page, 'default');
   await page.locator('.menu-btn', { hasText: 'File' }).click();
-  await page.locator('.menu-pop:not([hidden]) .menu-item', { hasText: 'Export PDF for screen' }).click();
+  await page.locator('.menu-pop:not([hidden]) .menu-item', { hasText: 'Export as PDF' }).click();
   const dlg = page.locator('#exportDlg');
   await expect(dlg).toBeVisible();
+  await dlg.locator('label.opt', { hasText: 'Screen — RGB, 72 dpi' }).locator('input').check();
   await expect(dlg.locator('#exportCustom')).toBeHidden();
   await expect(dlg.locator('#exportFormat')).toBeHidden();
   await expect(dlg.locator('label.opt', { hasText: 'Screen — RGB, 72 dpi' }).locator('input')).toBeChecked();

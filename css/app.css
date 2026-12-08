@@ -892,7 +892,7 @@ dialog.tsd::backdrop{background:transparent}
 @media (hover:hover){.vt-b:hover{background:var(--ui-bg)}}
 .vt-bar[hidden],.vt-ring[hidden]{display:none}
 /* aucun document ouvert (tous les onglets fermés) : ni nom de fichier, ni historique, ni menus du document dans l'en-tête */
-body.fs-empty .app-header > :not(.app-left):not(.app-right),body.fs-empty .app-menus{visibility:hidden}
+body.fs-empty .app-header > :not(.app-left):not(.app-right){visibility:hidden}
 /* grille de données : sélection de lignes / colonnes / bloc pour copier */
 .dg-selrow{width:100%;min-height:28px;border:0;background:none;color:inherit;font:inherit;cursor:pointer;padding:0 4px}
 .dg-selrow.on,.dg-selcol.on,.dg td.dg-sel{background:var(--sel-soft)}
@@ -1043,3 +1043,6 @@ body.dragging .te-grip{cursor:grabbing}
 .pp-btn{white-space:normal;text-align:center}
 .pp-body label,.pp-body .hint{overflow-wrap:anywhere}
 .pp-body .seg{max-width:100%}.pp-body .seg button{min-width:0;overflow:hidden;text-overflow:ellipsis}
+/* corbeille de l'accueil : note et « Vider la corbeille » au-dessus des cartes */
+.fh-trash-head{display:flex;align-items:center;gap:16px;justify-content:space-between;margin:0 0 16px}
+.fh-trash-head .fh-note{margin:0}.fh-trash-head button{display:flex;align-items:center;gap:8px;min-height:40px;flex:none}
