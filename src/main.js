@@ -26,6 +26,9 @@ import { loadWorkspace, createWorkspace } from './editor/workspace.js';
 import { createTabsUi } from './editor/tabs-ui.js';
 import { createClip } from './editor/clip.js';
 import { createHome, homeAtLaunch } from './editor/home.js';
+import { claimWriter, isReadOnly, blocked, setBlockedNotifier } from './writer.js';
+import { createReadOnlyUi } from './editor/readonly-ui.js';
+import { vizUnsaved, vizSettled } from './vizsolo.js';
 
 installErrorLog(); // journal des erreurs non rattrapées (réglages › Diagnostic)
 
@@ -34,12 +37,21 @@ installErrorLog(); // journal des erreurs non rattrapées (réglages › Diagnos
    (preview.js : schedule, preview, shown… ; dnd.js : startColDrag…).
    Plusieurs documents peuvent être ouverts (onglets, editor/workspace.js) : aucun état de document ici. Document, sélection,
    cartes repliées, historique, zoom et filigrane sont ceux de l'onglet actif (`ctx.tab()`), relus à chaque appel.
-   Le démarrage attend la lecture de l'espace de travail (IndexedDB) : `window.FS_READY`, attendu par index.html. */
+   Le démarrage attend la lecture de l'espace de travail (IndexedDB) : `window.FS_READY`, attendu par index.html.
+   Une seule fenêtre écrit (src/writer.js) : le rôle est connu avant la lecture ; en lecture seule, toute modification qui passe
+   malgré l'interface (raccourci, glisser-déposer…) est aussitôt annulée (`refuseEdit`). */
 window.FS_READY = (async () => {
-  const init = await loadWorkspace();
   let ws = null,
     tabsUi = null,
     suppressClick = false;
+  /* une autre fenêtre demande la main : tout enregistrer, sauf modification en cours (fenêtre, éditeur, geste) */
+  await claimWriter(async () => {
+    if (!ws || ws.busy()) return false;
+    await ws.flush();
+    await vizSettled();
+    return true;
+  });
+  const init = await loadWorkspace();
   const tab = () => ws.active();
   const treeEl = document.getElementById('tree'),
     propsEl = document.getElementById('props');
@@ -68,6 +80,13 @@ window.FS_READY = (async () => {
     const top = treeEl.scrollTop;
     buildTree(treeEl, ctx);
     treeEl.scrollTop = top;
+  }
+  /* lecture seule : une modification faite malgré tout revient à l'état enregistré dans l'historique */
+  function refuseEdit() {
+    if (!isReadOnly() || tab().hist.applying) return false;
+    history.goTo(tab().hist.i, true);
+    blocked();
+    return true;
   }
   function drawProps() {
     const top = propsEl.scrollTop;
@@ -111,6 +130,7 @@ window.FS_READY = (async () => {
       return s;
     },
     changed() {
+      if (refuseEdit()) return;
       history.record(true);
       ws.touch();
       ctx.schedule();
@@ -122,6 +142,7 @@ window.FS_READY = (async () => {
     /* Déplacement de contenu : `fn` modifie le document et renvoie le chemin à sélectionner ensuite.
      L'état d'avant est gardé pour « Annuler le déplacement » (jusqu'à la prochaine modification). */
     moved(fn, label = 'Contenu déplacé. Vérifiez le remplissage des pages.', undoLabel = 'Annuler le déplacement') {
+      if (blocked()) return;
       const to = fn();
       tab().sel = to || null;
       ctx.restructure();
@@ -163,6 +184,7 @@ window.FS_READY = (async () => {
         );
     },
     restructure() {
+      if (refuseEdit()) return;
       fixSelection();
       history.record(false);
       ws.touch();
@@ -181,6 +203,7 @@ window.FS_READY = (async () => {
       if (n) n.scrollIntoView({ block: 'nearest' });
     },
     editViz({ col, sub, ci, tab }) {
+      if (blocked()) return;
       const doc = ctx.getDoc(),
         sec = doc.sections.find((x) => x.subs.includes(sub));
       openVizEditor({
@@ -197,7 +220,7 @@ window.FS_READY = (async () => {
     editTable({ col, sub, ci }) {
       const doc = ctx.getDoc(),
         sec = doc.sections.find((x) => x.subs.includes(sub));
-      if (!sec || ws.busy()) return;
+      if (!sec || ws.busy() || blocked()) return;
       openTableEditor({
         col,
         bg: sec.bg,
@@ -219,7 +242,11 @@ window.FS_READY = (async () => {
     getDoc: () => ctx.getDoc(),
     ctx,
     canShow: () =>
-      !hand.on() && !dnd.dragging() && !document.body.classList.contains('ve-open') && !document.body.classList.contains('dragging'),
+      !isReadOnly() &&
+      !hand.on() &&
+      !dnd.dragging() &&
+      !document.body.classList.contains('ve-open') &&
+      !document.body.classList.contains('dragging'),
     select: (path) => ctx.select(path),
   });
   initHandles(ctx, { handOn: hand.on });
@@ -255,6 +282,17 @@ window.FS_READY = (async () => {
   initShortcuts(ctx, history, exporter, ws, spacing);
   const langSel = initLang(ctx);
   declareMenus({ ctx, history, historyUi, preview, spacing, hand, project, exporter, langSel, ws, home });
+  /* mise à jour automatique (js/app-update.js) : jamais de rechargement tant que des modifications ne sont pas écrites */
+  window.FS_UI.unsaved = () => ws.unsaved() || vizUnsaved();
+  setBlockedNotifier((msg) => ctx.note(msg));
+  createReadOnlyUi({
+    onChange: () => {
+      ctx.hover.hide();
+      historyUi.syncCenter();
+      if (tabsUi) tabsUi.render();
+      if (home.isOpen()) home.reload();
+    },
+  });
 
   /* Changement d'onglet : tout ce qui montre le document est redessiné d'après l'onglet actif */
   function showTab() {

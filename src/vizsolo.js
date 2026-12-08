@@ -26,6 +26,7 @@ import { confirmBox } from './dialogs.js';
 import { h, ico } from './render.js';
 import * as store from './wsstore.js';
 import { requestPersist } from './persist.js';
+import { isReadOnly, blocked } from './writer.js';
 import { t } from './i18n.js';
 
 export const SOLO_KEY = 'factsheet-creator-dataviz-v1';
@@ -113,6 +114,7 @@ async function rawAll() {
   return lsRead().sort((a, b) => (b.at || 0) - (a.at || 0));
 }
 async function rawPut(p) {
+  if (isReadOnly()) return; // lecture seule : ni IndexedDB, ni repli localStorage
   if (idbOk)
     try {
       return await store.putVizProject(JSON.parse(JSON.stringify(p)));
@@ -123,6 +125,7 @@ async function rawPut(p) {
   lsWrite([p, ...lsRead().filter((x) => x.id !== p.id)]);
 }
 async function rawDelete(id) {
+  if (isReadOnly()) return;
   if (idbOk)
     try {
       return await store.deleteVizProject(id);
@@ -135,6 +138,8 @@ async function rawDelete(id) {
 /** Tous les projets, du plus récent au plus ancien (migrés) ; l'ancienne dataviz seule devient un projet au premier appel */
 export async function listVizProjects() {
   let all = await rawAll();
+  /* lecture seule (une autre fenêtre écrit, src/writer.js) : ni reprise de la copie de secours, ni migration — rien n'est écrit */
+  if (isReadOnly()) return all.map(migrateProject).filter(Boolean);
   /* copie de secours laissée par un rechargement avant la fin de l'écriture */
   try {
     const pend = JSON.parse(localStorage.getItem(PENDING_KEY) || 'null');
@@ -178,6 +183,7 @@ export async function vizProjectsExport() {
     (nouvel identifiant, nom suivi de « (importé) »), rien n'est écrasé. Renvoie le nombre de projets importés */
 export async function importVizProjects(list) {
   if (!Array.isArray(list)) return 0;
+  if (isReadOnly()) throw new Error('readonly');
   const have = new Set((await listVizProjects()).map((x) => x.id));
   let n = 0;
   for (const raw of list) {
@@ -195,6 +201,7 @@ export async function importVizProjects(list) {
 }
 /** Supprime un projet : dans la corbeille (30 jours, accueil) si IndexedDB est là, sinon pour de bon ; renvoie true s'il est dans la corbeille */
 export async function deleteVizProject(id) {
+  if (blocked()) return false;
   if (idbOk)
     try {
       if (await store.moveToTrash('viz', id)) return true;
@@ -207,10 +214,12 @@ export async function deleteVizProject(id) {
 }
 /** Remet un projet de la corbeille parmi les projets (nouvel identifiant si le sien a été repris) ; renvoie le projet, ou null */
 export async function restoreVizProject(id) {
+  if (blocked()) return null;
   return store.restoreFromTrash('viz', id, (d) => ({ ...d, id: uid('p') }));
 }
 /** Copie d'un projet (écran d'accueil) : nouvel identifiant, nom suivi de « (copie) », date du jour → le projet copié */
 export async function duplicateVizProject(id) {
+  if (blocked()) return null;
   const src = (await listVizProjects()).find((x) => x.id === id);
   if (!src) return null;
   const p = { ...JSON.parse(JSON.stringify(src)), id: uid('p'), name: `${src.name} (${t('copie')})`, at: Date.now() };
@@ -288,12 +297,18 @@ const itemStem =
     '_' +
     stamp();
 
+/** un projet ouvert a des modifications pas encore écrites (la mise à jour automatique attend) */
+export const vizUnsaved = () => !!((session && session.dirty) || writing);
+/** dernière écriture d'un projet terminée (avant de rendre la main à une autre fenêtre) */
+export const vizSettled = () => lastWrite;
+let lastWrite = Promise.resolve();
+
 /* ---------- Session ouverte ---------- */
 let session = null; // { ctx, p, ed, timer, switching }
 /* projet dont la dernière écriture IndexedDB n'est pas finie : une fermeture de page à ce moment la perdrait, `stash` le recopie */
 let writing = null;
 function flush() {
-  if (!session) return;
+  if (!session || isReadOnly()) return;
   clearTimeout(session.timer);
   session.timer = 0;
   const p = session.p;
@@ -301,7 +316,7 @@ function flush() {
   session.dirty = false;
   writing = p;
   const at = p.at;
-  return rawPut(p).then(() => {
+  const w = rawPut(p).then(() => {
     if (writing !== p || p.at !== at) return; // modifié depuis : une autre écriture suit
     writing = null;
     try {
@@ -310,6 +325,8 @@ function flush() {
       /* copie de secours non retirée (voulu : stockage bloqué) */
     }
   });
+  lastWrite = w.catch(() => {}); // échec déjà signalé par rawPut
+  return w;
 }
 const touch = (now = false) => {
   if (!session) return;
@@ -322,6 +339,7 @@ const touch = (now = false) => {
    localStorage ; `listVizProjects` la reprend si elle est plus récente que la base (puis l'efface). */
 const PENDING_KEY = 'factsheet-creator-dataviz-pending';
 const stash = () => {
+  if (isReadOnly()) return;
   const p = session && session.dirty ? session.p : writing;
   if (!p) return;
   try {
@@ -336,7 +354,7 @@ document.addEventListener('visibilitychange', () => document.visibilityState ===
 
 /** Ouvre un projet (`id`), ou un nouveau projet (sans `id`) ; `item` = dataviz à afficher (sinon la dernière ouverte) */
 export async function openVizProject(ctx, id = null, { item } = {}) {
-  if (document.querySelector('.ve')) return;
+  if (document.querySelector('.ve') || blocked()) return; // lecture seule : un projet ouvert s'enregistre à chaque modification
   let p = null;
   if (id) p = (await listVizProjects()).find((x) => x.id === id) || null;
   let fresh = false;

@@ -1,6 +1,6 @@
 /* Coque commune : en-tête, réglages (version, changelog, export JSON), mise à jour automatique, toast.
    Chargé en module par chaque page. `sub` est le nom de la rubrique affiché après « Factsheet creator » (Atelier). */
-import { startUpdateCheck, loadVersion, loadChangelog, downloadJSON } from './app-update.js';
+import { startUpdateCheck, isBusyDefault, loadVersion, loadChangelog, downloadJSON } from './app-update.js';
 import { alertModal } from './dialog.js';
 import { ERR_KEY, installErrorLog, readErrors, clearErrors, quiet } from './errlog.js';
 
@@ -186,7 +186,7 @@ function buildMenus(menus) {
   return nav;
 }
 
-export function initShell({ sub = '', homeUrl = new URL('./', ROOT).href, menus = [], center = null, settingsExtra: extra = [], exportData: extraData = null, importData: importFn = null } = {}) {
+export function initShell({ sub = '', homeUrl = new URL('./', ROOT).href, menus = [], center = null, settingsExtra: extra = [], exportData: extraData = null, importData: importFn = null, unsaved = null } = {}) {
   installErrorLog();
   settingsExtra = extra;
   exportExtra = extraData;
@@ -219,5 +219,6 @@ export function initShell({ sub = '', homeUrl = new URL('./', ROOT).href, menus 
     host.after(banner);
   }
 
-  startUpdateCheck({ versionUrl: VERSION_URL, onUpdated: v => toast(`Mis à jour en v${v}`) });
+  /* `unsaved()` (fournie par la page) : des modifications pas encore écrites ; la mise à jour attend qu'elles le soient */
+  startUpdateCheck({ versionUrl: VERSION_URL, isBusy: () => isBusyDefault() || !!(unsaved && unsaved()), onUpdated: v => toast(`Mis à jour en v${v}`) });
 }

@@ -1048,3 +1048,15 @@ body.dragging .te-grip{cursor:grabbing}
 .fh-full{display:flex;align-items:center;gap:12px;margin:0 0 16px;padding:10px 14px;border:1px solid var(--danger);border-radius:var(--radius-md);color:var(--danger)}
 .fh-full p{margin:0;flex:1;min-width:0;font-size:var(--fs-sm)}.fh-full .ti{font-size:var(--fs-xl);flex:none}.fh-full button{display:flex;align-items:center;gap:8px;min-height:40px;flex:none}
 .fh-trash-head .fh-note{margin:0}.fh-trash-head button{display:flex;align-items:center;gap:8px;min-height:40px;flex:none}
+/* Fenêtre en lecture seule (une autre fenêtre écrit : src/writer.js, editor/readonly-ui.js) : bandeau fixe (la taille de #stage
+   ne change pas), au-dessus de l'accueil et sous les toasts ; contrôles du panneau de droite grisés, gestes de modification masqués */
+.fs-ro-bar{position:fixed;left:50%;bottom:14px;transform:translateX(-50%);z-index:65;display:flex;align-items:center;gap:12px;max-width:calc(100vw - 28px);padding:6px 6px 6px 14px;background:var(--ui-panel);color:var(--ui-ink);border:1px solid var(--ui-line);border-radius:var(--radius-lg);box-shadow:var(--shadow-pop);font-size:var(--fs-md)}
+.fs-ro-bar[hidden]{display:none}
+.fs-ro-bar>.ti{color:var(--ui-mute);font-size:var(--fs-lg)}
+.fs-ro-text{min-width:0}
+.fs-ro-bar button{display:inline-flex;align-items:center;gap:6px;flex:none;min-height:44px}
+body.fs-ro .props :is(input,select,textarea,button,[contenteditable],label){pointer-events:none}
+body.fs-ro .props .pp-body,body.fs-ro .props .f{opacity:.6}
+body.fs-ro :is(.fs-tab-add,.fs-tab-x,.hv-add,.hv-grip,.fh-cell-acts){display:none!important}
+body.fs-ro .fh-acts button{opacity:.5}
+@media print{.fs-ro-bar{display:none!important}}

@@ -7,6 +7,7 @@ import { docImages, uid } from './state.js';
 import { readActiveDoc, writeActiveDoc, openInNewTab } from './wsstore.js';
 import { REPO, getToken, setToken, checkAccess, listDir, readText, commitFiles, textToBase64, splitDataUrl, assetName } from './github.js';
 import { confirmBox } from './dialogs.js';
+import { asWriter } from './writer.js';
 
 installErrorLog(); // journal des erreurs non rattrapées (réglages › Diagnostic)
 
@@ -15,6 +16,16 @@ let doc = null;
 const loadDoc = () => readActiveDoc();
 const reloadDoc = async () => { doc = await loadDoc(); };
 const isLocal = x => /^data:/.test(x.get());
+/* une seule fenêtre écrit (src/writer.js) : l'écriture du document actif prend le verrou de l'éditeur ; s'il est ouvert, on lui
+   demande la main (il enregistre tout et passe en lecture seule, « Travailler ici » l'y ramène avec ces changements) */
+const asEditorWriter = fn => asWriter(fn, {
+  confirm: () => confirmBox(t('Factsheet creator est ouvert dans une autre fenêtre. Y enregistrer tout et le passer en lecture seule pour écrire ici ?'), { ok: t('Continuer') }),
+  messages: {
+    cancelled: t('Annulé : rien n’a été écrit.'),
+    busy: t('L’éditeur a une modification en cours (fenêtre ou éditeur ouvert). Terminez-la, puis réessayez.'),
+    timeout: t('L’éditeur ne répond pas. Affichez sa fenêtre un instant, puis réessayez.'),
+  },
+});
 
 const el = (tag, props = {}, ...kids) => {
   const e = document.createElement(tag);
@@ -76,9 +87,11 @@ async function publishImages() {
     await commitFiles(fresh.map(([d, n]) => ({ path: `assets/others/${n}`, base64: splitDataUrl(d).base64 })), `Publie ${fresh.length} image${fresh.length > 1 ? 's' : ''} depuis l’Atelier`);
   }
   await waitLive([...names.values()]);
-  const doc2 = await loadDoc();                // relu : l'éditeur a pu enregistrer entre-temps
-  docImages(doc2).filter(isLocal).forEach(r => { const n = names.get(r.get()); if (n) r.set('assets/others/' + n); });
-  await writeActiveDoc(doc2);
+  await asEditorWriter(async () => {
+    const doc2 = await loadDoc();              // relu, verrou tenu : l'éditeur a pu enregistrer entre-temps
+    docImages(doc2).filter(isLocal).forEach(r => { const n = names.get(r.get()); if (n) r.set('assets/others/' + n); });
+    await writeActiveDoc(doc2);
+  });
   say(`${t('Publié')} : ${names.size} ${t('image(s)')}`, 'ok');
 }
 
@@ -94,7 +107,7 @@ async function publishProject(name) {
 async function openProject(p) {
   const doc = JSON.parse(await readText(p.path));
   if (!Array.isArray(doc.sections)) throw new Error(t('Fichier de projet invalide.'));
-  await openInNewTab(doc, uid('t')); location.href = 'index.html';
+  await asEditorWriter(() => openInNewTab(doc, uid('t'))); location.href = 'index.html';
 }
 
 /* ---------- Interface ---------- */

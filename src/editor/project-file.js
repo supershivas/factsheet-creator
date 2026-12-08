@@ -1,4 +1,5 @@
 import { blankDoc } from '../state.js';
+import { blocked } from '../writer.js';
 import { h } from '../render.js';
 import { t } from '../i18n.js';
 import { alertBox } from '../dialogs.js';
@@ -39,5 +40,5 @@ export function createProjectFile(ctx, fileStem) {
       alertBox(t('Fichier de projet invalide.'));
     }
   });
-  return { newBlank, save, open: () => file.click() };
+  return { newBlank, save, open: () => !blocked() && file.click() }; // lecture seule : on ne choisit même pas le fichier
 }

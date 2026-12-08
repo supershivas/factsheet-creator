@@ -14,8 +14,12 @@
 
    La clé `factsheet-creator-v1` du localStorage reste le miroir du document de l'onglet actif (Atelier, ancienne version de l'app,
    repli sans IndexedDB). `legacySig` est l'empreinte du dernier miroir écrit : si la clé a changé hors de l'éditeur,
-   l'onglet actif l'adopte au lancement. Toute lecture d'un document passe par `migrate` (appelant). */
+   l'onglet actif l'adopte au lancement. Toute lecture d'un document passe par `migrate` (appelant).
+
+   Fenêtre en lecture seule (une autre fenêtre de l'app écrit, src/writer.js) : toute écriture est refusée ici (`writable`), le
+   miroir n'est ni écrit ni retiré. L'interface bloque les gestes avant : une erreur `readonly` dans le journal signale un oubli. */
 import { quiet } from '../js/errlog.js';
+import { isReadOnly } from './writer.js';
 
 export const DB_NAME = 'factsheet-creator';
 export const LEGACY_KEY = 'factsheet-creator-v1';
@@ -34,6 +38,11 @@ export function sig(s) {
     h = Math.imul(h, 0x01000193);
   }
   return s.length.toString(36) + '.' + (h >>> 0).toString(36);
+}
+
+/** refuse d'écrire dans une fenêtre en lecture seule */
+function writable() {
+  if (isReadOnly()) throw Object.assign(new Error('readonly'), { readOnly: true });
 }
 
 const req = (r) =>
@@ -104,6 +113,7 @@ export async function readWorkspace() {
 
 /** Écrit des onglets, en retire d'autres et met à jour `meta`, en une transaction */
 export async function writeWorkspace({ put = [], remove = [], meta }) {
+  writable();
   const db = await openDb();
   const tx = db.transaction(['meta', 'tabs'], 'readwrite');
   const ts = tx.objectStore('tabs');
@@ -122,6 +132,7 @@ export async function readRecents() {
 /** Ajoute ou met à jour une factsheet gardée dans ce navigateur (copie locale) ; aucune n'est évincée : elles ne disparaissent
     que supprimées à la main sur l'accueil. `saved` (ancien drapeau « Enregistrés ») est gardé tel quel. Renvoie la liste à jour, la plus récente d'abord. */
 export async function pushRecent(entry) {
+  writable();
   const db = await openDb();
   const tx = db.transaction('recents', 'readwrite'),
     st = tx.objectStore('recents');
@@ -134,6 +145,7 @@ export async function pushRecent(entry) {
 }
 /** Supprime une copie locale (fichier récent ou enregistré dans le navigateur) */
 export async function deleteRecent(fileId) {
+  writable();
   const db = await openDb();
   const tx = db.transaction('recents', 'readwrite');
   tx.objectStore('recents').delete(fileId);
@@ -144,6 +156,7 @@ export async function readRecent(fileId) {
   return req(db.transaction('recents').objectStore('recents').get(fileId));
 }
 export async function clearRecents() {
+  writable();
   const db = await openDb();
   const tx = db.transaction('recents', 'readwrite');
   tx.objectStore('recents').clear();
@@ -157,12 +170,14 @@ export async function readVizProjects() {
   return all.sort((a, b) => (b.at || 0) - (a.at || 0));
 }
 export async function putVizProject(p) {
+  writable();
   const db = await openDb();
   const tx = db.transaction('vizprojects', 'readwrite');
   tx.objectStore('vizprojects').put(p);
   await done(tx);
 }
 export async function deleteVizProject(id) {
+  writable();
   const db = await openDb();
   const tx = db.transaction('vizprojects', 'readwrite');
   tx.objectStore('vizprojects').delete(id);
@@ -177,6 +192,7 @@ const trashKey = (kind, id) => TRASH + kind + ':' + id;
 const trashRange = () => IDBKeyRange.bound(TRASH, TRASH + '\uffff');
 /** Met dans la corbeille une factsheet gardée (`sheet`, clé `fileId`) ou un projet dataviz (`viz`), en une transaction ; false si absent */
 export async function moveToTrash(kind, id) {
+  writable();
   const name = TRASH_STORE[kind],
     db = await openDb();
   const tx = db.transaction([name, 'meta'], 'readwrite'),
@@ -198,6 +214,7 @@ export async function readTrash() {
 /** Remet un élément à sa place ; si un autre a repris son identifiant entre-temps (fichier rouvert), `renew(data)` en fait une copie
     à part. Renvoie l'enregistrement remis, ou null */
 export async function restoreFromTrash(kind, id, renew) {
+  writable();
   const name = TRASH_STORE[kind],
     db = await openDb();
   const tx = db.transaction([name, 'meta'], 'readwrite'),
@@ -214,6 +231,7 @@ export async function restoreFromTrash(kind, id, renew) {
 }
 /** Supprime définitivement un élément de la corbeille */
 export async function deleteFromTrash(kind, id) {
+  writable();
   const db = await openDb();
   const tx = db.transaction('meta', 'readwrite');
   tx.objectStore('meta').delete(trashKey(kind, id));
@@ -221,6 +239,7 @@ export async function deleteFromTrash(kind, id) {
 }
 /** Vide la corbeille, ou seulement ce qui y est depuis plus de `days` jours ; renvoie le nombre d'éléments supprimés */
 export async function purgeTrash(days = null) {
+  writable();
   const db = await openDb();
   const tx = db.transaction('meta', 'readwrite'),
     meta = tx.objectStore('meta');
@@ -241,6 +260,7 @@ export async function purgeTrash(days = null) {
 /* ---------- Miroir localStorage du document actif ---------- */
 /** Écrit le miroir ; en cas d'échec (stockage plein) le retire pour qu'il ne reste jamais une copie périmée. Renvoie { ok, sig } */
 export function writeMirror(doc) {
+  if (isReadOnly()) return { ok: true, sig: null }; // lecture seule : le miroir appartient à la fenêtre qui écrit
   try {
     const s = JSON.stringify(doc);
     localStorage.setItem(LEGACY_KEY, s);

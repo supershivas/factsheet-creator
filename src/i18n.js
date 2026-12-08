@@ -297,6 +297,26 @@ const EN = {
   'Fermer l’onglet': 'Close tab',
   'Modifié depuis le dernier export': 'Modified since last export',
   'Brouillon enregistré': 'Draft saved',
+  /* une seule fenêtre écrit (src/writer.js) */
+  'Lecture seule : Factsheet creator est ouvert dans une autre fenêtre.': 'Read-only: Factsheet creator is open in another window.',
+  'Lecture seule (ouvert dans une autre fenêtre)': 'Read-only (open in another window)',
+  'Factsheet creator est ouvert dans une autre fenêtre — modifications désactivées':
+    'Factsheet creator is open in another window — editing disabled',
+  'L’autre fenêtre de Factsheet creator a été fermée — modifications désactivées ici':
+    'The other Factsheet creator window was closed — editing disabled here',
+  'Travailler ici': 'Work here',
+  'L’autre fenêtre a une modification en cours (fenêtre ou éditeur ouvert). Terminez-la, puis réessayez.':
+    'The other window has an edit in progress (dialog or editor open). Finish it, then try again.',
+  'L’autre fenêtre ne répond pas. Affichez-la un instant, puis réessayez.':
+    'The other window is not responding. Bring it up for a moment, then try again.',
+  'Factsheet creator est ouvert dans une autre fenêtre. Y enregistrer tout et le passer en lecture seule pour écrire ici ?':
+    'Factsheet creator is open in another window. Save everything there and make it read-only so this page can write?',
+  Continuer: 'Continue',
+  'Annulé : rien n’a été écrit.': 'Cancelled: nothing was written.',
+  'L’éditeur a une modification en cours (fenêtre ou éditeur ouvert). Terminez-la, puis réessayez.':
+    'The editor has an edit in progress (dialog or editor open). Finish it, then try again.',
+  'L’éditeur ne répond pas. Affichez sa fenêtre un instant, puis réessayez.':
+    'The editor is not responding. Bring its window up for a moment, then try again.',
   'Brouillon non enregistré : stockage du navigateur plein': 'Draft not saved: browser storage full',
   'Brouillon du document actif seulement (IndexedDB indisponible)': 'Draft of the active document only (IndexedDB unavailable)',
   'Les brouillons restent dans ce navigateur. Fichier › Enregistrer, ou Fichier › Télécharger le fichier (.json) pour garder une copie ailleurs.':

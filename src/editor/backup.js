@@ -6,6 +6,7 @@
      identifiant déjà présent devient une copie « (importé) ». Les préférences du localStorage ne sont pas réimportées ;
    - section « Stockage » des réglages : espace utilisé, stockage persistant ou non (src/persist.js). */
 import { quiet } from '../../js/errlog.js';
+import { isReadOnly, BLOCKED } from '../writer.js';
 import { h } from '../render.js';
 import { t, getLang } from '../i18n.js';
 import { alertBox } from '../dialogs.js';
@@ -60,6 +61,11 @@ export function createBackup(ctx) {
   }
 
   async function importData(data) {
+    /* lecture seule (une autre fenêtre écrit, src/writer.js) : rien n'est importé ici */
+    if (isReadOnly()) {
+      await alertBox(t(BLOCKED));
+      return { sheets: 0, projects: 0 };
+    }
     const sheets = sheetsOf(data),
       projects = projectsOf(data);
     if (!sheets.length && !projects.length) {

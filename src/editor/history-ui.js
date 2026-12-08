@@ -1,6 +1,7 @@
 import { h, ico } from '../render.js';
 import { t } from '../i18n.js';
 import { MAC, MOD } from './keys.js';
+import { isReadOnly } from '../writer.js';
 
 /* Historique : interface. Annuler / rétablir et nom du fichier au centre de l'en-tête, panneau « Historique des modifications »
    (un clic revient à ce pas) et petit message en bas à gauche après un déplacement / une suppression.
@@ -56,8 +57,10 @@ export function createHistoryUi(ctx, history, { onSync }) {
   };
   const centerEl = h('div', { class: 'fs-center' }, undoBtn, redoBtn, histBtn, nameIn);
   function syncCenter() {
-    undoBtn.disabled = !history.canUndo();
-    redoBtn.disabled = !history.canRedo();
+    const ro = isReadOnly(); // une autre fenêtre écrit (src/writer.js) : ni annuler, ni renommer
+    undoBtn.disabled = ro || !history.canUndo();
+    redoBtn.disabled = ro || !history.canRedo();
+    nameIn.readOnly = ro;
     if (document.activeElement !== nameIn) nameIn.value = ctx.getDoc().name || '';
     fitName();
     if (histPop) drawHistory();

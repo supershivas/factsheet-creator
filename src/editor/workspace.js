@@ -5,6 +5,7 @@ import { confirmBox, alertBox } from '../dialogs.js';
 import * as store from '../wsstore.js';
 import { newHistState } from './history.js';
 import { requestPersist } from '../persist.js';
+import { isReadOnly, blocked } from '../writer.js';
 
 /* ---------- Espace de travail : plusieurs documents ouverts, un par onglet ----------
    Un onglet = { id, doc, sel, collapsed, hist, view: { zoom, spacing, sx, sy }, cleanSnap, dirtyInit }.
@@ -17,7 +18,9 @@ import { requestPersist } from '../persist.js';
    il n'est ni affiché, ni enregistré, ni exporté, et l'accueil reste ouvert par-dessus (`ws.empty()`). Ouvrir ou créer un document le retire.
    Les modules de l'éditeur ne gardent aucune référence au document : ils lisent `ctx.getDoc()` / `ctx.tab()` à chaque appel.
    Brouillons : chaque modification écrit le document dans IndexedDB (src/wsstore.js, anti-rebond `SAVE_DELAY`) et le miroir
-   `factsheet-creator-v1` (document actif). Sans IndexedDB : onglets en mémoire, seul le document actif est gardé (miroir). */
+   `factsheet-creator-v1` (document actif). Sans IndexedDB : onglets en mémoire, seul le document actif est gardé (miroir).
+   Fenêtre en lecture seule (une autre fenêtre écrit, src/writer.js) : rien n'est écrit (ni brouillon, ni miroir, ni copie locale) ;
+   on peut passer d'un onglet à l'autre, mais ni en ouvrir, ni en fermer, ni enregistrer. */
 
 const SAVE_DELAY = 300;
 
@@ -88,6 +91,7 @@ export function createWorkspace(ctx, init, { onSwitch, onStatus, onEmpty }) {
   let activeId = null,
     legacySig = null,
     timer = 0,
+    writing = 0, // écritures IndexedDB en cours
     lastError = false,
     recents = [],
     recentsOk = init.persistent;
@@ -161,12 +165,13 @@ export function createWorkspace(ctx, init, { onSwitch, onStatus, onEmpty }) {
   async function flush(removed = []) {
     clearTimeout(timer);
     timer = 0;
-    if (!init.persistent) return;
+    if (!init.persistent || isReadOnly()) return;
     const put = [...pending]
       .map(get)
       .filter((x) => x && !x.ghost)
       .map(tabRecord);
     pending.clear();
+    writing++;
     try {
       await store.writeWorkspace({ put, remove: removed, meta: metaRecord() });
       setOk(true);
@@ -174,6 +179,8 @@ export function createWorkspace(ctx, init, { onSwitch, onStatus, onEmpty }) {
       quiet(e, 'workspace:write');
       put.forEach((r) => pending.add(r.id)); // on réessaiera à la prochaine modification
       setOk(false);
+    } finally {
+      writing--;
     }
   }
   const later = () => {
@@ -182,7 +189,7 @@ export function createWorkspace(ctx, init, { onSwitch, onStatus, onEmpty }) {
   };
   /* miroir du document actif : écrit tout de suite (comme avant les onglets) */
   function mirror() {
-    if (active().ghost) return; // aucun document ouvert : le miroir garde le dernier
+    if (active().ghost || isReadOnly()) return; // aucun document ouvert : le miroir garde le dernier ; lecture seule : pas le nôtre
     const m = store.writeMirror(active().doc);
     legacySig = m.sig;
     if (!init.persistent) setOk(m.ok);
@@ -218,8 +225,11 @@ export function createWorkspace(ctx, init, { onSwitch, onStatus, onEmpty }) {
     nameOf,
     isDirty,
     flush,
+    /** des modifications ne sont pas encore écrites (anti-rebond, écriture en cours) : la mise à jour automatique attend */
+    unsaved: () => !isReadOnly() && init.persistent && (!!timer || pending.size > 0 || writing > 0),
     /** l'onglet actif a changé de document : miroir + brouillon (anti-rebond) */
     touch(tab = active()) {
+      if (isReadOnly()) return onStatus();
       if (tab === active()) mirror();
       pending.add(tab.id);
       later();
@@ -251,7 +261,7 @@ export function createWorkspace(ctx, init, { onSwitch, onStatus, onEmpty }) {
     },
     /** nouvel onglet (document neuf ou ouvert) ; `clean` : pas « modifié » au départ */
     add(doc, { clean = true } = {}) {
-      if (ws.busy()) return null;
+      if (ws.busy() || blocked()) return null;
       const tab = makeTab(uid('t'), doc, { dirty: !clean });
       const prev = active(),
         i = tabs.indexOf(prev);
@@ -266,7 +276,7 @@ export function createWorkspace(ctx, init, { onSwitch, onStatus, onEmpty }) {
         confirmation seulement si cette copie échoue et que l'onglet est modifié. Le dernier onglet fermé laisse place à l'accueil (onglet fantôme) */
     async close(id = activeId) {
       const tab = get(id);
-      if (!tab || tab.ghost || ws.busy()) return false;
+      if (!tab || tab.ghost || ws.busy() || blocked()) return false;
       const kept = await ws.remember(tab.doc, { saved: true });
       if (
         !kept &&
@@ -309,6 +319,7 @@ export function createWorkspace(ctx, init, { onSwitch, onStatus, onEmpty }) {
           ws.remember(doc);
           return;
         }
+        if (blocked()) return;
         if (
           !(await confirmBox(
             t('Ce fichier est déjà ouvert dans un onglet, avec un contenu différent. Ouvrir aussi cette version dans un nouvel onglet ?'),
@@ -336,7 +347,7 @@ export function createWorkspace(ctx, init, { onSwitch, onStatus, onEmpty }) {
     },
     /** copie locale du document (fichiers récents) ; `saved` : « Enregistrer dans le navigateur », jamais évincée de la liste */
     async remember(doc, { saved } = {}) {
-      if (!recentsOk) return false;
+      if (!recentsOk || isReadOnly()) return false;
       try {
         const entry = { fileId: doc.fileId, name: String(doc.name || '').trim(), at: Date.now(), doc: JSON.parse(JSON.stringify(doc)) };
         if (saved) {
@@ -353,6 +364,7 @@ export function createWorkspace(ctx, init, { onSwitch, onStatus, onEmpty }) {
     },
     /** « Enregistrer dans le navigateur » : copie gardée dans ce navigateur (sans fichier .json) ; l'indicateur « modifié » repart de zéro */
     async saveLocal() {
+      if (blocked()) return false;
       const tab = active();
       if (!recentsOk || !(await ws.remember(tab.doc, { saved: true }))) {
         alertBox(t('Impossible d’enregistrer dans ce navigateur (stockage indisponible ou plein). Enregistrez un fichier (.json).'));
@@ -368,6 +380,7 @@ export function createWorkspace(ctx, init, { onSwitch, onStatus, onEmpty }) {
     },
     /** met une factsheet gardée dans la corbeille (30 jours) ; true si c'est fait */
     async deleteRecent(fileId) {
+      if (blocked()) return false;
       try {
         await store.moveToTrash('sheet', fileId);
         recents = recents.filter((r) => r.fileId !== fileId);
@@ -379,6 +392,7 @@ export function createWorkspace(ctx, init, { onSwitch, onStatus, onEmpty }) {
     },
     /** remet une factsheet de la corbeille parmi les factsheets gardées (copie à part si son fichier a été rouvert entre-temps) */
     async restoreRecent(fileId) {
+      if (blocked()) return null;
       const r = await store.restoreFromTrash('sheet', fileId, (data) => {
         const fid = uid('f');
         return { ...data, fileId: fid, doc: { ...data.doc, fileId: fid }, at: Date.now() };
@@ -400,6 +414,7 @@ export function createWorkspace(ctx, init, { onSwitch, onStatus, onEmpty }) {
       await ws.openDoc(r.doc);
     },
     async clearRecents() {
+      if (blocked()) return;
       try {
         await store.clearRecents();
         recents = [];
@@ -410,6 +425,7 @@ export function createWorkspace(ctx, init, { onSwitch, onStatus, onEmpty }) {
 
     /** état affiché dans la barre d'onglets */
     status() {
+      if (isReadOnly()) return { kind: 'readonly', dirty: isDirty(active()) };
       if (!init.persistent) return { kind: storage.ok ? 'local' : 'error', dirty: isDirty(active()) };
       return { kind: lastError ? 'error' : 'saved', dirty: isDirty(active()) };
     },
@@ -428,6 +444,7 @@ export function createWorkspace(ctx, init, { onSwitch, onStatus, onEmpty }) {
         lève une erreur si ce navigateur ne peut pas garder de copie */
     async importSheets(list) {
       if (!list.length) return 0;
+      if (isReadOnly()) throw new Error('readonly');
       if (!recentsOk) throw new Error('stockage');
       const have = new Set([...(await store.readRecents()).map((r) => r.fileId), ...real().map((x) => x.doc.fileId)]);
       let n = 0;

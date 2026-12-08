@@ -4,6 +4,7 @@ import { PAGE, cssVars, applyVars, paletteOf, textSetFor } from '../tokens.js';
 import { renderCtx } from '../renderctx.js';
 import { migrate, uid } from '../state.js';
 import { readRecent, readTrash, purgeTrash, deleteFromTrash, TRASH_DAYS } from '../wsstore.js';
+import { isReadOnly, blocked } from '../writer.js';
 import { storageInfo, FULL_RATIO } from '../persist.js';
 import { openVizProject, listVizProjects, deleteVizProject, duplicateVizProject, restoreVizProject, migrateProject } from '../vizsolo.js';
 import { renderItem, itemColClass, itemTextType, layoutItems } from '../projitem.js';
@@ -317,6 +318,8 @@ export function createHome({ ctx, ws, project }) {
         };
       }),
     );
+    /* lecture seule (une autre fenêtre écrit) : ni copie, ni suppression ; ouvrir reste permis pour un onglet déjà ouvert */
+    if (isReadOnly()) out.forEach((e) => Object.assign(e, { dup: null, del: null }));
     return out;
   }
   const trashed = (name) => ctx.note(t('« {} » est dans la corbeille ({} jours).').replace('{}', name).replace('{}', TRASH_DAYS));
@@ -329,7 +332,7 @@ export function createHome({ ctx, ws, project }) {
       projects = [];
     }
     try {
-      await purgeTrash(TRASH_DAYS);
+      if (!isReadOnly()) await purgeTrash(TRASH_DAYS);
       trash = await readTrash();
       trashOk = true;
     } catch (e) {
@@ -344,6 +347,7 @@ export function createHome({ ctx, ws, project }) {
     if (root) build();
   }
   async function emptyTrash() {
+    if (blocked()) return;
     if (
       !trash.length ||
       !(await confirmBox(t('Vider la corbeille ? Les {} éléments seront supprimés définitivement.').replace('{}', trash.length), {

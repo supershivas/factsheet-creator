@@ -89,11 +89,13 @@ export function createTabsUi(ws, host, { onHome } = {}) {
   function renderStatus() {
     const s = ws.status();
     const [icon, text] =
-      s.kind === 'error'
-        ? ['alert-triangle', t('Brouillon non enregistré : stockage du navigateur plein')]
-        : s.kind === 'local'
-          ? ['device-floppy', t('Brouillon du document actif seulement (IndexedDB indisponible)')]
-          : ['cloud-check', t('Brouillon enregistré')];
+      s.kind === 'readonly'
+        ? ['lock', t('Lecture seule (ouvert dans une autre fenêtre)')]
+        : s.kind === 'error'
+          ? ['alert-triangle', t('Brouillon non enregistré : stockage du navigateur plein')]
+          : s.kind === 'local'
+            ? ['device-floppy', t('Brouillon du document actif seulement (IndexedDB indisponible)')]
+            : ['cloud-check', t('Brouillon enregistré')];
     statusIco.className = 'ti ti-' + icon;
     status.classList.toggle('err', s.kind === 'error');
     statusTxt.textContent = s.dirty ? `${text} · ${t('Modifié depuis le dernier export')}` : text;

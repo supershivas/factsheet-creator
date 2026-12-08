@@ -1,5 +1,6 @@
 import { migrate } from '../state.js';
 import { t } from '../i18n.js';
+import { isReadOnly, blocked } from '../writer.js';
 
 /* ---------- Historique (annuler / rétablir) : moteur, un historique par onglet ----------
    Un instantané du document après chaque modification ; la frappe est regroupée (1 s). Les images en data URL sont
@@ -164,7 +165,9 @@ export function createHistory(ctx) {
     HIST.burst = !!burst;
     api.onChange();
   };
-  api.goTo = (i) => {
+  /* `force` : rétablir l'état courant (lecture seule, main.js) ; sinon annuler / rétablir est refusé en lecture seule */
+  api.goTo = (i, force) => {
+    if (!force && isReadOnly()) return void blocked();
     const HIST = S();
     if (i < 0 || i >= HIST.stack.length) return;
     HIST.i = i;

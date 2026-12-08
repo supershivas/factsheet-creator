@@ -1,8 +1,8 @@
 {
-  "version": "1.8.2",
+  "version": "1.9.0",
   "date": "2026-12-08",
   "changes": [
-    "Sécurité : la page refuse tout script ou envoi de données qui ne vient pas de l’app (le jeton de l’Atelier ne peut partir que vers GitHub)",
-    "Une nouvelle version n’est mise en ligne que si tous les tests passent ; le site ne publie plus que les fichiers de l’app"
+    "Ouvert dans deux fenêtres, Factsheet creator n’écrit plus que dans une seule : l’autre passe en lecture seule (bandeau « Travailler ici » pour reprendre la main, sans rien perdre)",
+    "La mise à jour automatique ne recharge jamais une fenêtre dont les dernières modifications ne sont pas encore enregistrées"
   ]
 }
