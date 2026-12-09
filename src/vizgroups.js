@@ -1,6 +1,6 @@
 /* Rangement des champs d'un type de dataviz dans les cartes de l'onglet Visualisation.
    Chaque champ déclare sa carte par `g:` ; aucun rangement par défaut (un test refuse un champ sans `g` valide).
-   Règle de décision : docs/architecture.md (« Où range-t-on un champ de dataviz ? »). */
+   Règle de décision : docs/architecture/dataviz.md (« Où range-t-on un nouveau champ de dataviz ? »). */
 
 /** Cartes de contenu, dans l'ordre du squelette (après Type, Titre et source, Pictogramme ; avant Chiffre à côté et Avancé). */
 export const CARDS = [
@@ -55,7 +55,7 @@ export const fieldsOf = (fields, g) => {
 };
 
 /** Sous-sections des cartes denses (6 champs ou plus, actions comprises) : titre + filet, sans repli. Un champ garde la même sous-section dans tous les types ;
-    un champ absent de la table reste en tête de carte, sans titre. Vocabulaire figé (docs/architecture.md). */
+    un champ absent de la table reste en tête de carte, sans titre. Vocabulaire figé (docs/architecture/dataviz.md). */
 export const SUBS = {
   legend: 'Légende',
   values: 'Valeurs',

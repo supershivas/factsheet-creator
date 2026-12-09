@@ -24,18 +24,20 @@ Source : `docs/audits-2026-12.md` (identifiants R*, D*, U* repris ici). Décisio
 
 ## Sessions
 
-| # | Thème | Points | Modèle | Version |
-|---|-------|--------|--------|---------|
-| 1 | Protéger les données | R1, R2, R8 | Opus | mineure |
-| 2 | Démarrage fiable et erreurs visibles | R5, R7, D6 | Sonnet | correctif |
-| 3 | Build et déploiement en CI | D1, R4, R9, D7, R10 | Opus | correctif |
-| 4 | Deux fenêtres : lecture seule | R3 | Opus | mineure |
-| 5 | Cohérence de l'interface | U1, U2, U3, U4, U6, U7 | Sonnet | correctif |
-| 6 | Langue de la coque, clavier, traductions | U5, U8, D3 | Sonnet | correctif |
-| 7 | Onboarding : accueil vide, rappel des données, aide et raccourcis | — | Sonnet | mineure |
-| 8 | Onboarding : visite guidée | — | Sonnet | mineure |
-| 9 | Dette : mise en forme, aides communes, CDN | D4, D5, R6 | Sonnet | correctif |
-| 10 | Dette : découpage des gros modules, docs, PDF de référence | D2, D8, R11 | Opus | aucune (sauf effet visible) |
+| # | Thème | Points | Modèle | Version prévue | État |
+|---|-------|--------|--------|----------------|------|
+| 1 | Protéger les données | R1, R2, R8 | Opus | mineure | **faite — 1.8.0** |
+| 2 | Démarrage fiable et erreurs visibles | R5, R7, D6 | Sonnet | correctif | **faite — 1.8.1** |
+| 3 | Build et déploiement en CI | D1, R4, R9, D7, R10 | Opus | correctif | **faite — 1.8.2** |
+| 4 | Deux fenêtres : lecture seule | R3 | Opus | mineure | **faite — 1.9.0** (voile gris plein écran : 1.11.2) |
+| 5 | Cohérence de l'interface | U1, U2, U3, U4, U6, U7 | Sonnet | correctif | **faite — 1.9.1** |
+| 6 | Langue de la coque, clavier, traductions | U5, U8, D3 | Sonnet | correctif | **faite — 1.9.2** |
+| 7 | Onboarding : accueil vide, rappel des données, aide et raccourcis | — | Sonnet | mineure | **faite — 1.10.0** (rappel retouché : 1.10.1, 1.11.3, ligne d'état 1.11.4) |
+| 8 | Onboarding : visite guidée | — | Sonnet | mineure | **faite — 1.11.0** |
+| 9 | Dette : mise en forme, aides communes, CDN | D4, D5, R6 | Sonnet | correctif | **faite — 1.11.1** (mise en forme Prettier : commits sans version) |
+| 10 | Dette : découpage des gros modules, docs, PDF de référence | D2, D8, R11 | Opus | aucune (sauf effet visible) | **faite — sans version** (2026-12-09, aucun effet visible ; app en 1.11.4) |
+
+**Les dix sessions sont faites** (8 et 9 décembre 2026). Ce qui reste ouvert dans l'audit est listé en fin de fichier.
 
 Ordre : 1 → 2 → 3 d'abord (données et production), puis 4, puis 5 → 8 (interface), 9 et 10 au fil de l'eau.
 La session 3 change la façon de livrer : les suivantes ne commitent plus les bundles.
@@ -44,7 +46,7 @@ Chaque prompt ci-dessous se colle tel quel dans une nouvelle session sur `supers
 
 ---
 
-### Session 1 — Protéger les données (Opus)
+### Session 1 — Protéger les données (Opus) — faite en 1.8.0
 
 ```
 Lis CLAUDE.md, docs/audits-2026-12.md (R1, R2, R8) et docs/plan-ameliorations.md (session 1), puis docs/architecture.md
@@ -65,7 +67,7 @@ Mets à jour docs/architecture.md et CLAUDE.md (l'export n'est plus « hors fact
 npm run check && npm test avant de pousser.
 ```
 
-### Session 2 — Démarrage fiable et erreurs visibles (Sonnet)
+### Session 2 — Démarrage fiable et erreurs visibles (Sonnet) — faite en 1.8.1
 
 ```
 Lis CLAUDE.md, .claude/conventions.md (section 8, « Écran de chargement »), docs/audits-2026-12.md (R5, R7, D6) et
@@ -83,7 +85,7 @@ Tests : démarrage avec app.js introuvable → message d'erreur visible ; erreur
 Les captures de référence des pages ne doivent pas bouger. Version correctif.
 ```
 
-### Session 3 — Build et déploiement en CI (Opus)
+### Session 3 — Build et déploiement en CI (Opus) — faite en 1.8.2
 
 ```
 Lis CLAUDE.md (Stack, Structure, Pièges « Déploiement Pages »), docs/audits-2026-12.md (D1, R4, R9, D7, R10) et
@@ -103,7 +105,7 @@ Mets à jour CLAUDE.md (plus de « commiter les cinq bundles »), docs/architect
 le push (statut des workflows) et donne l'URL. Version correctif.
 ```
 
-### Session 4 — Deux fenêtres : lecture seule (Opus)
+### Session 4 — Deux fenêtres : lecture seule (Opus) — faite en 1.9.0
 
 ```
 Lis CLAUDE.md, docs/architecture.md (« Espace de travail »), src/editor/workspace.js, src/wsstore.js,
@@ -120,7 +122,7 @@ Tests Playwright à deux pages dans le même contexte : la seconde est en lectur
 rôles sans perte. Mets à jour docs/architecture.md et CLAUDE.md. Version mineure.
 ```
 
-### Session 5 — Cohérence de l'interface (Sonnet)
+### Session 5 — Cohérence de l'interface (Sonnet) — faite en 1.9.1
 
 ```
 Lis CLAUDE.md (« Rouge = action », pièges sur les captures et la largeur des panneaux), docs/audits-2026-12.md
@@ -169,7 +171,7 @@ Lis CLAUDE.md, src/editor/home.js, src/help.js, src/editor/shortcuts.js et docs/
 Tout texte passe par src/i18n.js. Tests Playwright pour les trois points. Version mineure.
 ```
 
-### Session 8 — Onboarding : visite guidée (Sonnet)
+### Session 8 — Onboarding : visite guidée (Sonnet) — faite en 1.11.0
 
 ```
 Lis CLAUDE.md (éléments flottants : fit() de hover.js, « Rouge = action »), docs/plan-ameliorations.md (session 8).
@@ -183,7 +185,7 @@ préférence). Bulles rognées à la zone visible, contraste des tokens, zones d
 Test Playwright : parcours complet, Passer, relance depuis le menu. Version mineure.
 ```
 
-### Session 9 — Dette : mise en forme, aides communes, CDN (Sonnet)
+### Session 9 — Dette : mise en forme, aides communes, CDN (Sonnet) — faite en 1.11.1
 
 ```
 Lis CLAUDE.md, docs/audits-2026-12.md (D4, D5, R6) et docs/plan-ameliorations.md (session 9).
@@ -197,7 +199,7 @@ Lis CLAUDE.md, docs/audits-2026-12.md (D4, D5, R6) et docs/plan-ameliorations.md
 Aucune capture de page ne doit changer. Version correctif.
 ```
 
-### Session 10 — Dette : découpage, docs, PDF de référence (Opus)
+### Session 10 — Dette : découpage, docs, PDF de référence (Opus) — faite le 2026-12-09, sans version
 
 ```
 Lis CLAUDE.md, docs/audits-2026-12.md (D2, D8, R11) et docs/plan-ameliorations.md (session 10).
@@ -211,3 +213,33 @@ Lis CLAUDE.md, docs/audits-2026-12.md (D2, D8, R11) et docs/plan-ameliorations.m
    OutputIntent FOGRA39, polices incorporées).
 Pas de changement de version sauf effet visible.
 ```
+
+---
+
+## Bilan de la session 10 (2026-12-09)
+
+- **D2** : `src/vizeditor.js` découpé (`src/vizeditor/` : `bar.js`, `panel.js`, `preview.js`, `labelbar.js`, `shared.js`),
+  `src/vizdata.js` découpé (`src/vizdata/` : `adapters.js`, `selection.js`, `clipboard.js`, `drag.js`), `src/viz/util.js`
+  découpé (`viz/svg.js`, `viz/measure.js`, `viz/numbers.js`, `viz/inline.js`) ; mêmes exports publics (réexportés par l'ancien
+  fichier), un commit par module, tests complets verts entre chaque.
+- **D8** : `docs/architecture.md` devient un index ; un fichier par grande fonctionnalité dans `docs/architecture/`
+  (`document`, `texte`, `dataviz`, `tableau`, `pdf`, `espace-de-travail`, `interface`, `production`), aucune ligne perdue
+  (vérifié par script) ; `CLAUDE.md` réduit aux règles et aux renvois (texte descriptif déplacé tel quel dans les fichiers de
+  `docs/architecture/`, section « Vue d'ensemble »), règles et pièges relus côte à côte.
+- **R11** : `tests/pdf-reference.spec.js` exporte la factsheet par défaut par la fenêtre d'export (Impression CMJN 300 dpi
+  FOGRA39, fond perdu 3 mm) et vérifie sa structure avec pdf-lib : 2 pages, MediaBox / TrimBox / BleedBox, `%PDF-1.6`,
+  OutputIntent `GTS_PDFX` FOGRA39 avec profil ICC CMJN incorporé, Info et XMP PDF/X-4, `/ID`, polices toutes incorporées
+  (Source Sans 3 et Source Serif 4), aucun opérateur RVB. Le fichier produit reste dans `test-results/`.
+
+## Ce qui reste ouvert dans l'audit (`docs/audits-2026-12.md`)
+
+| # | Prio | Reste à faire |
+|---|------|---------------|
+| D2 | P2 | Autres très gros modules, à découper quand on y retouche : `src/pdf/pdf.js` (~1 400 l.), `src/editor.js` (~1 360 l.), `src/viz/donut.js` (~1 320 l.). |
+| D3 | P2 | Fait en partie (repérage des clés mortes dans `npm run check`, en avertissement). Reste : clés courtes stables (`menu.file.open`) au lieu des phrases françaises, « à terme ». |
+| D7 | P3 | Images orphelines supprimées (session 3). Reste : retirer du Labo les sujets dont la variante a été adoptée (`labo-ux.js`, `labo-text.js`, `labo-textpanel.js`, `labo-panel.js`, `labo-select.js`). |
+| R8 | P2 | Avertissement au-delà de 80 % du quota et « Vider la corbeille » faits (session 1). Reste : compresser les images importées (data URL dans chaque document). |
+| R11 | P3 | Structure gardée par le test. Reste (propriétaire) : passer une fois le PDF produit par `tests/pdf-reference.spec.js` dans le contrôle en amont d'Acrobat (PDF/X-4), puis à chaque changement de l'export. |
+
+Fermés : D1, D4, D5, D6, D8, U1 à U8, R1 à R7, R9, R10 ; onboarding retenu (visite guidée, accueil vide, aide et
+raccourcis, rappel des données) fait ; modèles de départ et mode simple / avancé écartés par le propriétaire.

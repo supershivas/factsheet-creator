@@ -109,7 +109,7 @@ Estimation : phases 0 à 2 = le cœur (≈ 3 sessions longues) ; 3 à 5 = finiti
 4. **Tableau sur deux pages** : jamais en v1.
 5. **Styles** : préréglages appliqués une fois ; styles liés seulement en phase 5, si utiles.
 
-**Phase 1 faite (1.110.0** ; la 1.109.0 a été prise entre-temps par le fond perdu de l'export d'un élément**)** : modèle, rendu, PDF, propriétés minimales (voir `docs/architecture.md`, « Tableau »). Écart au plan : `HEAD_MAX` = 2 lignes d'en-tête (choix en 3 boutons). La phase 2 branche l'éditeur sur `table/model.js` sans changer le format.
+**Phase 1 faite (1.110.0** ; la 1.109.0 a été prise entre-temps par le fond perdu de l'export d'un élément**)** : modèle, rendu, PDF, propriétés minimales (voir `docs/architecture/tableau.md`, « Tableau »). Écart au plan : `HEAD_MAX` = 2 lignes d'en-tête (choix en 3 boutons). La phase 2 branche l'éditeur sur `table/model.js` sans changer le format.
 
 **Phase 2 faite (1.111.0)** : éditeur de tableau (`table/editor.js`, `grid-ui.js`) et copier-coller (`table/paste.js` : HTML de Word / Excel / Google Sheets / pages web, repli TSV). Ajouts au plan : alignement horizontal des cellules dans l'éditeur, Cmd/Ctrl + B / I / U sur des cellules entières. Format inchangé.
 
