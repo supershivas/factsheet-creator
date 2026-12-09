@@ -1,6 +1,6 @@
 /* Éditeur de dataviz — barre de mise en forme d'un libellé : clic sur un libellé de l'aperçu (`data-text` = chemin de l'élément).
    Le style posé ici (`item.st`) ne vaut que pour ce libellé ; une clé égale au réglage de tous les libellés (carte Textes, `names`)
-   est retirée, pour que le libellé continue de suivre la carte. Règles : docs/architecture.md (« Style des libellés »).
+   est retirée, pour que le libellé continue de suivre la carte. Règles : docs/architecture/dataviz.md (« Style des libellés »).
    `E` = état partagé de l'éditeur ouvert (vizeditor.js). */
 import { h, ico } from '../render.js';
 import { paletteOptions } from '../editor.js';

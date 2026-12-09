@@ -1,6 +1,6 @@
 /* Éditeur de dataviz — panneau de droite : cartes de réglages générées depuis `fields` du type (onglet Visualisation),
    grille de données et miniature (onglet Données), copier / coller / rétablir les réglages, export de débogage.
-   Squelette des cartes : docs/architecture.md (« Champ de dataviz »). `E` = état partagé de l'éditeur ouvert (vizeditor.js). */
+   Squelette des cartes : docs/architecture/dataviz.md (« Squelette de cartes de l’éditeur de dataviz »). `E` = état partagé de l'éditeur ouvert (vizeditor.js). */
 import { h, ico } from '../render.js';
 import { openPalette } from '../palette.js';
 import { buildFields, paletteOptions, richEditor, linkButton, getP, setP } from '../editor.js';
@@ -293,7 +293,7 @@ export function makePanel(E) {
       );
       E.drawMini();
     } else {
-      /* squelette fixe : une carte sans contenu est masquée, jamais déplacée (docs/architecture.md) */
+      /* squelette fixe : une carte sans contenu est masquée, jamais déplacée (docs/architecture/dataviz.md) */
       const has = { 'dv-struct': F('struct').length > 0 || !!ty.actions };
       for (const c of CARDS) if (c.g !== 'struct' && c.g !== 'texts') has[c.id] = c.g === 'colors' || F(c.g).length > 0; // Textes : fusionnée avec le titre et la source (dv-head)
       const ids = ['dv-head', ty.panel && 'dv-picto', ...CARDS.map((c) => c.id).filter((id) => has[id]), 'dv-side', 'dv-debug'].filter(
