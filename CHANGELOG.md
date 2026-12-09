@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.16.1 — 2026-12-09
+- Importer ou coller une section en visant une colonne : la question dit qu’on se place par rapport à la section qui la contient, et « Remplacer » n’est plus proposé (il effaçait toute cette section)
+
 ## 1.16.0 — 2026-12-09
 - Importer un élément (.json) : bouton dans le panneau de chaque section, sous-section ou colonne, menu Édition, ou fichier déposé à l’endroit voulu sur l’aperçu
 - Coller ou importer : avant, après ou à la place de l’élément visé ; une colonne collée sur une section ou une sous-section n’est plus refusée

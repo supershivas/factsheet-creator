@@ -305,8 +305,10 @@ test('placement : avant, après, remplacer, en tête, au début ou à la fin, ni
     const out = {};
     let x = run('section', 'sec:1', 'before', 'NEW');
     out.secBefore = [x.at, titles(x.d)[1], x.choices];
-    x = run('section', 'col:1:0:0', 'after', 'NEW'); // colonne sélectionnée : sa section
-    out.secAfterFromCol = [x.at, titles(x.d)[2]];
+    x = run('section', 'col:1:0:0', 'after', 'NEW'); // colonne sélectionnée : sa section, sans « Remplacer »
+    out.secAfterFromCol = [x.at, titles(x.d)[2], x.choices];
+    out.subFromCol = run('sub', 'col:0:0:0', 'after', 'NEWSUB').choices;
+    out.subFromSub = run('sub', 'sub:0:0', 'after', 'NEWSUB').choices;
     x = run('section', 'sec:1', 'replace', 'NEW');
     out.secReplace = [x.at, titles(x.d)[1], x.d.sections.length === defaultDoc().sections.length];
     x = run('section', 'header', 'first', 'NEW');
@@ -324,7 +326,9 @@ test('placement : avant, après, remplacer, en tête, au début ou à la fin, ni
     return out;
   });
   expect(r.secBefore).toEqual(['sec:1', 'NEW', ['after', 'before', 'replace']]);
-  expect(r.secAfterFromCol).toEqual(['sec:2', 'NEW']);
+  expect(r.secAfterFromCol).toEqual(['sec:2', 'NEW', ['after', 'before']]);
+  expect(r.subFromCol).toEqual(['after', 'before']);
+  expect(r.subFromSub).toEqual(['after', 'before', 'replace']);
   expect(r.secReplace).toEqual(['sec:1', 'NEW', true]);
   expect(r.secFirst).toEqual(['sec:0', 'NEW', ['first']]);
   expect(r.subStart).toEqual(['sub:0:0', 'NEWSUB', ['end', 'start']]);
