@@ -7,7 +7,8 @@ import { toneKeys, colorLabel, paletteKeys } from '../tokens.js';
 import { openPalette } from '../palette.js';
 import { cardEl } from '../cards.js';
 import { helpBtn } from '../help.js';
-import { paletteOptions, readImage, richEditor } from '../editor.js';
+import { paletteOptions, richEditor } from '../editor.js';
+import { importImage, boxInStage, dimsOf, pppOfEl, qualityText } from '../imgimport.js';
 import { alertBox } from '../dialogs.js';
 
 const shut = new Set(); // cartes repliées (gardées d'une sélection à l'autre)
@@ -171,8 +172,10 @@ export function createKit(root, ctx, doc, kind) {
     );
   };
 
-  /* Image à importer : vignette, « Remplacer… » et « Retirer » */
-  const imgPicker = (label, get, set, max) => {
+  /* Image à importer : vignette, « Remplacer… » et « Retirer », et sa définition à la taille actuelle.
+     `place` : sélecteur, dans l'élément sélectionné de l'aperçu, de l'image ou de son emplacement vide (contrôle avant import) */
+  const imgPicker = (label, get, set, { scope = 'body', place = null } = {}) => {
+    const sel = ctx.getSel();
     const inp = h('input', {
       type: 'file',
       accept: 'image/*',
@@ -181,14 +184,33 @@ export function createKit(root, ctx, doc, kind) {
         const f = inp.files[0];
         inp.value = '';
         if (!f) return;
-        try {
-          set(await readImage(f, max));
-          ctx.restructure();
-        } catch (e) {
-          alertBox(t('Image illisible.'));
-        }
+        const r = await importImage(f, { scope, box: place ? () => boxInStage(ctx.stage, sel, place) : null });
+        if (r.error) return alertBox(t('Image illisible.'));
+        if (!r.src) return;
+        set(r.src);
+        ctx.restructure();
       },
     });
+    const src = get(),
+      info = h('div', { class: 'hint img-quality' });
+    /* définition lue sur l'image affichée dans l'aperçu (sa taille réelle), une fois l'image décodée */
+    const fill = () =>
+      dimsOf(src).then((d) => {
+        if (!d || !info.isConnected) return;
+        const host = place && ctx.stage && ctx.stage.querySelector(`.page:not(.ovf-clone) [data-sel="${sel}"]`),
+          img = host && [...host.querySelectorAll('img')].find((i) => i.getAttribute('src') === src);
+        info.textContent = qualityText(d, img ? pppOfEl(img) : null);
+      });
+    if (src) {
+      fill();
+      /* le panneau peut précéder le dessin de l'aperçu : relu une fois après le prochain dessin */
+      if (ctx.onDrawn) {
+        const off = ctx.onDrawn(() => {
+          off();
+          fill();
+        });
+      }
+    }
     return h(
       'div',
       { class: 'f' },
@@ -196,11 +218,12 @@ export function createKit(root, ctx, doc, kind) {
       h(
         'div',
         { class: 'row' },
-        get() ? h('img', { class: 'thumb', src: get() }) : null,
-        h('button', { type: 'button', textContent: get() ? 'Remplacer…' : 'Importer…', onclick: () => inp.click() }),
-        get() ? h('button', { type: 'button', class: 'danger', textContent: 'Retirer', onclick: struct(() => set(null)) }) : null,
+        src ? h('img', { class: 'thumb', src, alt: '' }) : null,
+        h('button', { type: 'button', textContent: src ? 'Remplacer…' : 'Importer…', onclick: () => inp.click() }),
+        src ? h('button', { type: 'button', class: 'danger', textContent: 'Retirer', onclick: struct(() => set(null)) }) : null,
         inp,
       ),
+      src ? info : null,
     );
   };
 

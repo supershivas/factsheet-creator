@@ -1,30 +1,7 @@
-/* Champs du panneau — briques de base : lecture d'une image, liens (bouton, Cmd/Ctrl + K), champ sur plusieurs lignes, chemins `a.b.c`. */
+/* Champs du panneau — briques de base : liens (bouton, Cmd/Ctrl + K), champ sur plusieurs lignes, chemins `a.b.c`. */
 import { h, ico } from '../render.js';
 import { t } from '../i18n.js';
 import { promptBox } from '../dialogs.js';
-
-/* Lecture + réduction d'une image (PNG conservé pour la transparence des logos) */
-export function readImage(file, max = 1600) {
-  return new Promise((res, rej) => {
-    const fr = new FileReader();
-    fr.onerror = rej;
-    fr.onload = () => {
-      if (/svg/.test(file.type)) return res(fr.result);
-      const im = new Image();
-      im.onerror = rej;
-      im.onload = () => {
-        const k = Math.min(1, max / Math.max(im.width, im.height));
-        const c = document.createElement('canvas');
-        c.width = Math.round(im.width * k);
-        c.height = Math.round(im.height * k);
-        c.getContext('2d').drawImage(im, 0, 0, c.width, c.height);
-        res(/png|gif|webp/.test(file.type) ? c.toDataURL('image/png') : c.toDataURL('image/jpeg', 0.9));
-      };
-      im.src = fr.result;
-    };
-    fr.readAsDataURL(file);
-  });
-}
 
 /** Lien dans un champ de texte simple (input ou textarea) : entoure la sélection de `{a:adresse|texte}` (voir inlineMk) ; sans sélection, insère l'adresse comme texte du lien.
     Appelé par le bouton « Lien » des champs, et par Cmd/Ctrl + K dans tous les champs texte (`linkShortcut`). */

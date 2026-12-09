@@ -5,7 +5,6 @@ import { VIZ_TYPES } from './viz/index.js';
 import { PAGE, TYPE, GRID, THEMES, sectionBgs, paletteKeys, colorLabel, cssVars, applyVars, densityGaps } from './tokens.js';
 import { t } from './i18n.js';
 import { COL_TYPES, newCol, newSub, newSection, stepSection, refreshAutoCards } from './state.js';
-import { readImage } from './editor.js';
 import { openPalette } from './palette.js';
 import { pickHeaderBg } from './headerbg.js';
 import { openCard } from './props/kit.js';

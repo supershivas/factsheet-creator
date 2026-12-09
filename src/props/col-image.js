@@ -27,7 +27,7 @@ export function imageEditor(k, col) {
         col.src = v;
         col.natural = null;
       },
-      1600,
+      { place: '.img-box' },
     ),
     field(
       'Image du dépôt',

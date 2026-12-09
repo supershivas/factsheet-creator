@@ -18,8 +18,10 @@ import { renderCtx } from '../src/renderctx.js';
 import { inkOn, fmt as vizFmt, tickFmt as vizTickFmt } from '../src/viz/util.js';
 import { paletteOf } from '../src/tokens.js';
 import { applyLookText } from '../src/look.js';
+import * as imgimport from '../src/imgimport.js';
 
 window.FSTEST = {
+  imgimport,
   defaultDoc,
   migrate,
   safeImgSrc,

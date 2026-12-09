@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.12.0 — 2026-12-09
+- Images importées réduites juste à ce qu’il faut pour une impression nette en pleine largeur (300 ppp), sans perdre de définition
+- Une image trop petite pour sa place demande confirmation, et l’aperçu signale toute image sous 300 ppp (avec « Aller à l’image »)
+- Le panneau affiche la définition de l’image à sa taille actuelle
+
 ## 1.11.5 — 2026-12-09
 - Atelier : un jeton GitHub expiré n’empêche plus de voir et d’ouvrir les projets publiés (seule la publication demande un jeton valide)
 

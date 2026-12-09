@@ -181,7 +181,7 @@ export function cardEditor(k, col, W) {
             C.src = v;
             C.auto = false;
           },
-          1200,
+          { place: '.card-img, .card-img-empty' },
         ),
         choice(
           'Position de l’image',

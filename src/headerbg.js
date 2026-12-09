@@ -7,13 +7,14 @@ import { PAGE } from './tokens.js';
 import { BLEED_MM } from './export.js';
 import { t } from './i18n.js';
 import { alertBox, confirmBox } from './dialogs.js';
+import { PRINT_DPI, MIN_DPI, readFileImage, shrink } from './imgimport.js';
+import { quiet } from '../js/errlog.js';
 
 const PX_MM = 25.4 / 96; // 1 px CSS = 0,2646 mm
 export const HEADER_H = 240; // hauteur du header (px CSS, doc.css `.hd`)
 /** Format du header à couvrir, fond perdu compris (haut, gauche, droite) */
 export const HEADER_MM = { w: PAGE.w * PX_MM + 2 * BLEED_MM, h: HEADER_H * PX_MM + BLEED_MM };
-export const PRINT_DPI = 300;
-export const MIN_DPI = 150;
+export { PRINT_DPI, MIN_DPI };
 /** pixels nécessaires pour une définition donnée */
 export const needPx = (dpi = PRINT_DPI) => ({ w: Math.ceil((HEADER_MM.w / 25.4) * dpi), h: Math.ceil((HEADER_MM.h / 25.4) * dpi) });
 
@@ -35,19 +36,6 @@ export function qualityText(img) {
   return `${head} — ${t(a.poor ? 'trop peu : l’image sera floue' : 'convient à l’écran, juste pour l’impression')} (${t('il faut')} ${n.w} × ${n.h} px)`;
 }
 
-const readFileImage = (file) =>
-  new Promise((res, rej) => {
-    const fr = new FileReader();
-    fr.onerror = rej;
-    fr.onload = () => {
-      const im = new Image();
-      im.onerror = rej;
-      im.onload = () => res(im);
-      im.src = fr.result;
-    };
-    fr.readAsDataURL(file);
-  });
-
 /** Choisit un fichier, le contrôle, et l'enregistre comme image de fond du header ; true si une image a été posée */
 export function pickHeaderBg(H) {
   return new Promise((resolve) => {
@@ -59,8 +47,10 @@ export function pickHeaderBg(H) {
       if (!f) return resolve(false);
       let im;
       try {
-        im = await readFileImage(f);
+        ({ im } = await readFileImage(f));
+        if (!im) throw new Error('SVG refusé en image de fond');
       } catch (e) {
+        quiet(e, `image de fond du header (${f.name})`);
         await alertBox(t('Image illisible.'));
         return resolve(false);
       }
@@ -87,13 +77,7 @@ export function pickHeaderBg(H) {
       const k = Math.min(1, Math.max(n.w / w, n.h / h)),
         cw = Math.round(w * k),
         ch = Math.round(h * k),
-        cv = document.createElement('canvas');
-      cv.width = cw;
-      cv.height = ch;
-      const g = cv.getContext('2d');
-      g.imageSmoothingQuality = 'high';
-      g.drawImage(im, 0, 0, cw, ch);
-      const src = /png|webp/.test(f.type) ? cv.toDataURL('image/png') : cv.toDataURL('image/jpeg', 0.9);
+        src = shrink(im, f.type, k);
       H.bgImage = { src, name: f.name.replace(/\.[^.]+$/, ''), w: cw, h: ch };
       H.bgImageOn = true;
       resolve(true);

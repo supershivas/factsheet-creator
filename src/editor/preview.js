@@ -4,6 +4,8 @@ import { storage, moveSection } from '../state.js';
 import { stripMk } from '../viz/util.js';
 import { t } from '../i18n.js';
 import { nextSaving, saveSpace, fitText, pctLabel } from './fit.js';
+import { imageWarnings } from '../imgimport.js';
+import { analyzeHeaderImage } from '../headerbg.js';
 
 /* Aperçu : dessin des pages (échelle, jauges, avertissements), zoom, et document candidat d'un glisser-déposer.
    Ajoute à ctx : `schedule`, `preview(fn)`, `shown()`, `previewing()`, `previewMark()`.
@@ -93,6 +95,10 @@ export function createPreview(ctx, { spacing, selection }) {
     r.warnings.forEach((w) => warnEl.append(h('div', { textContent: w })));
     if (r.overflows.length && !previewDoc) warnEl.append(saveRow(doc));
     r.overflows.forEach((o) => o.secs.forEach(({ si, state }) => warnEl.append(overflowRow(doc, o, si, state))));
+    imgRows = [];
+    imgAnchor = document.createComment('images'); // place des avertissements d'image (complétés quand les images sont lues)
+    warnEl.append(imgAnchor);
+    if (!previewDoc) showImageWarnings(r.pages.map((p) => p.el));
     if (!storage.ok)
       warnEl.append(
         h('div', {
@@ -106,6 +112,31 @@ export function createPreview(ctx, { spacing, selection }) {
     watchLayout();
     drawnFns.forEach((fn) => fn(r));
   }
+
+  /* ----- images sous 300 ppp à leur taille réelle (une colonne élargie, un autre mode de taille) ; imgimport.js ----- */
+  let imgRows = [],
+    imgAnchor = null;
+  function showImageWarnings(pages) {
+    const { list, pending } = imageWarnings(pages, { bleedDpi: (d) => analyzeHeaderImage(d.w, d.h).dpi });
+    imgRows.forEach((n) => n.remove());
+    imgRows = list.map(imageRow);
+    if (imgAnchor && imgAnchor.isConnected) imgAnchor.after(...imgRows);
+    /* images pas encore lues (nouveau fichier) : avertissement complété dès qu'elles le sont, sans redessiner la page */
+    if (pending.length)
+      Promise.all(pending).then(() => {
+        if (pages[0] && pages[0].isConnected) showImageWarnings(pages);
+      });
+  }
+  const imageRow = (w) =>
+    h(
+      'div',
+      { class: 'ovf-row img-warn' },
+      h('span', {
+        class: 'ovf-txt',
+        textContent: `${t(w.label)} — ${w.dpi} ${t('ppp')} : ${t(w.poor ? 'trop peu : l’image sera floue' : 'convient à l’écran, juste pour l’impression')} (300 ${t('ppp')})`,
+      }),
+      w.sel ? h('button', { type: 'button', class: 'mini', textContent: t('Aller à l’image'), onclick: () => ctx.select(w.sel) }) : null,
+    );
 
   /* ----- dépassement : rien ne disparaît sans qu'on le voie ----- */
   /* Sous la page, le contenu coupé (estompé, hachuré) et un trait rouge à la limite ; uniquement dans l'aperçu : l'export PDF et l'aperçu 3D redessinent le document sans ce calque */

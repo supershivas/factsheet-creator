@@ -6,7 +6,7 @@ import { toneKeys } from '../tokens.js';
 import { LOGO_VARIANTS, DEFAULT_LOGOS, DEFAULT_IMAGE_ID, newHeaderImage, useLogoFamily, useHeaderImage, HEADER_TEXT_Y } from '../state.js';
 import { withAssets, logoFamilies } from '../assetlib.js';
 import { assetBrowser } from './assetgrid.js';
-import { readImage } from '../editor.js';
+import { importImage } from '../imgimport.js';
 import { alertBox, confirmBox, promptBox } from '../dialogs.js';
 import { rangeControl, resetButton } from '../controls.js';
 import { pickHeaderBg, qualityText, analyzeHeaderImage, needPx } from '../headerbg.js';
@@ -102,12 +102,12 @@ function logoBody(k, H, assets) {
       const f = inp.files[0];
       inp.value = '';
       if (!f) return;
-      try {
-        H.logos[v] = await readImage(f, 800);
-        ctx.restructure();
-      } catch (e) {
-        alertBox(t('Image illisible.'));
-      }
+      /* place du logo : 138 × 42 px, image entière (doc.css `.hd-logo`) */
+      const r = await importImage(f, { scope: 'header', box: () => ({ w: 138, h: 42, fit: 'contain' }) });
+      if (r.error) return alertBox(t('Image illisible.'));
+      if (!r.src) return;
+      H.logos[v] = r.src;
+      ctx.restructure();
     },
   });
   return h(
@@ -148,13 +148,13 @@ function imageLibrary(k, H) {
     const f = inp.files[0];
     inp.value = '';
     if (!f) return;
-    try {
-      e.img.src = await readImage(f, 800);
-      H.imageId = e.img.id;
-      ctx.restructure();
-    } catch (x) {
-      alertBox(t('Image illisible.'));
-    }
+    /* place de l'image : 132 px de haut, 144 px de large au plus, image entière (doc.css `.hd-img`) */
+    const r = await importImage(f, { scope: 'header', box: () => ({ w: 144, h: 132, fit: 'contain' }) });
+    if (r.error) return alertBox(t('Image illisible.'));
+    if (!r.src) return;
+    e.img.src = r.src;
+    H.imageId = e.img.id;
+    ctx.restructure();
   };
   const rename = (img) => async () => {
     const n = await promptBox(t('Nom de l’image :'), img.name);
