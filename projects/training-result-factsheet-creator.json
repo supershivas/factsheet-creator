@@ -1,0 +1,900 @@
+{
+  "schema": 1,
+  "name": "training-result_factsheet-creator",
+  "locale": "en-GB",
+  "density": "normal",
+  "textSet": {
+    "scale": 1,
+    "lead": 0,
+    "hyph": false,
+    "styles": {},
+    "skip": []
+  },
+  "footer": {
+    "recto": "Green Office Week 2026 · sample data, for training purposes only",
+    "verso": "Green Office Week 2026 · sample data, for training purposes only"
+  },
+  "theme": "eu",
+  "colors": {},
+  "colorNames": {},
+  "header": {
+    "bg": "grey",
+    "fg": "blue",
+    "overline": "TEAM FACTSHEET · DECEMBER 2026",
+    "title": "GREEN OFFICE WEEK",
+    "subtitle": "What one week changed in our building",
+    "images": [
+      {
+        "id": "img-default",
+        "name": "Image par défaut",
+        "src": "assets/header/default/factsheet_illu_lantern_default.svg"
+      }
+    ],
+    "imageId": "img-default",
+    "logos": {
+      "default": "assets/logos/gsc/ceu_default_h_rgb_en.svg",
+      "mono": "assets/logos/gsc/ceu_mono_h_rgb_en.svg",
+      "white": "assets/logos/gsc/ceu_white_h_rgb_en.svg",
+      "negative": "assets/logos/gsc/ceu_neg_h_rgb_en.svg"
+    },
+    "logoFamily": "gsc",
+    "logoVariant": "default",
+    "showImage": true,
+    "showLogo": true
+  },
+  "sections": [
+    {
+      "id": "secmxfwdy2hg",
+      "title": "Key figures",
+      "showTitle": true,
+      "page": "recto",
+      "bg": "none",
+      "subs": [
+        {
+          "id": "subbek1tui",
+          "title": "The week at a glance",
+          "showTitle": true,
+          "layout": "1-1-1",
+          "cols": [
+            {
+              "type": "figure",
+              "text": "",
+              "src": null,
+              "ratio": "4:3",
+              "caption": "",
+              "valign": "top",
+              "align": "left",
+              "viz": null,
+              "figure": {
+                "value": "1,240",
+                "icon": "people",
+                "iconStyle": "circle",
+                "text": "colleagues took part, across **32 teams**."
+              },
+              "card": null,
+              "table": null,
+              "imgMode": "ratio",
+              "imgW": 100,
+              "imgH": 150,
+              "imgFit": "cover",
+              "natural": null,
+              "stroke": true,
+              "strokeColor": "text",
+              "fillColor": "white"
+            },
+            {
+              "type": "figure",
+              "text": "",
+              "src": null,
+              "ratio": "4:3",
+              "caption": "",
+              "valign": "top",
+              "align": "left",
+              "viz": null,
+              "figure": {
+                "value": "−18 %",
+                "icon": "leaf",
+                "iconStyle": "circle",
+                "text": "paper printed compared with the same week last year."
+              },
+              "card": null,
+              "table": null,
+              "imgMode": "ratio",
+              "imgW": 100,
+              "imgH": 150,
+              "imgFit": "cover",
+              "natural": null,
+              "stroke": true,
+              "strokeColor": "text",
+              "fillColor": "white"
+            },
+            {
+              "type": "figure",
+              "text": "",
+              "src": null,
+              "ratio": "4:3",
+              "caption": "",
+              "valign": "top",
+              "align": "left",
+              "viz": null,
+              "figure": {
+                "value": "−12 %",
+                "icon": "bolt",
+                "iconStyle": "circle",
+                "text": "energy used in the building during the week."
+              },
+              "card": null,
+              "table": null,
+              "imgMode": "ratio",
+              "imgW": 100,
+              "imgH": 150,
+              "imgFit": "cover",
+              "natural": null,
+              "stroke": true,
+              "strokeColor": "text",
+              "fillColor": "white"
+            }
+          ],
+          "fillColor": "none"
+        }
+      ],
+      "fillColor": "none"
+    },
+    {
+      "id": "secmxfwdy2hi",
+      "title": "What we did",
+      "showTitle": true,
+      "page": "recto",
+      "bg": "tint-sky",
+      "subs": [
+        {
+          "id": "subvkwg4y9",
+          "title": "Five days, five challenges",
+          "showTitle": true,
+          "layout": "2-1",
+          "cols": [
+            {
+              "type": "text",
+              "text": "**One challenge a day,** chosen by a panel of volunteers and announced each morning:\n- **Monday:** no printing before noon\n- **Tuesday:** switch off screens and lights when leaving\n- **Wednesday:** come to work on foot, by bike or by public transport\n- **Thursday:** a zero-waste lunch\n- **Friday:** clear out shared drives and inboxes",
+              "src": null,
+              "ratio": "4:3",
+              "caption": "",
+              "valign": "top",
+              "align": "left",
+              "viz": null,
+              "figure": null,
+              "card": null,
+              "table": null,
+              "imgMode": "ratio",
+              "imgW": 100,
+              "imgH": 150,
+              "imgFit": "cover",
+              "natural": null,
+              "stroke": false,
+              "strokeColor": "text",
+              "fillColor": "none"
+            },
+            {
+              "type": "card",
+              "text": "",
+              "src": null,
+              "ratio": "4:3",
+              "caption": "",
+              "valign": "top",
+              "align": "left",
+              "viz": null,
+              "figure": null,
+              "card": {
+                "layout": "vertical",
+                "image": false,
+                "bleed": false,
+                "icon": true,
+                "iconName": "calendar",
+                "iconCircle": true,
+                "iconInline": false,
+                "tag": true,
+                "title": true,
+                "figure": false,
+                "text": true,
+                "link": true,
+                "stroke": true,
+                "fill": false,
+                "align": "left",
+                "auto": false,
+                "src": null,
+                "strokeColor": "text",
+                "fillColor": "none",
+                "content": {
+                  "tag": "NEXT EDITION",
+                  "title": "Green Office Week 2027",
+                  "figure": "5 000",
+                  "text": "Five new challenges, from **9 to 13 March**. Every team can sign up.",
+                  "link": "Sign up on the intranet",
+                  "url": ""
+                }
+              },
+              "table": null,
+              "imgMode": "ratio",
+              "imgW": 100,
+              "imgH": 150,
+              "imgFit": "cover",
+              "natural": null,
+              "stroke": false,
+              "strokeColor": "text",
+              "fillColor": "none"
+            }
+          ],
+          "fillColor": "none"
+        },
+        {
+          "id": "sub119akm8",
+          "title": "Pages printed per day",
+          "showTitle": true,
+          "layout": "1-2",
+          "cols": [
+            {
+              "type": "text",
+              "text": "**Monday made the difference.** With no printing before noon, the building printed almost half as many pages as on a normal Monday. The habit held for the rest of the week.",
+              "src": null,
+              "ratio": "4:3",
+              "caption": "",
+              "valign": "top",
+              "align": "left",
+              "viz": null,
+              "figure": null,
+              "card": null,
+              "table": null,
+              "imgMode": "ratio",
+              "imgW": 100,
+              "imgH": 150,
+              "imgFit": "cover",
+              "natural": null,
+              "stroke": false,
+              "strokeColor": "text",
+              "fillColor": "none"
+            },
+            {
+              "type": "viz",
+              "text": "",
+              "src": null,
+              "ratio": "4:3",
+              "caption": "",
+              "valign": "top",
+              "align": "left",
+              "viz": {
+                "kind": "bars",
+                "opts": {
+                  "style": "grouped",
+                  "ratio": "16:9",
+                  "legend": true,
+                  "showValues": true,
+                  "decimals": 0,
+                  "suffix": "",
+                  "series": [
+                    {
+                      "name": "Week in 2025",
+                      "color": "grey"
+                    },
+                    {
+                      "name": "Green Office Week",
+                      "color": "blue"
+                    }
+                  ],
+                  "rows": [
+                    {
+                      "label": "Mon",
+                      "v": [
+                        4200,
+                        2300
+                      ]
+                    },
+                    {
+                      "label": "Tue",
+                      "v": [
+                        3900,
+                        3300
+                      ]
+                    },
+                    {
+                      "label": "Wed",
+                      "v": [
+                        3800,
+                        3200
+                      ]
+                    },
+                    {
+                      "label": "Thu",
+                      "v": [
+                        3600,
+                        3100
+                      ]
+                    },
+                    {
+                      "label": "Fri",
+                      "v": [
+                        3000,
+                        2600
+                      ]
+                    }
+                  ],
+                  "callout": {
+                    "on": false,
+                    "calc": "pct",
+                    "value": "",
+                    "text": ""
+                  },
+                  "grid": true,
+                  "gridStyle": "solid",
+                  "gridTone": "light",
+                  "axisValues": false,
+                  "baseline": false,
+                  "scaleMax": 0,
+                  "gridCount": "0",
+                  "refLine": false,
+                  "refValue": 0,
+                  "refText": "",
+                  "hmode": "fill",
+                  "hmin": 150,
+                  "hmax": 260
+                },
+                "head": {
+                  "title": "",
+                  "source": ""
+                },
+                "side": {
+                  "pos": "none",
+                  "value": "{pct}",
+                  "text": "",
+                  "share": 60,
+                  "align": "top",
+                  "scale": "1.5"
+                }
+              },
+              "figure": null,
+              "card": null,
+              "table": null,
+              "imgMode": "ratio",
+              "imgW": 100,
+              "imgH": 150,
+              "imgFit": "cover",
+              "natural": null,
+              "stroke": false,
+              "strokeColor": "text",
+              "fillColor": "none"
+            }
+          ],
+          "fillColor": "none"
+        }
+      ],
+      "fillColor": "none"
+    },
+    {
+      "id": "secmxfwdy2hk",
+      "title": "How we got to work on Wednesday",
+      "showTitle": true,
+      "page": "verso",
+      "bg": "none",
+      "subs": [
+        {
+          "id": "subo2jm62n",
+          "title": "Share of participants by mode of transport",
+          "showTitle": true,
+          "layout": "2-1",
+          "cols": [
+            {
+              "type": "viz",
+              "text": "",
+              "src": null,
+              "ratio": "4:3",
+              "caption": "",
+              "valign": "top",
+              "align": "left",
+              "viz": {
+                "kind": "donut",
+                "opts": {
+                  "style": "donut",
+                  "labelTitle": "small",
+                  "labelText": "small",
+                  "totalStyle": "figureSm",
+                  "linkExtra": 0,
+                  "linkColor": "blue",
+                  "totalTpl": "{total}\npeople",
+                  "decimals": 0,
+                  "layout": "auto",
+                  "orient": "largest",
+                  "largestAngle": 210,
+                  "startAngle": 0,
+                  "segments": [
+                    {
+                      "color": "blue",
+                      "value": 520,
+                      "title": "520 by public transport",
+                      "text": "trains, trams and buses"
+                    },
+                    {
+                      "color": "sky",
+                      "value": 380,
+                      "title": "380 by bike",
+                      "text": "including **60 first-timers**"
+                    },
+                    {
+                      "color": "yellow",
+                      "value": 210,
+                      "title": "210 on foot",
+                      "text": "the closest teams"
+                    },
+                    {
+                      "color": "grey",
+                      "value": 130,
+                      "title": "130 by car",
+                      "text": "mostly car-sharing"
+                    }
+                  ]
+                },
+                "head": {
+                  "title": "",
+                  "source": ""
+                },
+                "side": {
+                  "pos": "none",
+                  "value": "{pct}",
+                  "text": "",
+                  "share": 60,
+                  "align": "top",
+                  "scale": "1.5"
+                }
+              },
+              "figure": null,
+              "card": null,
+              "table": null,
+              "imgMode": "ratio",
+              "imgW": 100,
+              "imgH": 150,
+              "imgFit": "cover",
+              "natural": null,
+              "stroke": false,
+              "strokeColor": "text",
+              "fillColor": "none"
+            },
+            {
+              "type": "image",
+              "text": "",
+              "src": "assets/others/lantern-emblem.png",
+              "ratio": "4:3",
+              "caption": "The Green Office lantern, handed to the winning team on Friday.",
+              "valign": "top",
+              "align": "left",
+              "viz": null,
+              "figure": null,
+              "card": null,
+              "table": null,
+              "imgMode": "ratio",
+              "imgW": 100,
+              "imgH": 150,
+              "imgFit": "cover",
+              "natural": 0.749,
+              "stroke": false,
+              "strokeColor": "text",
+              "fillColor": "none"
+            }
+          ],
+          "fillColor": "none"
+        }
+      ],
+      "fillColor": "none"
+    },
+    {
+      "id": "secmxfwdy2hm",
+      "title": "Team ranking",
+      "showTitle": true,
+      "page": "verso",
+      "bg": "tint-grey",
+      "subs": [
+        {
+          "id": "subbqvonil",
+          "title": "The five best teams",
+          "showTitle": true,
+          "layout": "1",
+          "cols": [
+            {
+              "type": "table",
+              "text": "",
+              "src": null,
+              "ratio": "4:3",
+              "caption": "",
+              "valign": "top",
+              "align": "left",
+              "viz": null,
+              "figure": null,
+              "card": null,
+              "table": {
+                "v": 1,
+                "rows": [
+                  {
+                    "id": "trmxfwdy2h4",
+                    "h": 0,
+                    "kind": "head"
+                  },
+                  {
+                    "id": "trmxfwdy2h5",
+                    "h": 0,
+                    "kind": "body"
+                  },
+                  {
+                    "id": "trmxfwdy2h6",
+                    "h": 0,
+                    "kind": "body"
+                  },
+                  {
+                    "id": "trmxfwdy2h7",
+                    "h": 0,
+                    "kind": "body"
+                  },
+                  {
+                    "id": "trmxfwdy2h8",
+                    "h": 0,
+                    "kind": "body"
+                  },
+                  {
+                    "id": "trmxfwdy2h9",
+                    "h": 0,
+                    "kind": "body"
+                  },
+                  {
+                    "id": "trmxfwdy2ha",
+                    "h": 0,
+                    "kind": "foot"
+                  }
+                ],
+                "cols": [
+                  {
+                    "id": "tkmxfwdy2h0",
+                    "w": 2
+                  },
+                  {
+                    "id": "tkmxfwdy2h1",
+                    "w": 1,
+                    "num": true
+                  },
+                  {
+                    "id": "tkmxfwdy2h2",
+                    "w": 1,
+                    "num": true
+                  },
+                  {
+                    "id": "tkmxfwdy2h3",
+                    "w": 1,
+                    "num": true
+                  }
+                ],
+                "cells": [
+                  {
+                    "id": "tcmxfwdy2hb",
+                    "r": 0,
+                    "c": 0,
+                    "rs": 1,
+                    "cs": 1,
+                    "text": "Team"
+                  },
+                  {
+                    "id": "tcmxfwdy2hc",
+                    "r": 0,
+                    "c": 1,
+                    "rs": 1,
+                    "cs": 1,
+                    "text": "Participants"
+                  },
+                  {
+                    "id": "tcmxfwdy2hd",
+                    "r": 0,
+                    "c": 2,
+                    "rs": 1,
+                    "cs": 1,
+                    "text": "Pages saved"
+                  },
+                  {
+                    "id": "tcmxfwdy2he",
+                    "r": 0,
+                    "c": 3,
+                    "rs": 1,
+                    "cs": 1,
+                    "text": "Points"
+                  },
+                  {
+                    "id": "tcmxfwdy2hf",
+                    "r": 1,
+                    "c": 0,
+                    "rs": 1,
+                    "cs": 1,
+                    "text": "Translation"
+                  },
+                  {
+                    "id": "tcmxfwdy2hg",
+                    "r": 1,
+                    "c": 1,
+                    "rs": 1,
+                    "cs": 1,
+                    "text": "64"
+                  },
+                  {
+                    "id": "tcmxfwdy2hh",
+                    "r": 1,
+                    "c": 2,
+                    "rs": 1,
+                    "cs": 1,
+                    "text": "3,120"
+                  },
+                  {
+                    "id": "tcmxfwdy2hi",
+                    "r": 1,
+                    "c": 3,
+                    "rs": 1,
+                    "cs": 1,
+                    "text": "412"
+                  },
+                  {
+                    "id": "tcmxfwdy2hj",
+                    "r": 2,
+                    "c": 0,
+                    "rs": 1,
+                    "cs": 1,
+                    "text": "Communication"
+                  },
+                  {
+                    "id": "tcmxfwdy2hk",
+                    "r": 2,
+                    "c": 1,
+                    "rs": 1,
+                    "cs": 1,
+                    "text": "48"
+                  },
+                  {
+                    "id": "tcmxfwdy2hl",
+                    "r": 2,
+                    "c": 2,
+                    "rs": 1,
+                    "cs": 1,
+                    "text": "2,640"
+                  },
+                  {
+                    "id": "tcmxfwdy2hm",
+                    "r": 2,
+                    "c": 3,
+                    "rs": 1,
+                    "cs": 1,
+                    "text": "376"
+                  },
+                  {
+                    "id": "tcmxfwdy2hn",
+                    "r": 3,
+                    "c": 0,
+                    "rs": 1,
+                    "cs": 1,
+                    "text": "Legal service"
+                  },
+                  {
+                    "id": "tcmxfwdy2ho",
+                    "r": 3,
+                    "c": 1,
+                    "rs": 1,
+                    "cs": 1,
+                    "text": "71"
+                  },
+                  {
+                    "id": "tcmxfwdy2hp",
+                    "r": 3,
+                    "c": 2,
+                    "rs": 1,
+                    "cs": 1,
+                    "text": "2,310"
+                  },
+                  {
+                    "id": "tcmxfwdy2hq",
+                    "r": 3,
+                    "c": 3,
+                    "rs": 1,
+                    "cs": 1,
+                    "text": "351"
+                  },
+                  {
+                    "id": "tcmxfwdy2hr",
+                    "r": 4,
+                    "c": 0,
+                    "rs": 1,
+                    "cs": 1,
+                    "text": "Logistics"
+                  },
+                  {
+                    "id": "tcmxfwdy2hs",
+                    "r": 4,
+                    "c": 1,
+                    "rs": 1,
+                    "cs": 1,
+                    "text": "39"
+                  },
+                  {
+                    "id": "tcmxfwdy2ht",
+                    "r": 4,
+                    "c": 2,
+                    "rs": 1,
+                    "cs": 1,
+                    "text": "1,980"
+                  },
+                  {
+                    "id": "tcmxfwdy2hu",
+                    "r": 4,
+                    "c": 3,
+                    "rs": 1,
+                    "cs": 1,
+                    "text": "298"
+                  },
+                  {
+                    "id": "tcmxfwdy2hv",
+                    "r": 5,
+                    "c": 0,
+                    "rs": 1,
+                    "cs": 1,
+                    "text": "IT support"
+                  },
+                  {
+                    "id": "tcmxfwdy2hw",
+                    "r": 5,
+                    "c": 1,
+                    "rs": 1,
+                    "cs": 1,
+                    "text": "55"
+                  },
+                  {
+                    "id": "tcmxfwdy2hx",
+                    "r": 5,
+                    "c": 2,
+                    "rs": 1,
+                    "cs": 1,
+                    "text": "1,450"
+                  },
+                  {
+                    "id": "tcmxfwdy2hy",
+                    "r": 5,
+                    "c": 3,
+                    "rs": 1,
+                    "cs": 1,
+                    "text": "264"
+                  },
+                  {
+                    "id": "tcmxfwdy2hz",
+                    "r": 6,
+                    "c": 0,
+                    "rs": 1,
+                    "cs": 1,
+                    "text": "All 32 teams"
+                  },
+                  {
+                    "id": "tcmxfwdy2h10",
+                    "r": 6,
+                    "c": 1,
+                    "rs": 1,
+                    "cs": 1,
+                    "text": "1,240"
+                  },
+                  {
+                    "id": "tcmxfwdy2h11",
+                    "r": 6,
+                    "c": 2,
+                    "rs": 1,
+                    "cs": 1,
+                    "text": "23,400"
+                  },
+                  {
+                    "id": "tcmxfwdy2h12",
+                    "r": 6,
+                    "c": 3,
+                    "rs": 1,
+                    "cs": 1,
+                    "text": "—"
+                  }
+                ],
+                "edges": {},
+                "look": {
+                  "preset": "headfill",
+                  "top": null,
+                  "bottom": {
+                    "w": 0.5,
+                    "color": "blue",
+                    "dash": null
+                  },
+                  "sides": null,
+                  "innerH": {
+                    "w": 0.25,
+                    "color": "tint-blue",
+                    "dash": null
+                  },
+                  "innerV": null,
+                  "head": null,
+                  "foot": null,
+                  "headFill": "blue",
+                  "headFg": "white",
+                  "footFill": "none",
+                  "stripe": "none"
+                }
+              },
+              "imgMode": "ratio",
+              "imgW": 100,
+              "imgH": 150,
+              "imgFit": "cover",
+              "natural": null,
+              "stroke": false,
+              "strokeColor": "text",
+              "fillColor": "none"
+            }
+          ],
+          "fillColor": "none"
+        }
+      ],
+      "fillColor": "none"
+    },
+    {
+      "id": "secmxfwdy2ho",
+      "title": "Next steps",
+      "showTitle": true,
+      "page": "verso",
+      "bg": "none",
+      "subs": [
+        {
+          "id": "subzj20jmk",
+          "title": "Keeping the habits",
+          "showTitle": true,
+          "layout": "1-1",
+          "cols": [
+            {
+              "type": "text",
+              "text": "**Printing:** double-sided by default on every printer from January, and a monthly figure per floor.",
+              "src": null,
+              "ratio": "4:3",
+              "caption": "",
+              "valign": "top",
+              "align": "left",
+              "viz": null,
+              "figure": null,
+              "card": null,
+              "table": null,
+              "imgMode": "ratio",
+              "imgW": 100,
+              "imgH": 150,
+              "imgFit": "cover",
+              "natural": null,
+              "stroke": true,
+              "strokeColor": "text",
+              "fillColor": "white"
+            },
+            {
+              "type": "text",
+              "text": "**Transport:** 40 more bike spaces in the car park and a car-sharing board on the intranet.",
+              "src": null,
+              "ratio": "4:3",
+              "caption": "",
+              "valign": "top",
+              "align": "left",
+              "viz": null,
+              "figure": null,
+              "card": null,
+              "table": null,
+              "imgMode": "ratio",
+              "imgW": 100,
+              "imgH": 150,
+              "imgFit": "cover",
+              "natural": null,
+              "stroke": true,
+              "strokeColor": "text",
+              "fillColor": "white"
+            }
+          ],
+          "fillColor": "none"
+        }
+      ],
+      "fillColor": "none"
+    }
+  ],
+  "customIcons": [],
+  "vizGrid": {},
+  "fileId": "fmxfwdy6bh"
+}

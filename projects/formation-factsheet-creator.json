@@ -1,0 +1,1057 @@
+{
+  "schema": 1,
+  "name": "formation_factsheet-creator",
+  "locale": "fr-BE",
+  "density": "normal",
+  "textSet": {
+    "scale": 1,
+    "lead": 0,
+    "hyph": false,
+    "styles": {},
+    "skip": []
+  },
+  "footer": {
+    "recto": "Factsheet creator · supershivas.github.io/factsheet-creator",
+    "verso": "Factsheet creator · supershivas.github.io/factsheet-creator"
+  },
+  "theme": "eu",
+  "colors": {},
+  "colorNames": {},
+  "header": {
+    "bg": "grey",
+    "fg": "blue",
+    "overline": "FORMATION · DÉCEMBRE 2026",
+    "title": "FACTSHEET CREATOR",
+    "subtitle": "Prendre l’outil en main en une heure",
+    "images": [
+      {
+        "id": "img-default",
+        "name": "Image par défaut",
+        "src": "assets/header/default/factsheet_illu_lantern_default.svg"
+      }
+    ],
+    "imageId": "img-default",
+    "logos": {
+      "default": "assets/logos/gsc/ceu_default_h_rgb_en.svg",
+      "mono": "assets/logos/gsc/ceu_mono_h_rgb_en.svg",
+      "white": "assets/logos/gsc/ceu_white_h_rgb_en.svg",
+      "negative": "assets/logos/gsc/ceu_neg_h_rgb_en.svg"
+    },
+    "logoFamily": "gsc",
+    "logoVariant": "default",
+    "showImage": true,
+    "showLogo": false
+  },
+  "sections": [
+    {
+      "id": "secmxfvl20cg",
+      "title": "L’essentiel",
+      "showTitle": true,
+      "page": "recto",
+      "bg": "none",
+      "subs": [
+        {
+          "id": "subapikgil",
+          "title": "En trois chiffres",
+          "showTitle": true,
+          "layout": "1-1-1",
+          "cols": [
+            {
+              "type": "figure",
+              "text": "",
+              "src": null,
+              "ratio": "4:3",
+              "caption": "",
+              "valign": "top",
+              "align": "left",
+              "viz": null,
+              "figure": {
+                "value": "1 h",
+                "icon": "calendar",
+                "iconStyle": "circle",
+                "text": "de séance pratique, chacun sur son ordinateur."
+              },
+              "card": null,
+              "table": null,
+              "imgMode": "ratio",
+              "imgW": 100,
+              "imgH": 150,
+              "imgFit": "cover",
+              "natural": null,
+              "stroke": true,
+              "strokeColor": "text",
+              "fillColor": "white"
+            },
+            {
+              "type": "figure",
+              "text": "",
+              "src": null,
+              "ratio": "4:3",
+              "caption": "",
+              "valign": "top",
+              "align": "left",
+              "viz": null,
+              "figure": {
+                "value": "A4",
+                "icon": "document",
+                "iconStyle": "circle",
+                "text": "recto-verso, mis en page par l’outil selon la charte."
+              },
+              "card": null,
+              "table": null,
+              "imgMode": "ratio",
+              "imgW": 100,
+              "imgH": 150,
+              "imgFit": "cover",
+              "natural": null,
+              "stroke": true,
+              "strokeColor": "text",
+              "fillColor": "white"
+            },
+            {
+              "type": "figure",
+              "text": "",
+              "src": null,
+              "ratio": "4:3",
+              "caption": "",
+              "valign": "top",
+              "align": "left",
+              "viz": null,
+              "figure": {
+                "value": "0 serveur",
+                "icon": "lock",
+                "iconStyle": "circle",
+                "text": "vos documents restent dans votre navigateur."
+              },
+              "card": null,
+              "table": null,
+              "imgMode": "ratio",
+              "imgW": 100,
+              "imgH": 150,
+              "imgFit": "cover",
+              "natural": null,
+              "stroke": true,
+              "strokeColor": "text",
+              "fillColor": "white"
+            }
+          ],
+          "fillColor": "none"
+        }
+      ],
+      "fillColor": "none"
+    },
+    {
+      "id": "secmxfvl20di",
+      "title": "Déroulé de la séance",
+      "showTitle": true,
+      "page": "recto",
+      "bg": "tint-sky",
+      "subs": [
+        {
+          "id": "sub97mv34o",
+          "title": "Six temps, de la découverte à l’export",
+          "showTitle": true,
+          "layout": "1",
+          "cols": [
+            {
+              "type": "table",
+              "text": "",
+              "src": null,
+              "ratio": "4:3",
+              "caption": "",
+              "valign": "top",
+              "align": "left",
+              "viz": null,
+              "figure": null,
+              "card": null,
+              "table": {
+                "v": 1,
+                "rows": [
+                  {
+                    "id": "trmxfvl20c3",
+                    "h": 0,
+                    "kind": "head"
+                  },
+                  {
+                    "id": "trmxfvl20c4",
+                    "h": 0,
+                    "kind": "body"
+                  },
+                  {
+                    "id": "trmxfvl20c5",
+                    "h": 0,
+                    "kind": "body"
+                  },
+                  {
+                    "id": "trmxfvl20c6",
+                    "h": 0,
+                    "kind": "body"
+                  },
+                  {
+                    "id": "trmxfvl20c7",
+                    "h": 0,
+                    "kind": "body"
+                  },
+                  {
+                    "id": "trmxfvl20c8",
+                    "h": 0,
+                    "kind": "body"
+                  },
+                  {
+                    "id": "trmxfvl20c9",
+                    "h": 0,
+                    "kind": "body"
+                  }
+                ],
+                "cols": [
+                  {
+                    "id": "tkmxfvl20c0",
+                    "w": 0.6
+                  },
+                  {
+                    "id": "tkmxfvl20c1",
+                    "w": 1.3
+                  },
+                  {
+                    "id": "tkmxfvl20c2",
+                    "w": 3
+                  }
+                ],
+                "cells": [
+                  {
+                    "id": "tcmxfvl20ca",
+                    "r": 0,
+                    "c": 0,
+                    "rs": 1,
+                    "cs": 1,
+                    "text": "Durée"
+                  },
+                  {
+                    "id": "tcmxfvl20cb",
+                    "r": 0,
+                    "c": 1,
+                    "rs": 1,
+                    "cs": 1,
+                    "text": "Séquence"
+                  },
+                  {
+                    "id": "tcmxfvl20cc",
+                    "r": 0,
+                    "c": 2,
+                    "rs": 1,
+                    "cs": 1,
+                    "text": "Contenu"
+                  },
+                  {
+                    "id": "tcmxfvl20cd",
+                    "r": 1,
+                    "c": 0,
+                    "rs": 1,
+                    "cs": 1,
+                    "text": "5 min"
+                  },
+                  {
+                    "id": "tcmxfvl20ce",
+                    "r": 1,
+                    "c": 1,
+                    "rs": 1,
+                    "cs": 1,
+                    "text": "Introduction"
+                  },
+                  {
+                    "id": "tcmxfvl20cf",
+                    "r": 1,
+                    "c": 2,
+                    "rs": 1,
+                    "cs": 1,
+                    "text": "Une fiche A4 recto-verso au design imposé : on écrit, l’outil met en page."
+                  },
+                  {
+                    "id": "tcmxfvl20cg",
+                    "r": 2,
+                    "c": 0,
+                    "rs": 1,
+                    "cs": 1,
+                    "text": "10 min"
+                  },
+                  {
+                    "id": "tcmxfvl20ch",
+                    "r": 2,
+                    "c": 1,
+                    "rs": 1,
+                    "cs": 1,
+                    "text": "Prise en main"
+                  },
+                  {
+                    "id": "tcmxfvl20ci",
+                    "r": 2,
+                    "c": 2,
+                    "rs": 1,
+                    "cs": 1,
+                    "text": "Accueil, onglets, structure, aperçu, propriétés. Visite guidée et touche **?**"
+                  },
+                  {
+                    "id": "tcmxfvl20cj",
+                    "r": 3,
+                    "c": 0,
+                    "rs": 1,
+                    "cs": 1,
+                    "text": "15 min"
+                  },
+                  {
+                    "id": "tcmxfvl20ck",
+                    "r": 3,
+                    "c": 1,
+                    "rs": 1,
+                    "cs": 1,
+                    "text": "Construire la fiche"
+                  },
+                  {
+                    "id": "tcmxfvl20cl",
+                    "r": 3,
+                    "c": 2,
+                    "rs": 1,
+                    "cs": 1,
+                    "text": "Header, sections, colonnes, textes, images, cartes, chiffres clés."
+                  },
+                  {
+                    "id": "tcmxfvl20cm",
+                    "r": 4,
+                    "c": 0,
+                    "rs": 1,
+                    "cs": 1,
+                    "text": "15 min"
+                  },
+                  {
+                    "id": "tcmxfvl20cn",
+                    "r": 4,
+                    "c": 1,
+                    "rs": 1,
+                    "cs": 1,
+                    "text": "Dataviz et tableaux"
+                  },
+                  {
+                    "id": "tcmxfvl20co",
+                    "r": 4,
+                    "c": 2,
+                    "rs": 1,
+                    "cs": 1,
+                    "text": "Choisir un type, coller ses données depuis Excel, régler dans l’aperçu."
+                  },
+                  {
+                    "id": "tcmxfvl20cp",
+                    "r": 5,
+                    "c": 0,
+                    "rs": 1,
+                    "cs": 1,
+                    "text": "10 min"
+                  },
+                  {
+                    "id": "tcmxfvl20cq",
+                    "r": 5,
+                    "c": 1,
+                    "rs": 1,
+                    "cs": 1,
+                    "text": "Exporter et sauvegarder"
+                  },
+                  {
+                    "id": "tcmxfvl20cr",
+                    "r": 5,
+                    "c": 2,
+                    "rs": 1,
+                    "cs": 1,
+                    "text": "PDF impression ou écran, image, sauvegarde JSON, import."
+                  },
+                  {
+                    "id": "tcmxfvl20cs",
+                    "r": 6,
+                    "c": 0,
+                    "rs": 1,
+                    "cs": 1,
+                    "text": "5 min"
+                  },
+                  {
+                    "id": "tcmxfvl20ct",
+                    "r": 6,
+                    "c": 1,
+                    "rs": 1,
+                    "cs": 1,
+                    "text": "Questions"
+                  },
+                  {
+                    "id": "tcmxfvl20cu",
+                    "r": 6,
+                    "c": 2,
+                    "rs": 1,
+                    "cs": 1,
+                    "text": "Les pièges à retenir (au verso)."
+                  }
+                ],
+                "edges": {},
+                "look": {
+                  "preset": "headfill",
+                  "top": null,
+                  "bottom": {
+                    "w": 0.5,
+                    "color": "blue",
+                    "dash": null
+                  },
+                  "sides": null,
+                  "innerH": {
+                    "w": 0.25,
+                    "color": "tint-blue",
+                    "dash": null
+                  },
+                  "innerV": null,
+                  "head": null,
+                  "foot": null,
+                  "headFill": "blue",
+                  "headFg": "white",
+                  "footFill": "none",
+                  "stripe": "none"
+                }
+              },
+              "imgMode": "ratio",
+              "imgW": 100,
+              "imgH": 150,
+              "imgFit": "cover",
+              "natural": null,
+              "stroke": false,
+              "strokeColor": "text",
+              "fillColor": "none"
+            }
+          ],
+          "fillColor": "none"
+        },
+        {
+          "id": "subelvxrhw",
+          "title": "Le temps de chaque séquence",
+          "showTitle": true,
+          "layout": "1-1",
+          "cols": [
+            {
+              "type": "viz",
+              "text": "",
+              "src": null,
+              "ratio": "4:3",
+              "caption": "",
+              "valign": "top",
+              "align": "left",
+              "viz": {
+                "kind": "hbars",
+                "opts": {
+                  "style": "grouped",
+                  "legend": false,
+                  "showValues": true,
+                  "decimals": 0,
+                  "suffix": " min",
+                  "grid": false,
+                  "gridStyle": "solid",
+                  "gridTone": "light",
+                  "axisValues": false,
+                  "baseline": true,
+                  "scaleMax": 0,
+                  "gridCount": "0",
+                  "refLine": false,
+                  "refValue": 0,
+                  "refText": "",
+                  "series": [
+                    {
+                      "name": "Minutes",
+                      "color": "blue"
+                    }
+                  ],
+                  "rows": [
+                    {
+                      "label": "Introduction",
+                      "v": [
+                        5
+                      ]
+                    },
+                    {
+                      "label": "Prise en main",
+                      "v": [
+                        10
+                      ]
+                    },
+                    {
+                      "label": "Construire la fiche",
+                      "v": [
+                        15
+                      ]
+                    },
+                    {
+                      "label": "Dataviz et tableaux",
+                      "v": [
+                        15
+                      ]
+                    },
+                    {
+                      "label": "Exporter et sauvegarder",
+                      "v": [
+                        10
+                      ]
+                    },
+                    {
+                      "label": "Questions",
+                      "v": [
+                        5
+                      ]
+                    }
+                  ]
+                },
+                "head": {
+                  "title": "",
+                  "source": ""
+                },
+                "side": {
+                  "pos": "none",
+                  "value": "{pct}",
+                  "text": "",
+                  "share": 60,
+                  "align": "top",
+                  "scale": "1.5"
+                }
+              },
+              "figure": null,
+              "card": null,
+              "table": null,
+              "imgMode": "ratio",
+              "imgW": 100,
+              "imgH": 150,
+              "imgFit": "cover",
+              "natural": null,
+              "stroke": false,
+              "strokeColor": "text",
+              "fillColor": "none"
+            },
+            {
+              "type": "text",
+              "text": "**Toujours la pratique.** Chaque séquence se termine par un exercice sur sa propre fiche :\n- créer une factsheet et lancer la visite guidée\n- remplir le recto : un texte, un chiffre clé, une image\n- coller ses données dans un graphique en barres\n- exporter un PDF et télécharger sa sauvegarde",
+              "src": null,
+              "ratio": "4:3",
+              "caption": "",
+              "valign": "top",
+              "align": "left",
+              "viz": null,
+              "figure": null,
+              "card": null,
+              "table": null,
+              "imgMode": "ratio",
+              "imgW": 100,
+              "imgH": 150,
+              "imgFit": "cover",
+              "natural": null,
+              "stroke": false,
+              "strokeColor": "text",
+              "fillColor": "none"
+            }
+          ],
+          "fillColor": "none"
+        }
+      ],
+      "fillColor": "none"
+    },
+    {
+      "id": "secmxfvl20dk",
+      "title": "Avant la séance",
+      "showTitle": true,
+      "page": "verso",
+      "bg": "none",
+      "subs": [
+        {
+          "id": "subrnq123v",
+          "title": "Préparer",
+          "showTitle": false,
+          "layout": "1-1",
+          "cols": [
+            {
+              "type": "text",
+              "text": "**Pour chaque participant :** un ordinateur (pas un téléphone), un navigateur récent et un petit tableau de données à mettre en graphique.",
+              "src": null,
+              "ratio": "4:3",
+              "caption": "",
+              "valign": "top",
+              "align": "left",
+              "viz": null,
+              "figure": null,
+              "card": null,
+              "table": null,
+              "imgMode": "ratio",
+              "imgW": 100,
+              "imgH": 150,
+              "imgFit": "cover",
+              "natural": null,
+              "stroke": false,
+              "strokeColor": "text",
+              "fillColor": "none"
+            },
+            {
+              "type": "text",
+              "text": "**Langue de l’interface :** anglais par défaut, le français se choisit dans le sélecteur de la barre.",
+              "src": null,
+              "ratio": "4:3",
+              "caption": "",
+              "valign": "top",
+              "align": "left",
+              "viz": null,
+              "figure": null,
+              "card": null,
+              "table": null,
+              "imgMode": "ratio",
+              "imgW": 100,
+              "imgH": 150,
+              "imgFit": "cover",
+              "natural": null,
+              "stroke": false,
+              "strokeColor": "text",
+              "fillColor": "none"
+            }
+          ],
+          "fillColor": "none"
+        }
+      ],
+      "fillColor": "none"
+    },
+    {
+      "id": "secmxfvl20dm",
+      "title": "Les pièges à retenir",
+      "showTitle": true,
+      "page": "verso",
+      "bg": "none",
+      "subs": [
+        {
+          "id": "subizifgkz",
+          "title": "Sauvegarde et partage",
+          "showTitle": true,
+          "layout": "1-1",
+          "cols": [
+            {
+              "type": "text",
+              "text": "**Vos fiches vivent dans le navigateur.** Changer de navigateur ou d’ordinateur, ou vider les données du site, les fait disparaître.\n- **Cmd/Ctrl + S** garde la fiche dans ce navigateur\n- **Réglages › export JSON** : la seule vraie sauvegarde, à faire souvent",
+              "src": null,
+              "ratio": "4:3",
+              "caption": "",
+              "valign": "top",
+              "align": "left",
+              "viz": null,
+              "figure": null,
+              "card": null,
+              "table": null,
+              "imgMode": "ratio",
+              "imgW": 100,
+              "imgH": 150,
+              "imgFit": "cover",
+              "natural": null,
+              "stroke": false,
+              "strokeColor": "text",
+              "fillColor": "none"
+            },
+            {
+              "type": "text",
+              "text": "**Pour transmettre une fiche,** envoyez le fichier JSON exporté : votre collègue l’importe par Réglages › Importer mes données.\n- deux fenêtres ouvertes : une seule modifie, l’autre propose « Travailler ici »\n- une fiche supprimée reste 30 jours dans la corbeille",
+              "src": null,
+              "ratio": "4:3",
+              "caption": "",
+              "valign": "top",
+              "align": "left",
+              "viz": null,
+              "figure": null,
+              "card": null,
+              "table": null,
+              "imgMode": "ratio",
+              "imgW": 100,
+              "imgH": 150,
+              "imgFit": "cover",
+              "natural": null,
+              "stroke": false,
+              "strokeColor": "text",
+              "fillColor": "none"
+            }
+          ],
+          "fillColor": "none"
+        },
+        {
+          "id": "subskjhtsg",
+          "title": "Raccourcis utiles",
+          "showTitle": true,
+          "layout": "1",
+          "cols": [
+            {
+              "type": "table",
+              "text": "",
+              "src": null,
+              "ratio": "4:3",
+              "caption": "",
+              "valign": "top",
+              "align": "left",
+              "viz": null,
+              "figure": null,
+              "card": null,
+              "table": {
+                "v": 1,
+                "rows": [
+                  {
+                    "id": "trmxfvl20d1i",
+                    "h": 0,
+                    "kind": "head"
+                  },
+                  {
+                    "id": "trmxfvl20d1j",
+                    "h": 0,
+                    "kind": "body"
+                  },
+                  {
+                    "id": "trmxfvl20d1k",
+                    "h": 0,
+                    "kind": "body"
+                  },
+                  {
+                    "id": "trmxfvl20d1l",
+                    "h": 0,
+                    "kind": "body"
+                  }
+                ],
+                "cols": [
+                  {
+                    "id": "tkmxfvl20d1e",
+                    "w": 1
+                  },
+                  {
+                    "id": "tkmxfvl20d1f",
+                    "w": 1.4
+                  },
+                  {
+                    "id": "tkmxfvl20d1g",
+                    "w": 1
+                  },
+                  {
+                    "id": "tkmxfvl20d1h",
+                    "w": 1.4
+                  }
+                ],
+                "cells": [
+                  {
+                    "id": "tcmxfvl20d1m",
+                    "r": 0,
+                    "c": 0,
+                    "rs": 1,
+                    "cs": 1,
+                    "text": "Raccourci"
+                  },
+                  {
+                    "id": "tcmxfvl20d1n",
+                    "r": 0,
+                    "c": 1,
+                    "rs": 1,
+                    "cs": 1,
+                    "text": "Action"
+                  },
+                  {
+                    "id": "tcmxfvl20d1o",
+                    "r": 0,
+                    "c": 2,
+                    "rs": 1,
+                    "cs": 1,
+                    "text": "Raccourci"
+                  },
+                  {
+                    "id": "tcmxfvl20d1p",
+                    "r": 0,
+                    "c": 3,
+                    "rs": 1,
+                    "cs": 1,
+                    "text": "Action"
+                  },
+                  {
+                    "id": "tcmxfvl20d1q",
+                    "r": 1,
+                    "c": 0,
+                    "rs": 1,
+                    "cs": 1,
+                    "text": "Cmd/Ctrl + S"
+                  },
+                  {
+                    "id": "tcmxfvl20d1r",
+                    "r": 1,
+                    "c": 1,
+                    "rs": 1,
+                    "cs": 1,
+                    "text": "Garder la fiche"
+                  },
+                  {
+                    "id": "tcmxfvl20d1s",
+                    "r": 1,
+                    "c": 2,
+                    "rs": 1,
+                    "cs": 1,
+                    "text": "Alt + N"
+                  },
+                  {
+                    "id": "tcmxfvl20d1t",
+                    "r": 1,
+                    "c": 3,
+                    "rs": 1,
+                    "cs": 1,
+                    "text": "Nouvel onglet"
+                  },
+                  {
+                    "id": "tcmxfvl20d1u",
+                    "r": 2,
+                    "c": 0,
+                    "rs": 1,
+                    "cs": 1,
+                    "text": "Cmd/Ctrl + P"
+                  },
+                  {
+                    "id": "tcmxfvl20d1v",
+                    "r": 2,
+                    "c": 1,
+                    "rs": 1,
+                    "cs": 1,
+                    "text": "Exporter (PDF, image)"
+                  },
+                  {
+                    "id": "tcmxfvl20d1w",
+                    "r": 2,
+                    "c": 2,
+                    "rs": 1,
+                    "cs": 1,
+                    "text": "Alt + W"
+                  },
+                  {
+                    "id": "tcmxfvl20d1x",
+                    "r": 2,
+                    "c": 3,
+                    "rs": 1,
+                    "cs": 1,
+                    "text": "Fermer l’onglet"
+                  },
+                  {
+                    "id": "tcmxfvl20d1y",
+                    "r": 3,
+                    "c": 0,
+                    "rs": 1,
+                    "cs": 1,
+                    "text": "Cmd/Ctrl + Z"
+                  },
+                  {
+                    "id": "tcmxfvl20d1z",
+                    "r": 3,
+                    "c": 1,
+                    "rs": 1,
+                    "cs": 1,
+                    "text": "Annuler"
+                  },
+                  {
+                    "id": "tcmxfvl20d20",
+                    "r": 3,
+                    "c": 2,
+                    "rs": 1,
+                    "cs": 1,
+                    "text": "?"
+                  },
+                  {
+                    "id": "tcmxfvl20d21",
+                    "r": 3,
+                    "c": 3,
+                    "rs": 1,
+                    "cs": 1,
+                    "text": "Tous les raccourcis"
+                  }
+                ],
+                "edges": {},
+                "look": {
+                  "preset": "rules",
+                  "top": {
+                    "w": 0.5,
+                    "color": "text",
+                    "dash": null
+                  },
+                  "bottom": {
+                    "w": 0.5,
+                    "color": "text",
+                    "dash": null
+                  },
+                  "sides": null,
+                  "innerH": {
+                    "w": 0.25,
+                    "color": "text",
+                    "dash": null
+                  },
+                  "innerV": null,
+                  "head": {
+                    "w": 0.5,
+                    "color": "text",
+                    "dash": null
+                  },
+                  "foot": null,
+                  "headFill": "none",
+                  "headFg": "none",
+                  "footFill": "none",
+                  "stripe": "none"
+                }
+              },
+              "imgMode": "ratio",
+              "imgW": 100,
+              "imgH": 150,
+              "imgFit": "cover",
+              "natural": null,
+              "stroke": false,
+              "strokeColor": "text",
+              "fillColor": "none"
+            }
+          ],
+          "fillColor": "none"
+        }
+      ],
+      "fillColor": "none"
+    },
+    {
+      "id": "secmxfvl20do",
+      "title": "Déplacer l’outil sur un autre serveur",
+      "showTitle": true,
+      "page": "verso",
+      "bg": "tint-grey",
+      "subs": [
+        {
+          "id": "sub0dyjm88",
+          "title": "Un site statique : cinq étapes",
+          "showTitle": true,
+          "layout": "1",
+          "cols": [
+            {
+              "type": "viz",
+              "text": "",
+              "src": null,
+              "ratio": "4:3",
+              "caption": "",
+              "valign": "top",
+              "align": "left",
+              "viz": {
+                "kind": "timeline",
+                "opts": {
+                  "orientation": "horizontal",
+                  "alternate": true,
+                  "showDates": true,
+                  "tail": "dashed",
+                  "rows": [
+                    {
+                      "date": "1",
+                      "title": "Construire",
+                      "text": "npm ci puis npm run dist : le dossier dist/ contient tout le site.",
+                      "color": "blue"
+                    },
+                    {
+                      "date": "2",
+                      "title": "Héberger",
+                      "text": "Copier dist/ sur n’importe quel serveur web, en HTTPS.",
+                      "color": "blue"
+                    },
+                    {
+                      "date": "3",
+                      "title": "Données",
+                      "text": "Chacun exporte son JSON sur l’ancienne adresse et l’importe sur la nouvelle.",
+                      "color": "blue"
+                    },
+                    {
+                      "date": "4",
+                      "title": "Atelier",
+                      "text": "Redéployer à chaque publication, ou s’en passer.",
+                      "color": "blue"
+                    },
+                    {
+                      "date": "5",
+                      "title": "Vérifier",
+                      "text": "Créer, recharger, exporter un PDF, console sans erreur.",
+                      "color": "blue"
+                    }
+                  ]
+                },
+                "head": {
+                  "title": "",
+                  "source": ""
+                },
+                "side": {
+                  "pos": "none",
+                  "value": "{pct}",
+                  "text": "",
+                  "share": 60,
+                  "align": "top",
+                  "scale": "1.5"
+                }
+              },
+              "figure": null,
+              "card": null,
+              "table": null,
+              "imgMode": "ratio",
+              "imgW": 100,
+              "imgH": 150,
+              "imgFit": "cover",
+              "natural": null,
+              "stroke": false,
+              "strokeColor": "text",
+              "fillColor": "none"
+            }
+          ],
+          "fillColor": "none"
+        },
+        {
+          "id": "subcwjnv0b",
+          "title": "Points d’attention",
+          "showTitle": true,
+          "layout": "1-1",
+          "cols": [
+            {
+              "type": "text",
+              "text": "**HTTPS obligatoire.** Le stockage du navigateur et le verrou entre fenêtres l’exigent. Aucune ressource externe : polices et icônes sont dans le site.",
+              "src": null,
+              "ratio": "4:3",
+              "caption": "",
+              "valign": "top",
+              "align": "left",
+              "viz": null,
+              "figure": null,
+              "card": null,
+              "table": null,
+              "imgMode": "ratio",
+              "imgW": 100,
+              "imgH": 150,
+              "imgFit": "cover",
+              "natural": null,
+              "stroke": false,
+              "strokeColor": "text",
+              "fillColor": "none"
+            },
+            {
+              "type": "text",
+              "text": "**Les données ne suivent pas l’adresse.** Le navigateur range les fiches par site : gardez l’ancienne adresse en ligne le temps que chacun exporte puis importe.",
+              "src": null,
+              "ratio": "4:3",
+              "caption": "",
+              "valign": "top",
+              "align": "left",
+              "viz": null,
+              "figure": null,
+              "card": null,
+              "table": null,
+              "imgMode": "ratio",
+              "imgW": 100,
+              "imgH": 150,
+              "imgFit": "cover",
+              "natural": null,
+              "stroke": false,
+              "strokeColor": "text",
+              "fillColor": "none"
+            }
+          ],
+          "fillColor": "none"
+        }
+      ],
+      "fillColor": "none"
+    }
+  ],
+  "customIcons": [],
+  "vizGrid": {},
+  "fileId": "fmxfvl249h"
+}
