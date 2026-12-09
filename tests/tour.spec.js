@@ -65,7 +65,13 @@ test('relance depuis Aide › Visite guidée', async ({ page }) => {
 
 test('pas de visite sur l’accueil', async ({ page }) => {
   await openApp(page, 'default');
-  await page.evaluate(([k]) => { localStorage.removeItem(k); localStorage.setItem('factsheet-creator-home', '1'); }, [PREF]);
+  await page.evaluate(
+    ([k]) => {
+      localStorage.removeItem(k);
+      localStorage.setItem('factsheet-creator-home', '1');
+    },
+    [PREF],
+  );
   await page.reload();
   await expect(page.locator('.fs-home')).toBeVisible();
   await page.waitForTimeout(1000);

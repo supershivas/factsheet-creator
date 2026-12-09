@@ -1,10 +1,10 @@
 /* Variables dérivées de design-tokens.json (synchronisé depuis supershivas/design-system).
    Si une valeur change dans le design system, la reporter ici. */
 :root {
-  --accent: #C0392B;
-  --accent-hover: #9B2D22;
+  --accent: #c0392b;
+  --accent-hover: #9b2d22;
   --accent-fg: #ffffff;
-  --dark: #1C1C1E;
+  --dark: #1c1c1e;
   --radius-sm: 6px;
   --radius-md: 8px;
   --radius-lg: 12px;
@@ -12,7 +12,7 @@
   --font-sans: 'Inter', sans-serif;
   --font-title: 'Playfair Display', Georgia, serif;
   --font-mono: 'DM Mono', monospace;
-  --modal-overlay: rgba(0, 0, 0, 0.40);
+  --modal-overlay: rgba(0, 0, 0, 0.4);
   --modal-max-width: 480px;
   --modal-padding: 20px;
   --modal-gap: 16px;
@@ -22,31 +22,31 @@
   --bg: #f5f5f4;
   --panel: #ffffff;
   --line: #e2e2e0;
-  --ink: #1C1C1E;
+  --ink: #1c1c1e;
   --mute: #6b6b70;
 
   /* Locaux au Factsheet creator (absents des tokens partagés, proposés au design system) */
-  --handle: #F28C28;                                   /* poignées, cadres de sélection, cibles de dépôt */
+  --handle: #f28c28; /* poignées, cadres de sélection, cibles de dépôt */
   --handle-soft: color-mix(in srgb, var(--handle) 8%, transparent);
   --handle-mid: color-mix(in srgb, var(--handle) 33%, transparent);
-  --danger: #b91c1c;                                   /* dépassement, suppression */
-  --sel-faint: #f3f8ff;                                /* fond d'une cible ou d'un choix actif, du plus léger au plus marqué */
+  --danger: #b91c1c; /* dépassement, suppression */
+  --sel-faint: #f3f8ff; /* fond d'une cible ou d'un choix actif, du plus léger au plus marqué */
   --sel-soft: #eef2ff;
   --sel-strong: #e3ecff;
-  --shade: #0003;                                      /* ombres et contours de pastilles */
+  --shade: #0003; /* ombres et contours de pastilles */
   --shade-strong: #0004;
-  --shadow-pop: 0 12px 40px var(--shade-strong);       /* fenêtres et panneaux flottants */
+  --shadow-pop: 0 12px 40px var(--shade-strong); /* fenêtres et panneaux flottants */
   --shadow-bar: 0 3px 14px var(--shade);
-  --demo-bar: #a9b4c2;                                 /* animations des infobulles (griddemo.js) : barres miniatures */
-  --demo-c1: #3b6fd8;                                  /* … couleur « du document » */
-  --demo-c2: #d97706;                                  /* … autre couleur */
-  --radius-xs: 4px;                                    /* petites pastilles, puces */
-  --radius-doc: 3px;                                   /* même coin que les cadres du document (STROKE.radius) */
+  --demo-bar: #a9b4c2; /* animations des infobulles (griddemo.js) : barres miniatures */
+  --demo-c1: #3b6fd8; /* … couleur « du document » */
+  --demo-c2: #d97706; /* … autre couleur */
+  --radius-xs: 4px; /* petites pastilles, puces */
+  --radius-doc: 3px; /* même coin que les cadres du document (STROKE.radius) */
   --radius-pill: 999px;
-  --fs-xs: 11px;                                       /* échelle de l'interface : 11 / 12 / 13 / 15 / 20 */
+  --fs-xs: 11px; /* échelle de l'interface : 11 / 12 / 13 / 15 / 20 */
   --fs-sm: 12px;
   --fs-md: 13px;
   --fs-lg: 15px;
   --fs-xl: 20px;
-  --tabs-h: 44px;                                      /* barre d'onglets du Factsheet creator (zones de 44 px) */
+  --tabs-h: 44px; /* barre d'onglets du Factsheet creator (zones de 44 px) */
 }

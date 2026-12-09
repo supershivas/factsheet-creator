@@ -52,7 +52,10 @@ test('carte « Document images », plus de barre « à publier »', async ({ pag
   await page.reload();
   await page.waitForSelector('#stage .page');
   await expect(page.locator('.warnings .note')).toHaveCount(0);
-  await page.locator('#props .pp-card-h', { hasText: /Document images/ }).locator('b').click(); // le titre : le centre de l'en-tête porte maintenant le « ? »
+  await page
+    .locator('#props .pp-card-h', { hasText: /Document images/ })
+    .locator('b')
+    .click(); // le titre : le centre de l'en-tête porte maintenant le « ? »
   const card = page.locator('#props');
   /* sections fermées par défaut */
   await expect(card.locator('.assetkind')).toHaveCount(3);

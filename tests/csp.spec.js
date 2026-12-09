@@ -66,8 +66,15 @@ test('l’Atelier atteint l’API GitHub, pas un autre hôte', async ({ page }) 
   await page.goto('/atelier.html');
   await expect(page.locator('#boot')).toBeHidden();
   const r = await page.evaluate(async () => {
-    const tryFetch = (u) => fetch(u).then((x) => x.status, () => 'refusé');
-    return { github: await tryFetch('https://api.github.com/repos/supershivas/factsheet-creator'), other: await tryFetch('https://example.com/') };
+    const tryFetch = (u) =>
+      fetch(u).then(
+        (x) => x.status,
+        () => 'refusé',
+      );
+    return {
+      github: await tryFetch('https://api.github.com/repos/supershivas/factsheet-creator'),
+      other: await tryFetch('https://example.com/'),
+    };
   });
   expect(r).toEqual({ github: 200, other: 'refusé' });
   expect(await violations(page)).toEqual(['connect-src https://example.com/']);
