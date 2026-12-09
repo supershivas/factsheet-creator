@@ -1,8 +1,7 @@
-/* Colonne image : fichier, taille (format fixe, ajustée, personnalisée), position, légende. */
+/* Colonne image : fichier (import, image du document ou du dépôt, cadrage), taille (format fixe, ajustée, personnalisée), position, légende. */
 import { h } from '../render.js';
 import { IMAGE_RATIOS, ALIGNS } from '../state.js';
 import { t } from '../i18n.js';
-import { withAssets, byFolder } from '../assetlib.js';
 
 export function imageEditor(k, col) {
   const { ctx, live, field, text, select, segmented, imgPicker } = k;
@@ -26,32 +25,9 @@ export function imageEditor(k, col) {
       (v) => {
         col.src = v;
         col.natural = null;
+        delete col.imgPos; // nouvelle image : cadrage centré
       },
-      { place: '.img-box' },
-    ),
-    field(
-      'Image du dépôt',
-      withAssets(h('div'), (assets) => {
-        const sel = h(
-          'select',
-          {
-            onchange: (e) => {
-              col.src = e.target.value || col.src;
-              col.natural = null;
-              ctx.restructure();
-            },
-          },
-          h('option', { value: '', textContent: t('Choisir…') }),
-          [...byFolder(assets, 'others')].map(([folder, es]) =>
-            h(
-              'optgroup',
-              { label: folder || t('Racine') },
-              es.map((e) => h('option', { value: e.path, textContent: e.stem, selected: col.src === e.path })),
-            ),
-          ),
-        );
-        return sel;
-      }),
+      { place: '.img-box', frame: col },
     ),
     select(
       col,

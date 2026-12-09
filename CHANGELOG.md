@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.14.0 — 2026-12-09
+- Cadrage : pour une image recadrée (colonne en format fixe, image de carte), glissez la partie gardée sur la vignette du panneau
+- « Choisir… » : reprenez une image déjà dans le document ou dans le dépôt, sans la réimporter
+
 ## 1.13.0 — 2026-12-09
 - Glissez une image depuis le Finder ou le bureau sur une colonne image, une carte, le logo ou l’image du header : elle s’y place
 - Collez une image (capture d’écran, image copiée) avec Cmd/Ctrl + V : elle va à l’élément sélectionné

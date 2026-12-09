@@ -302,3 +302,129 @@ test('glisser sur le champ image du panneau', async ({ page }) => {
   await expect.poll(() => storedSrc(page)).toMatch(/^data:image\/png/);
   expect(errors).toEqual([]);
 });
+
+/* ----- lot 4 : cadrage d'une image recadrée, image déjà dans le document ----- */
+/** Une colonne image pleine largeur en format fixe 16:9, sélectionnée */
+async function croppedImage(page) {
+  await openApp(page, 'default');
+  await page.evaluate(() => {
+    const d = JSON.parse(localStorage.getItem('factsheet-creator-v1'));
+    const sub = d.sections[0].subs[0];
+    sub.layout = '1';
+    delete sub.widths;
+    sub.cols = [sub.cols[0]];
+    Object.assign(sub.cols[0], { type: 'image', src: null, imgMode: 'ratio', ratio: '16:9' });
+    localStorage.setItem('factsheet-creator-v1', JSON.stringify(d));
+  });
+  await page.reload();
+  await page.waitForSelector('#stage .page');
+  await page.locator('#stage .page:not(.ovf-clone) [data-sel="col:0:0:0"]').click();
+}
+const storedPos = (page) =>
+  page.evaluate(() => JSON.parse(localStorage.getItem('factsheet-creator-v1')).sections[0].subs[0].cols[0].imgPos || null);
+
+test('cadrage : la zone gardée se glisse ou se règle au clavier, Échap annule, l’aperçu et le document suivent', async ({ page }) => {
+  const errors = watchErrors(page);
+  await croppedImage(page);
+  /* image en hauteur dans un cadre 16:9 : seul le cadrage vertical a un sens */
+  await page
+    .locator('#props input[type=file]')
+    .first()
+    .setInputFiles(await png(page, 3000, 6000));
+  const pic = page.locator('#props .img-frame .frame-pic');
+  await expect(pic).toBeVisible();
+  const img = page.locator('#stage .page:not(.ovf-clone) [data-sel="col:0:0:0"] img');
+  /* clavier : pas de 5 %, Maj = 10 % ; l'horizontal reste centré */
+  await pic.focus();
+  await page.keyboard.press('ArrowDown');
+  await page.keyboard.press('Shift+ArrowDown');
+  await page.keyboard.press('ArrowRight');
+  await expect.poll(() => storedPos(page)).toEqual({ x: 50, y: 65 });
+  await expect(img).toHaveCSS('object-position', '50% 65%');
+  /* glisser tout en haut, puis Échap : retour à 65 % */
+  const box = await pic.boundingBox();
+  await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+  await page.mouse.down();
+  await page.mouse.move(box.x + box.width / 2, box.y + 1, { steps: 4 });
+  await expect.poll(() => storedPos(page)).toEqual({ x: 50, y: 0 });
+  await page.keyboard.press('Escape');
+  await page.mouse.up();
+  await expect.poll(() => storedPos(page)).toEqual({ x: 50, y: 65 });
+  /* glisser tout en bas, relâché : gardé */
+  await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+  await page.mouse.down();
+  await page.mouse.move(box.x + box.width / 2, box.y + box.height - 1, { steps: 4 });
+  await page.mouse.up();
+  await expect.poll(() => storedPos(page)).toEqual({ x: 50, y: 100 });
+  await expect(img).toHaveCSS('object-position', '50% 100%');
+  /* Centrer : le cadrage disparaît du document */
+  await page.locator('#props .img-frame').getByRole('button', { name: 'Center the image' }).click();
+  await expect.poll(() => storedPos(page)).toBeNull();
+  expect(errors).toEqual([]);
+});
+
+test('cadrage : absent quand l’image n’est pas recadrée ; borné à la lecture du document', async ({ page }) => {
+  const errors = watchErrors(page);
+  await fullWidthImage(page); // « ajustée » : l'image entière est montrée
+  await page
+    .locator('#props input[type=file]')
+    .first()
+    .setInputFiles(await png(page, 3000, 1500));
+  await expect.poll(() => storedSrc(page)).toMatch(/^data:image\/png/);
+  await expect(page.locator('#props .img-pick')).toBeVisible();
+  await expect(page.locator('#props .img-frame')).toBeHidden();
+  expect(errors).toEqual([]);
+  /* migrate : valeurs bornées, centré ou illisible = absent, carte comprise */
+  await page.goto('/tests/blank.html');
+  const r = await page.evaluate(() => {
+    const { defaultDoc, migrate } = window.FSTEST;
+    const j = JSON.parse(JSON.stringify(defaultDoc()));
+    const cols = j.sections[0].subs[0].cols;
+    const pos = [{ x: 140, y: -3.4 }, { x: 50, y: 50 }, 'n’importe quoi'];
+    cols.forEach((c, i) => (c.imgPos = pos[i % 3]));
+    if (cols[0].card) cols[0].card.imgPos = { x: '20', y: 80.6 };
+    const d = migrate(j);
+    return d.sections[0].subs[0].cols.map((c) => [c.imgPos ?? null, c.card ? (c.card.imgPos ?? null) : 'no-card']);
+  });
+  expect(r[0][0]).toEqual({ x: 100, y: 0 });
+  if (r[0][1] !== 'no-card') expect(r[0][1]).toEqual({ x: 20, y: 81 });
+  if (r[1]) expect(r[1][0]).toBeNull();
+  if (r[2]) expect(r[2][0]).toBeNull();
+});
+
+test('« Choisir… » : une image déjà dans le document se réutilise telle quelle', async ({ page }) => {
+  const errors = watchErrors(page);
+  await openApp(page, 'default');
+  const pngUrl = await page.evaluate(() => {
+    const c = document.createElement('canvas');
+    c.width = 3000;
+    c.height = 1500;
+    c.getContext('2d').fillRect(0, 0, 3000, 1500);
+    return c.toDataURL('image/png');
+  });
+  await page.evaluate((src) => {
+    const d = JSON.parse(localStorage.getItem('factsheet-creator-v1'));
+    const sub = d.sections[0].subs[0];
+    sub.layout = '1-1';
+    delete sub.widths;
+    sub.cols = [
+      { ...sub.cols[0], type: 'image', src, imgMode: 'fit' },
+      { ...sub.cols[0], type: 'image', src: null, imgMode: 'fit' },
+    ];
+    localStorage.setItem('factsheet-creator-v1', JSON.stringify(d));
+  }, pngUrl);
+  await page.reload();
+  await page.waitForSelector('#stage .page');
+  await page.locator('#stage .page:not(.ovf-clone) [data-sel="col:0:0:1"]').click();
+  await page.locator('#props').getByRole('button', { name: 'Choose an image already in the document or in the repository' }).click();
+  const dlg = page.locator('dialog.assets-dlg[open]');
+  await expect(dlg).toContainText('In this document');
+  await dlg.locator('.assetfolder', { hasText: 'In this document' }).locator('.imgtile-pic').first().click();
+  await expect(dlg).toHaveCount(0);
+  const same = await page.evaluate(() => {
+    const cols = JSON.parse(localStorage.getItem('factsheet-creator-v1')).sections[0].subs[0].cols;
+    return cols[1].src === cols[0].src;
+  });
+  expect(same).toBe(true);
+  expect(errors).toEqual([]);
+});

@@ -340,6 +340,8 @@ export function migrate(j) {
         if (k.type === 'table') k.table = repairTable(k.table);
         if (k.src) k.src = imgSrc(k.src);
         if (k.card && k.card.src) k.card.src = imgSrc(k.card.src);
+        cleanImgPos(k);
+        if (k.card) cleanImgPos(k.card);
         if (k.src) k.src = upgradeAsset(k.src);
         if (k.card && k.card.src) k.card.src = upgradeAsset(k.card.src);
         if (k.type === 'viz') k.viz = migrateViz(k.viz);
@@ -422,6 +424,16 @@ export const safeImgSrc = (v) => {
   const w = v.replace(/[\u0000-\u0020]/g, ''); // le navigateur ignore espaces, tabulations et retours en début d'adresse ou dans le schéma
   return !(/^[a-z][a-z0-9+.-]*:/i.test(w) || /^[\\/]{2}/.test(w));
 };
+/** Cadrage d'une image recadrée (`imgPos` { x, y }, 0–100 %, props/imgframe.js) : nombres bornés ; centré (50, 50) ou illisible = absent */
+export function cleanImgPos(o) {
+  const p = o.imgPos;
+  if (p == null) return;
+  const v = (n) => Math.max(0, Math.min(100, Math.round(+n)));
+  const x = p && typeof p === 'object' ? v(p.x) : NaN,
+    y = p && typeof p === 'object' ? v(p.y) : NaN;
+  if (!Number.isFinite(x) || !Number.isFinite(y) || (x === 50 && y === 50)) delete o.imgPos;
+  else o.imgPos = { x, y };
+}
 /** Source d'image gardée à la lecture d'un document : refusée par `safeImgSrc` → null ; SVG nettoyé (`cleanSvgSrc`, null s'il est illisible) */
 const imgSrc = (v) => (safeImgSrc(v) ? cleanSvgSrc(v) : null);
 /** Anciens fichiers : une seule image (`image`) et un seul logo (`logo`) → bibliothèque d'images et 4 versions du logo */

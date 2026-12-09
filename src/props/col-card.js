@@ -180,8 +180,9 @@ export function cardEditor(k, col, W) {
           (v) => {
             C.src = v;
             C.auto = false;
+            delete C.imgPos; // nouvelle image : cadrage centré
           },
-          { place: '.card-img, .card-img-empty' },
+          { place: '.card-img, .card-img-empty', frame: C },
         ),
         choice(
           'Position de l’image',

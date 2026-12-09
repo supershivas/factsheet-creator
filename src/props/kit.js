@@ -9,6 +9,9 @@ import { cardEl } from '../cards.js';
 import { helpBtn } from '../help.js';
 import { paletteOptions, richEditor } from '../editor.js';
 import { importImage, boxInStage, dimsOf, pppOfEl, qualityText, ACCEPT } from '../imgimport.js';
+import { framePicker } from './imgframe.js';
+import { assetBrowser, assetDialog } from './assetgrid.js';
+import { withAssets } from '../assetlib.js';
 
 const shut = new Set(); // cartes repliées (gardées d'une sélection à l'autre)
 export const search = { q: '', focus: false }; // recherche de réglage (gardée d'une sélection à l'autre)
@@ -173,7 +176,26 @@ export function createKit(root, ctx, doc, kind) {
 
   /* Image à importer : vignette, « Remplacer… » et « Retirer », et sa définition à la taille actuelle.
      `place` : sélecteur, dans l'élément sélectionné de l'aperçu, de l'image ou de son emplacement vide (contrôle avant import) */
-  const imgPicker = (label, get, set, { scope = 'body', place = null } = {}) => {
+  /* « Choisir… » : une image déjà dans le document (gardée dans ce navigateur) ou dans le dépôt, sans nouvel import ni nouvelle compression */
+  const pickExisting = (get, set) =>
+    assetDialog(t('Choisir une image'), (done) =>
+      withAssets(h('div'), (assets) =>
+        assetBrowser({
+          doc: ctx.getDoc(),
+          assets,
+          kinds: ['others', 'header'],
+          open: true,
+          isOn: (e) => e.path === get(),
+          onPick: (e) => () => {
+            done();
+            set(e.path);
+            ctx.restructure();
+          },
+        }),
+      ),
+    );
+  /* `frame` : objet qui porte le cadrage (`imgPos`) quand l'image est recadrée dans l'aperçu (props/imgframe.js) */
+  const imgPicker = (label, get, set, { scope = 'body', place = null, frame = null } = {}) => {
     const sel = ctx.getSel();
     const take = async (f) => {
       const r = await importImage(f, { scope, box: place ? () => boxInStage(ctx.stage, sel, place) : null });
@@ -220,10 +242,22 @@ export function createKit(root, ctx, doc, kind) {
         { class: 'row' },
         src ? h('img', { class: 'thumb', src, alt: '' }) : null,
         h('button', { type: 'button', textContent: src ? 'Remplacer…' : 'Importer…', onclick: () => inp.click() }),
+        h(
+          'button',
+          {
+            type: 'button',
+            class: 'mini',
+            title: t('Choisir une image déjà dans le document ou dans le dépôt'),
+            'aria-label': t('Choisir une image déjà dans le document ou dans le dépôt'),
+            onclick: () => pickExisting(get, set),
+          },
+          ico('photo-search'),
+        ),
         src ? h('button', { type: 'button', class: 'danger', textContent: 'Retirer', onclick: struct(() => set(null)) }) : null,
         inp,
       ),
       src ? info : h('div', { class: 'hint', textContent: t('Ou déposez une image sur l’aperçu, ou collez-la (Cmd/Ctrl + V).') }),
+      frame && src && place ? framePicker(ctx, frame, src, () => boxInStage(ctx.stage, sel, place)) : null,
     );
     /* un fichier déposé sur le champ lui-même (glissé depuis le Finder ou le bureau) */
     zone.addEventListener('dragover', (e) => {

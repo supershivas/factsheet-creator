@@ -61,8 +61,10 @@ export function createImageDrop(ctx, ws) {
     if (tg.kind === 'col') {
       tg.col.src = r.src;
       tg.col.natural = null;
+      delete tg.col.imgPos; // nouvelle image : cadrage centré
     } else if (tg.kind === 'card') {
       tg.col.card.src = r.src;
+      delete tg.col.card.imgPos;
       tg.col.card.image = true; // une image déposée sur une carte s'affiche
       tg.col.card.auto = false;
     } else if (tg.kind === 'logo') H.logos[H.logoVariant || 'default'] = r.src;

@@ -1,7 +1,7 @@
 /* Carte (card) : type de contenu de l'éditeur, et sujet du Labo.
    Toutes les options sont des interrupteurs : image (haut / gauche / droite, avec ou sans marge), icône (au-dessus ou à côté du titre,
    pictogramme ou pastille), étiquette, titre, chiffre, texte, lien, contour, fond, alignement. */
-import { h, richText, inline } from './render.js';
+import { h, richText, inline, posCss } from './render.js';
 import { s } from './viz/util.js';
 import { figureIcon } from './figure.js';
 import { insetW, GAP } from './tokens.js';
@@ -59,7 +59,7 @@ export function renderCard(o, W, env) {
   /* image cochée mais pas encore choisie : emplacement gris, comme une colonne image vide (jamais d'image d'exemple dans le document) */
   const pic = o.image
     ? src
-      ? h('div', { class: 'card-img' }, h('img', { src, alt: '' }))
+      ? h('div', { class: 'card-img' }, h('img', { src, alt: '', style: o.imgPos ? { objectPosition: posCss(o.imgPos) } : {} }))
       : h('div', { class: 'card-img card-img-empty' }, h('span', { textContent: 'image' }))
     : null;
   const iconAbove =

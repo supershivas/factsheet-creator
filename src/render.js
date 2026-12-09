@@ -224,6 +224,8 @@ function hatchSvg(o) {
   return s('svg', { width: PAGE.w, height: PAGE.h, viewBox: `0 0 ${PAGE.w} ${PAGE.h}` }, ...lines);
 }
 
+/** Cadrage d'une image recadrée (`imgPos` { x, y } en %, props/imgframe.js) → object-position ; l'export PDF le lit (drawImg) */
+export const posCss = (p) => `${p.x}% ${p.y}%`;
 /** Image selon le mode choisi : ratio fixe (défaut), « fit » = largeur de la colonne et proportions de l'image, ou taille personnalisée */
 function renderImage(col, w) {
   const mode = col.imgMode || 'ratio';
@@ -231,6 +233,7 @@ function renderImage(col, w) {
     ? h('img', {
         src: col.src,
         alt: '',
+        style: col.imgPos ? { objectPosition: posCss(col.imgPos) } : {},
         onload: (e) => {
           const n = Math.round((e.target.naturalWidth / e.target.naturalHeight) * 1000) / 1000;
           if (n && col.natural !== n) {
