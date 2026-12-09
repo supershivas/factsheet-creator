@@ -1,0 +1,1057 @@
+{
+  "schema": 1,
+  "name": "training_factsheet-creator",
+  "locale": "en-GB",
+  "density": "normal",
+  "textSet": {
+    "scale": 1,
+    "lead": 0,
+    "hyph": false,
+    "styles": {},
+    "skip": []
+  },
+  "footer": {
+    "recto": "Factsheet creator · supershivas.github.io/factsheet-creator",
+    "verso": "Factsheet creator · supershivas.github.io/factsheet-creator"
+  },
+  "theme": "eu",
+  "colors": {},
+  "colorNames": {},
+  "header": {
+    "bg": "grey",
+    "fg": "blue",
+    "overline": "TRAINING · DECEMBER 2026",
+    "title": "FACTSHEET CREATOR",
+    "subtitle": "Get started with the tool in one hour",
+    "images": [
+      {
+        "id": "img-default",
+        "name": "Image par défaut",
+        "src": "assets/header/default/factsheet_illu_lantern_default.svg"
+      }
+    ],
+    "imageId": "img-default",
+    "logos": {
+      "default": "assets/logos/gsc/ceu_default_h_rgb_en.svg",
+      "mono": "assets/logos/gsc/ceu_mono_h_rgb_en.svg",
+      "white": "assets/logos/gsc/ceu_white_h_rgb_en.svg",
+      "negative": "assets/logos/gsc/ceu_neg_h_rgb_en.svg"
+    },
+    "logoFamily": "gsc",
+    "logoVariant": "default",
+    "showImage": true,
+    "showLogo": false
+  },
+  "sections": [
+    {
+      "id": "secmxfvr26xg",
+      "title": "The essentials",
+      "showTitle": true,
+      "page": "recto",
+      "bg": "none",
+      "subs": [
+        {
+          "id": "sub7e5lfx1",
+          "title": "In three figures",
+          "showTitle": true,
+          "layout": "1-1-1",
+          "cols": [
+            {
+              "type": "figure",
+              "text": "",
+              "src": null,
+              "ratio": "4:3",
+              "caption": "",
+              "valign": "top",
+              "align": "left",
+              "viz": null,
+              "figure": {
+                "value": "1 h",
+                "icon": "calendar",
+                "iconStyle": "circle",
+                "text": "of hands-on practice, each on their own computer."
+              },
+              "card": null,
+              "table": null,
+              "imgMode": "ratio",
+              "imgW": 100,
+              "imgH": 150,
+              "imgFit": "cover",
+              "natural": null,
+              "stroke": true,
+              "strokeColor": "text",
+              "fillColor": "white"
+            },
+            {
+              "type": "figure",
+              "text": "",
+              "src": null,
+              "ratio": "4:3",
+              "caption": "",
+              "valign": "top",
+              "align": "left",
+              "viz": null,
+              "figure": {
+                "value": "A4",
+                "icon": "document",
+                "iconStyle": "circle",
+                "text": "double-sided, laid out by the tool to the house style."
+              },
+              "card": null,
+              "table": null,
+              "imgMode": "ratio",
+              "imgW": 100,
+              "imgH": 150,
+              "imgFit": "cover",
+              "natural": null,
+              "stroke": true,
+              "strokeColor": "text",
+              "fillColor": "white"
+            },
+            {
+              "type": "figure",
+              "text": "",
+              "src": null,
+              "ratio": "4:3",
+              "caption": "",
+              "valign": "top",
+              "align": "left",
+              "viz": null,
+              "figure": {
+                "value": "0 servers",
+                "icon": "lock",
+                "iconStyle": "circle",
+                "text": "your documents stay in your own browser."
+              },
+              "card": null,
+              "table": null,
+              "imgMode": "ratio",
+              "imgW": 100,
+              "imgH": 150,
+              "imgFit": "cover",
+              "natural": null,
+              "stroke": true,
+              "strokeColor": "text",
+              "fillColor": "white"
+            }
+          ],
+          "fillColor": "none"
+        }
+      ],
+      "fillColor": "none"
+    },
+    {
+      "id": "secmxfvr26xi",
+      "title": "Session outline",
+      "showTitle": true,
+      "page": "recto",
+      "bg": "tint-sky",
+      "subs": [
+        {
+          "id": "sub5hadcgf",
+          "title": "Six steps, from first look to export",
+          "showTitle": true,
+          "layout": "1",
+          "cols": [
+            {
+              "type": "table",
+              "text": "",
+              "src": null,
+              "ratio": "4:3",
+              "caption": "",
+              "valign": "top",
+              "align": "left",
+              "viz": null,
+              "figure": null,
+              "card": null,
+              "table": {
+                "v": 1,
+                "rows": [
+                  {
+                    "id": "trmxfvr26x3",
+                    "h": 0,
+                    "kind": "head"
+                  },
+                  {
+                    "id": "trmxfvr26x4",
+                    "h": 0,
+                    "kind": "body"
+                  },
+                  {
+                    "id": "trmxfvr26x5",
+                    "h": 0,
+                    "kind": "body"
+                  },
+                  {
+                    "id": "trmxfvr26x6",
+                    "h": 0,
+                    "kind": "body"
+                  },
+                  {
+                    "id": "trmxfvr26x7",
+                    "h": 0,
+                    "kind": "body"
+                  },
+                  {
+                    "id": "trmxfvr26x8",
+                    "h": 0,
+                    "kind": "body"
+                  },
+                  {
+                    "id": "trmxfvr26x9",
+                    "h": 0,
+                    "kind": "body"
+                  }
+                ],
+                "cols": [
+                  {
+                    "id": "tkmxfvr26x0",
+                    "w": 0.6
+                  },
+                  {
+                    "id": "tkmxfvr26x1",
+                    "w": 1.3
+                  },
+                  {
+                    "id": "tkmxfvr26x2",
+                    "w": 3
+                  }
+                ],
+                "cells": [
+                  {
+                    "id": "tcmxfvr26xa",
+                    "r": 0,
+                    "c": 0,
+                    "rs": 1,
+                    "cs": 1,
+                    "text": "Time"
+                  },
+                  {
+                    "id": "tcmxfvr26xb",
+                    "r": 0,
+                    "c": 1,
+                    "rs": 1,
+                    "cs": 1,
+                    "text": "Step"
+                  },
+                  {
+                    "id": "tcmxfvr26xc",
+                    "r": 0,
+                    "c": 2,
+                    "rs": 1,
+                    "cs": 1,
+                    "text": "Content"
+                  },
+                  {
+                    "id": "tcmxfvr26xd",
+                    "r": 1,
+                    "c": 0,
+                    "rs": 1,
+                    "cs": 1,
+                    "text": "5 min"
+                  },
+                  {
+                    "id": "tcmxfvr26xe",
+                    "r": 1,
+                    "c": 1,
+                    "rs": 1,
+                    "cs": 1,
+                    "text": "Introduction"
+                  },
+                  {
+                    "id": "tcmxfvr26xf",
+                    "r": 1,
+                    "c": 2,
+                    "rs": 1,
+                    "cs": 1,
+                    "text": "A double-sided A4 factsheet with a fixed design: you write, the tool lays it out."
+                  },
+                  {
+                    "id": "tcmxfvr26xg",
+                    "r": 2,
+                    "c": 0,
+                    "rs": 1,
+                    "cs": 1,
+                    "text": "10 min"
+                  },
+                  {
+                    "id": "tcmxfvr26xh",
+                    "r": 2,
+                    "c": 1,
+                    "rs": 1,
+                    "cs": 1,
+                    "text": "Getting started"
+                  },
+                  {
+                    "id": "tcmxfvr26xi",
+                    "r": 2,
+                    "c": 2,
+                    "rs": 1,
+                    "cs": 1,
+                    "text": "Home screen, tabs, structure, preview, properties. Guided tour and the **?** key."
+                  },
+                  {
+                    "id": "tcmxfvr26xj",
+                    "r": 3,
+                    "c": 0,
+                    "rs": 1,
+                    "cs": 1,
+                    "text": "15 min"
+                  },
+                  {
+                    "id": "tcmxfvr26xk",
+                    "r": 3,
+                    "c": 1,
+                    "rs": 1,
+                    "cs": 1,
+                    "text": "Building the sheet"
+                  },
+                  {
+                    "id": "tcmxfvr26xl",
+                    "r": 3,
+                    "c": 2,
+                    "rs": 1,
+                    "cs": 1,
+                    "text": "Header, sections, columns, text, images, cards, key figures."
+                  },
+                  {
+                    "id": "tcmxfvr26xm",
+                    "r": 4,
+                    "c": 0,
+                    "rs": 1,
+                    "cs": 1,
+                    "text": "15 min"
+                  },
+                  {
+                    "id": "tcmxfvr26xn",
+                    "r": 4,
+                    "c": 1,
+                    "rs": 1,
+                    "cs": 1,
+                    "text": "Charts and tables"
+                  },
+                  {
+                    "id": "tcmxfvr26xo",
+                    "r": 4,
+                    "c": 2,
+                    "rs": 1,
+                    "cs": 1,
+                    "text": "Pick a chart type, paste data from Excel, fine-tune in the preview."
+                  },
+                  {
+                    "id": "tcmxfvr26xp",
+                    "r": 5,
+                    "c": 0,
+                    "rs": 1,
+                    "cs": 1,
+                    "text": "10 min"
+                  },
+                  {
+                    "id": "tcmxfvr26xq",
+                    "r": 5,
+                    "c": 1,
+                    "rs": 1,
+                    "cs": 1,
+                    "text": "Export and back up"
+                  },
+                  {
+                    "id": "tcmxfvr26xr",
+                    "r": 5,
+                    "c": 2,
+                    "rs": 1,
+                    "cs": 1,
+                    "text": "Print or screen PDF, image, JSON backup, import."
+                  },
+                  {
+                    "id": "tcmxfvr26xs",
+                    "r": 6,
+                    "c": 0,
+                    "rs": 1,
+                    "cs": 1,
+                    "text": "5 min"
+                  },
+                  {
+                    "id": "tcmxfvr26xt",
+                    "r": 6,
+                    "c": 1,
+                    "rs": 1,
+                    "cs": 1,
+                    "text": "Questions"
+                  },
+                  {
+                    "id": "tcmxfvr26xu",
+                    "r": 6,
+                    "c": 2,
+                    "rs": 1,
+                    "cs": 1,
+                    "text": "The pitfalls to remember (overleaf)."
+                  }
+                ],
+                "edges": {},
+                "look": {
+                  "preset": "headfill",
+                  "top": null,
+                  "bottom": {
+                    "w": 0.5,
+                    "color": "blue",
+                    "dash": null
+                  },
+                  "sides": null,
+                  "innerH": {
+                    "w": 0.25,
+                    "color": "tint-blue",
+                    "dash": null
+                  },
+                  "innerV": null,
+                  "head": null,
+                  "foot": null,
+                  "headFill": "blue",
+                  "headFg": "white",
+                  "footFill": "none",
+                  "stripe": "none"
+                }
+              },
+              "imgMode": "ratio",
+              "imgW": 100,
+              "imgH": 150,
+              "imgFit": "cover",
+              "natural": null,
+              "stroke": false,
+              "strokeColor": "text",
+              "fillColor": "none"
+            }
+          ],
+          "fillColor": "none"
+        },
+        {
+          "id": "sub0x3v8ry",
+          "title": "Time spent on each step",
+          "showTitle": true,
+          "layout": "1-1",
+          "cols": [
+            {
+              "type": "viz",
+              "text": "",
+              "src": null,
+              "ratio": "4:3",
+              "caption": "",
+              "valign": "top",
+              "align": "left",
+              "viz": {
+                "kind": "hbars",
+                "opts": {
+                  "style": "grouped",
+                  "legend": false,
+                  "showValues": true,
+                  "decimals": 0,
+                  "suffix": " min",
+                  "grid": false,
+                  "gridStyle": "solid",
+                  "gridTone": "light",
+                  "axisValues": false,
+                  "baseline": true,
+                  "scaleMax": 0,
+                  "gridCount": "0",
+                  "refLine": false,
+                  "refValue": 0,
+                  "refText": "",
+                  "series": [
+                    {
+                      "name": "Minutes",
+                      "color": "blue"
+                    }
+                  ],
+                  "rows": [
+                    {
+                      "label": "Introduction",
+                      "v": [
+                        5
+                      ]
+                    },
+                    {
+                      "label": "Getting started",
+                      "v": [
+                        10
+                      ]
+                    },
+                    {
+                      "label": "Building the sheet",
+                      "v": [
+                        15
+                      ]
+                    },
+                    {
+                      "label": "Charts and tables",
+                      "v": [
+                        15
+                      ]
+                    },
+                    {
+                      "label": "Export and back up",
+                      "v": [
+                        10
+                      ]
+                    },
+                    {
+                      "label": "Questions",
+                      "v": [
+                        5
+                      ]
+                    }
+                  ]
+                },
+                "head": {
+                  "title": "",
+                  "source": ""
+                },
+                "side": {
+                  "pos": "none",
+                  "value": "{pct}",
+                  "text": "",
+                  "share": 60,
+                  "align": "top",
+                  "scale": "1.5"
+                }
+              },
+              "figure": null,
+              "card": null,
+              "table": null,
+              "imgMode": "ratio",
+              "imgW": 100,
+              "imgH": 150,
+              "imgFit": "cover",
+              "natural": null,
+              "stroke": false,
+              "strokeColor": "text",
+              "fillColor": "none"
+            },
+            {
+              "type": "text",
+              "text": "**Always hands-on.** Each step ends with an exercise on your own factsheet:\n- create a factsheet and start the guided tour\n- fill the front: a text, a key figure, an image\n- paste your own data into a bar chart\n- export a PDF and download your backup",
+              "src": null,
+              "ratio": "4:3",
+              "caption": "",
+              "valign": "top",
+              "align": "left",
+              "viz": null,
+              "figure": null,
+              "card": null,
+              "table": null,
+              "imgMode": "ratio",
+              "imgW": 100,
+              "imgH": 150,
+              "imgFit": "cover",
+              "natural": null,
+              "stroke": false,
+              "strokeColor": "text",
+              "fillColor": "none"
+            }
+          ],
+          "fillColor": "none"
+        }
+      ],
+      "fillColor": "none"
+    },
+    {
+      "id": "secmxfvr26xk",
+      "title": "Before the session",
+      "showTitle": true,
+      "page": "verso",
+      "bg": "none",
+      "subs": [
+        {
+          "id": "sub1u2fb8y",
+          "title": "Preparation",
+          "showTitle": false,
+          "layout": "1-1",
+          "cols": [
+            {
+              "type": "text",
+              "text": "**Each participant needs** a computer (not a phone), an up-to-date browser and a small table of data to turn into a chart.",
+              "src": null,
+              "ratio": "4:3",
+              "caption": "",
+              "valign": "top",
+              "align": "left",
+              "viz": null,
+              "figure": null,
+              "card": null,
+              "table": null,
+              "imgMode": "ratio",
+              "imgW": 100,
+              "imgH": 150,
+              "imgFit": "cover",
+              "natural": null,
+              "stroke": false,
+              "strokeColor": "text",
+              "fillColor": "none"
+            },
+            {
+              "type": "text",
+              "text": "**Interface language:** English by default; French can be chosen from the language selector in the bar.",
+              "src": null,
+              "ratio": "4:3",
+              "caption": "",
+              "valign": "top",
+              "align": "left",
+              "viz": null,
+              "figure": null,
+              "card": null,
+              "table": null,
+              "imgMode": "ratio",
+              "imgW": 100,
+              "imgH": 150,
+              "imgFit": "cover",
+              "natural": null,
+              "stroke": false,
+              "strokeColor": "text",
+              "fillColor": "none"
+            }
+          ],
+          "fillColor": "none"
+        }
+      ],
+      "fillColor": "none"
+    },
+    {
+      "id": "secmxfvr26xm",
+      "title": "Pitfalls to remember",
+      "showTitle": true,
+      "page": "verso",
+      "bg": "none",
+      "subs": [
+        {
+          "id": "subrv31gyf",
+          "title": "Backup and sharing",
+          "showTitle": true,
+          "layout": "1-1",
+          "cols": [
+            {
+              "type": "text",
+              "text": "**Your factsheets live in your browser.** Switching browser or computer, or clearing the site’s data, makes them disappear.\n- **Cmd/Ctrl + S** keeps the sheet in this browser\n- **Settings › Export my data (JSON)**: the only real backup, do it often",
+              "src": null,
+              "ratio": "4:3",
+              "caption": "",
+              "valign": "top",
+              "align": "left",
+              "viz": null,
+              "figure": null,
+              "card": null,
+              "table": null,
+              "imgMode": "ratio",
+              "imgW": 100,
+              "imgH": 150,
+              "imgFit": "cover",
+              "natural": null,
+              "stroke": false,
+              "strokeColor": "text",
+              "fillColor": "none"
+            },
+            {
+              "type": "text",
+              "text": "**To share a factsheet,** send its JSON file: your colleague opens it with File › Open a file… or restores everything with Settings › Import my data.\n- two windows open: only one can edit, the other offers “Work here”\n- a deleted sheet stays in the bin for 30 days",
+              "src": null,
+              "ratio": "4:3",
+              "caption": "",
+              "valign": "top",
+              "align": "left",
+              "viz": null,
+              "figure": null,
+              "card": null,
+              "table": null,
+              "imgMode": "ratio",
+              "imgW": 100,
+              "imgH": 150,
+              "imgFit": "cover",
+              "natural": null,
+              "stroke": false,
+              "strokeColor": "text",
+              "fillColor": "none"
+            }
+          ],
+          "fillColor": "none"
+        },
+        {
+          "id": "sub7b7svsb",
+          "title": "Useful shortcuts",
+          "showTitle": true,
+          "layout": "1",
+          "cols": [
+            {
+              "type": "table",
+              "text": "",
+              "src": null,
+              "ratio": "4:3",
+              "caption": "",
+              "valign": "top",
+              "align": "left",
+              "viz": null,
+              "figure": null,
+              "card": null,
+              "table": {
+                "v": 1,
+                "rows": [
+                  {
+                    "id": "trmxfvr26x1i",
+                    "h": 0,
+                    "kind": "head"
+                  },
+                  {
+                    "id": "trmxfvr26x1j",
+                    "h": 0,
+                    "kind": "body"
+                  },
+                  {
+                    "id": "trmxfvr26x1k",
+                    "h": 0,
+                    "kind": "body"
+                  },
+                  {
+                    "id": "trmxfvr26x1l",
+                    "h": 0,
+                    "kind": "body"
+                  }
+                ],
+                "cols": [
+                  {
+                    "id": "tkmxfvr26x1e",
+                    "w": 1
+                  },
+                  {
+                    "id": "tkmxfvr26x1f",
+                    "w": 1.4
+                  },
+                  {
+                    "id": "tkmxfvr26x1g",
+                    "w": 1
+                  },
+                  {
+                    "id": "tkmxfvr26x1h",
+                    "w": 1.4
+                  }
+                ],
+                "cells": [
+                  {
+                    "id": "tcmxfvr26x1m",
+                    "r": 0,
+                    "c": 0,
+                    "rs": 1,
+                    "cs": 1,
+                    "text": "Shortcut"
+                  },
+                  {
+                    "id": "tcmxfvr26x1n",
+                    "r": 0,
+                    "c": 1,
+                    "rs": 1,
+                    "cs": 1,
+                    "text": "Action"
+                  },
+                  {
+                    "id": "tcmxfvr26x1o",
+                    "r": 0,
+                    "c": 2,
+                    "rs": 1,
+                    "cs": 1,
+                    "text": "Shortcut"
+                  },
+                  {
+                    "id": "tcmxfvr26x1p",
+                    "r": 0,
+                    "c": 3,
+                    "rs": 1,
+                    "cs": 1,
+                    "text": "Action"
+                  },
+                  {
+                    "id": "tcmxfvr26x1q",
+                    "r": 1,
+                    "c": 0,
+                    "rs": 1,
+                    "cs": 1,
+                    "text": "Cmd/Ctrl + S"
+                  },
+                  {
+                    "id": "tcmxfvr26x1r",
+                    "r": 1,
+                    "c": 1,
+                    "rs": 1,
+                    "cs": 1,
+                    "text": "Save in this browser"
+                  },
+                  {
+                    "id": "tcmxfvr26x1s",
+                    "r": 1,
+                    "c": 2,
+                    "rs": 1,
+                    "cs": 1,
+                    "text": "Alt + N"
+                  },
+                  {
+                    "id": "tcmxfvr26x1t",
+                    "r": 1,
+                    "c": 3,
+                    "rs": 1,
+                    "cs": 1,
+                    "text": "New tab"
+                  },
+                  {
+                    "id": "tcmxfvr26x1u",
+                    "r": 2,
+                    "c": 0,
+                    "rs": 1,
+                    "cs": 1,
+                    "text": "Cmd/Ctrl + P"
+                  },
+                  {
+                    "id": "tcmxfvr26x1v",
+                    "r": 2,
+                    "c": 1,
+                    "rs": 1,
+                    "cs": 1,
+                    "text": "Export (PDF, image)"
+                  },
+                  {
+                    "id": "tcmxfvr26x1w",
+                    "r": 2,
+                    "c": 2,
+                    "rs": 1,
+                    "cs": 1,
+                    "text": "Alt + W"
+                  },
+                  {
+                    "id": "tcmxfvr26x1x",
+                    "r": 2,
+                    "c": 3,
+                    "rs": 1,
+                    "cs": 1,
+                    "text": "Close tab"
+                  },
+                  {
+                    "id": "tcmxfvr26x1y",
+                    "r": 3,
+                    "c": 0,
+                    "rs": 1,
+                    "cs": 1,
+                    "text": "Cmd/Ctrl + Z"
+                  },
+                  {
+                    "id": "tcmxfvr26x1z",
+                    "r": 3,
+                    "c": 1,
+                    "rs": 1,
+                    "cs": 1,
+                    "text": "Undo"
+                  },
+                  {
+                    "id": "tcmxfvr26x20",
+                    "r": 3,
+                    "c": 2,
+                    "rs": 1,
+                    "cs": 1,
+                    "text": "?"
+                  },
+                  {
+                    "id": "tcmxfvr26x21",
+                    "r": 3,
+                    "c": 3,
+                    "rs": 1,
+                    "cs": 1,
+                    "text": "All shortcuts"
+                  }
+                ],
+                "edges": {},
+                "look": {
+                  "preset": "rules",
+                  "top": {
+                    "w": 0.5,
+                    "color": "text",
+                    "dash": null
+                  },
+                  "bottom": {
+                    "w": 0.5,
+                    "color": "text",
+                    "dash": null
+                  },
+                  "sides": null,
+                  "innerH": {
+                    "w": 0.25,
+                    "color": "text",
+                    "dash": null
+                  },
+                  "innerV": null,
+                  "head": {
+                    "w": 0.5,
+                    "color": "text",
+                    "dash": null
+                  },
+                  "foot": null,
+                  "headFill": "none",
+                  "headFg": "none",
+                  "footFill": "none",
+                  "stripe": "none"
+                }
+              },
+              "imgMode": "ratio",
+              "imgW": 100,
+              "imgH": 150,
+              "imgFit": "cover",
+              "natural": null,
+              "stroke": false,
+              "strokeColor": "text",
+              "fillColor": "none"
+            }
+          ],
+          "fillColor": "none"
+        }
+      ],
+      "fillColor": "none"
+    },
+    {
+      "id": "secmxfvr26xo",
+      "title": "Moving the tool to another server",
+      "showTitle": true,
+      "page": "verso",
+      "bg": "tint-grey",
+      "subs": [
+        {
+          "id": "sublpk3n44",
+          "title": "A static site: five steps",
+          "showTitle": true,
+          "layout": "1",
+          "cols": [
+            {
+              "type": "viz",
+              "text": "",
+              "src": null,
+              "ratio": "4:3",
+              "caption": "",
+              "valign": "top",
+              "align": "left",
+              "viz": {
+                "kind": "timeline",
+                "opts": {
+                  "orientation": "horizontal",
+                  "alternate": true,
+                  "showDates": true,
+                  "tail": "dashed",
+                  "rows": [
+                    {
+                      "date": "1",
+                      "title": "Build",
+                      "text": "npm ci then npm run dist: the dist/ folder holds the whole site.",
+                      "color": "blue"
+                    },
+                    {
+                      "date": "2",
+                      "title": "Host",
+                      "text": "Copy dist/ to any web server, over HTTPS.",
+                      "color": "blue"
+                    },
+                    {
+                      "date": "3",
+                      "title": "Data",
+                      "text": "Everyone exports their JSON from the old address and imports it on the new one.",
+                      "color": "blue"
+                    },
+                    {
+                      "date": "4",
+                      "title": "Atelier",
+                      "text": "Redeploy on every publication, or do without it.",
+                      "color": "blue"
+                    },
+                    {
+                      "date": "5",
+                      "title": "Check",
+                      "text": "Create, reload, export a PDF, no errors in the console.",
+                      "color": "blue"
+                    }
+                  ]
+                },
+                "head": {
+                  "title": "",
+                  "source": ""
+                },
+                "side": {
+                  "pos": "none",
+                  "value": "{pct}",
+                  "text": "",
+                  "share": 60,
+                  "align": "top",
+                  "scale": "1.5"
+                }
+              },
+              "figure": null,
+              "card": null,
+              "table": null,
+              "imgMode": "ratio",
+              "imgW": 100,
+              "imgH": 150,
+              "imgFit": "cover",
+              "natural": null,
+              "stroke": false,
+              "strokeColor": "text",
+              "fillColor": "none"
+            }
+          ],
+          "fillColor": "none"
+        },
+        {
+          "id": "subsz9lj8z",
+          "title": "Points to watch",
+          "showTitle": true,
+          "layout": "1-1",
+          "cols": [
+            {
+              "type": "text",
+              "text": "**HTTPS is required.** Browser storage and the lock between windows depend on it. No external resources: fonts and icons are part of the site.",
+              "src": null,
+              "ratio": "4:3",
+              "caption": "",
+              "valign": "top",
+              "align": "left",
+              "viz": null,
+              "figure": null,
+              "card": null,
+              "table": null,
+              "imgMode": "ratio",
+              "imgW": 100,
+              "imgH": 150,
+              "imgFit": "cover",
+              "natural": null,
+              "stroke": false,
+              "strokeColor": "text",
+              "fillColor": "none"
+            },
+            {
+              "type": "text",
+              "text": "**Data does not follow the address.** Browsers store factsheets per site: keep the old address online until everyone has exported and re-imported.",
+              "src": null,
+              "ratio": "4:3",
+              "caption": "",
+              "valign": "top",
+              "align": "left",
+              "viz": null,
+              "figure": null,
+              "card": null,
+              "table": null,
+              "imgMode": "ratio",
+              "imgW": 100,
+              "imgH": 150,
+              "imgFit": "cover",
+              "natural": null,
+              "stroke": false,
+              "strokeColor": "text",
+              "fillColor": "none"
+            }
+          ],
+          "fillColor": "none"
+        }
+      ],
+      "fillColor": "none"
+    }
+  ],
+  "customIcons": [],
+  "vizGrid": {},
+  "fileId": "fmxfvr2adh"
+}
