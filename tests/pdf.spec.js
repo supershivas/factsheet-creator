@@ -298,7 +298,7 @@ test('logo SVG : écrit en vectoriel (aucune image à sa place), symboles <use> 
     if (xo)
       for (const [name] of xo.entries()) {
         const o = xo.lookup(name);
-        if (o && o.dict && String(o.dict.lookup(PDFName.of('Subtype'))) === '/Image')
+        if (o instanceof PDFRawStream && String(o.dict.lookup(PDFName.of('Subtype'))) === '/Image')
           out.push(+o.dict.lookup(PDFName.of('Width')).toString());
       }
     return { out, bytes };
@@ -308,6 +308,92 @@ test('logo SVG : écrit en vectoriel (aucune image à sa place), symboles <use> 
     /* seule l'image du header reste (un SVG à dégradés : rastérisé finement, plus de 1000 px de large) */
     expect(out.length, String(logo)).toBe(1);
     expect(out[0]).toBeGreaterThan(1000);
+  }
+  expect(errors).toEqual([]);
+});
+
+test('photo JPEG : gardée en JPEG dans le PDF (CMJN et RVB), une image PNG reste sans perte', async ({ page }) => {
+  const errors = watchErrors(page);
+  await openApp(page, 'default');
+  await addBundle(page, 'pdfexport.js');
+  /* une « photo » (dégradés et bruit) en JPEG puis en PNG, dans une colonne image */
+  const put = (type) =>
+    page.evaluate(
+      ([key, type]) => {
+        const cv = document.createElement('canvas');
+        cv.width = 1600;
+        cv.height = 1200;
+        const g = cv.getContext('2d'),
+          im = g.createImageData(1600, 1200);
+        for (let i = 0, p = 0; p < 1600 * 1200; p++, i += 4) {
+          const x = p % 1600,
+            y = (p / 1600) | 0,
+            n = (Math.sin(x * 12.9898 + y * 78.233) * 43758.5453) % 1;
+          im.data.set([(x / 6) % 255, (y / 5) % 255, 120 + 60 * n, 255], i);
+        }
+        g.putImageData(im, 0, 0);
+        const d = JSON.parse(localStorage.getItem(key)),
+          col = d.sections[0].subs[0].cols[0];
+        col.type = 'image';
+        col.src = cv.toDataURL(type, 0.95);
+        col.ratio = '4:3';
+        window.__photoDoc = d; // pas par le localStorage : l'éditeur y réécrit son document quand l'image se charge
+      },
+      [DOC_KEY, type],
+    );
+  const images = async (profile) => {
+    const b64 = await page.evaluate(async (profile) => {
+      const { bytes } = await window.FSPDF.build(window.__photoDoc, 'net', { profile });
+      return await new Promise((res) => {
+        const fr = new FileReader();
+        fr.onload = () => res(String(fr.result).split(',')[1]);
+        fr.readAsDataURL(new Blob([bytes]));
+      });
+    }, profile);
+    const bytes = Buffer.from(b64, 'base64');
+    const pdf = await PDFDocument.load(bytes),
+      out = [];
+    for (const [, o] of pdf.context.enumerateIndirectObjects())
+      if (o instanceof PDFRawStream && String(o.dict.lookup(PDFName.of('Subtype'))) === '/Image' && o.dict.has(PDFName.of('ColorSpace')))
+        out.push({
+          filter: String(o.dict.lookup(PDFName.of('Filter'))),
+          space: String(o.dict.lookup(PDFName.of('ColorSpace'))),
+          w: +o.dict.lookup(PDFName.of('Width')).toString(),
+          o,
+        });
+    return { out, size: bytes.length, bytes };
+  };
+  await put('image/jpeg');
+  const cmyk = await images('x4');
+  const jpg = cmyk.out.filter((i) => i.filter === '/DCTDecode');
+  expect(jpg.length).toBe(1);
+  expect(jpg[0].space).toBe('/DeviceCMYK');
+  /* rastérisée à 300 ppp pour sa place (une colonne de la sous-section, environ 190 px CSS) */
+  expect(jpg[0].w).toBeGreaterThan(500);
+  const data = jpg[0].o.contents;
+  expect([data[0], data[1], data[data.length - 2], data[data.length - 1]]).toEqual([0xff, 0xd8, 0xff, 0xd9]);
+  const rgb = await images('rgb');
+  expect(rgb.out.filter((i) => i.filter === '/DCTDecode').map((i) => i.space)).toEqual(['/DeviceRGB']);
+  /* la même image en PNG : sans perte (Flate), et nettement plus lourde */
+  await put('image/png');
+  const png = await images('x4');
+  expect(png.out.filter((i) => i.filter === '/DCTDecode').length).toBe(0);
+  const flate = png.out.find((i) => i.w === jpg[0].w && i.space === '/DeviceCMYK');
+  expect(flate.o.contents.length).toBeGreaterThan(data.length * 2);
+  /* rendu du PDF (si pdftoppm est installé) : le JPEG CMJN se lit sans inversion des couleurs */
+  if (hasPdftoppm) {
+    const f = test.info().outputPath('photo.pdf');
+    fs.writeFileSync(f, cmyk.bytes);
+    fs.writeFileSync(test.info().outputPath('photo-png.pdf'), png.bytes);
+    const ppm = (p) => {
+      execFileSync('pdftoppm', ['-r', '20', '-singlefile', p, p]);
+      return fs.readFileSync(p + '.ppm');
+    };
+    const a = ppm(f),
+      b = ppm(test.info().outputPath('photo-png.pdf'));
+    let diff = 0;
+    for (let i = 20; i < a.length; i++) diff += Math.abs(a[i] - b[i]);
+    expect(diff / a.length).toBeLessThan(3);
   }
   expect(errors).toEqual([]);
 });

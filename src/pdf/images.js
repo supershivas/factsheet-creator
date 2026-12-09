@@ -4,6 +4,16 @@
 import { rgbaToInkImage } from './ink.js';
 import { pushGraphicsState, concatTransformationMatrix, drawObject, popGraphicsState } from 'pdf-lib';
 import { KX, KY } from './geom.js';
+import { encodeJpeg } from './jpeg.js';
+
+/** Photo (source JPEG) : gardée en JPEG dans le PDF (DCTDecode, qualité 90), bien plus légère qu'en Flate ; le reste (PNG, logos,
+    aplats, SVG rastérisés) reste en Flate, sans perte ni artefacts sur les bords nets */
+export const isPhotoSrc = (src) => /^data:image\/jpe?g[;,]|\.jpe?g(\?|#|$)/i.test(src || '');
+export const JPEG_QUALITY = 90;
+/** Plus grand côté d'une image rastérisée : au-delà, le canvas du navigateur peut échouer. Jamais en dessous de la résolution demandée
+    (600 ppp sur une page A4 = 4 962 px) : seul le suréchantillonnage des SVG est borné plus bas (SVG_PX). */
+const MAX_PX = 12000,
+  SVG_PX = 4000;
 
 export function makeImages(G) {
   const { bleedFor, svgScale, SCALE, P, flat, backdrop, imgCache, ink, pdf, page, toPt, alphaOps, push } = G;
@@ -17,9 +27,15 @@ export function makeImages(G) {
     if (bl) r = { left: r.left - bl.l, top: r.top - bl.t, width: r.width + bl.l + bl.r, height: r.height + bl.t + bl.b };
     if (r.width < 0.5 || r.height < 0.5 || !el.naturalWidth) return;
     const fit = cs.objectFit || 'fill',
-      sc = /^data:image\/svg\+xml|\.svg(\?|#|$)/i.test(el.currentSrc || el.src || '') ? svgScale : SCALE,
-      cw = Math.max(1, Math.min(4000, Math.round(r.width * sc))),
-      ch = Math.max(1, Math.min(4000, Math.round(r.height * sc)));
+      src = el.currentSrc || el.src || '',
+      svg = /^data:image\/svg\+xml|\.svg(\?|#|$)/i.test(src),
+      sc = svg ? svgScale : SCALE,
+      /* SVG rastérisé 4 fois plus fin que la résolution demandée, borné à SVG_PX, mais jamais sous cette résolution */
+      side = (v) =>
+        Math.max(1, Math.min(MAX_PX, svg ? Math.max(Math.round(v * SCALE), Math.min(SVG_PX, Math.round(v * sc))) : Math.round(v * sc))),
+      cw = side(r.width),
+      ch = side(r.height),
+      photo = !svg && isPhotoSrc(src);
     const x0 = r.left - P.left,
       y0 = r.top - P.top,
       B = flat ? backdrop(x0 + r.width / 2, y0 + r.height / 2) : null; // X-1a : image posée à plat sur son fond
@@ -64,7 +80,11 @@ export function makeImages(G) {
             BitsPerComponent: 8,
           }),
         );
-      ref = pdf.context.register(pdf.context.flateStream(cm, dict));
+      ref = pdf.context.register(
+        photo
+          ? pdf.context.stream(encodeJpeg(cm, cw, ch, n, JPEG_QUALITY), { ...dict, Filter: 'DCTDecode' })
+          : pdf.context.flateStream(cm, dict),
+      );
       imgCache.set(key, ref);
     }
     const name = page.node.newXObject('Img', ref),

@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.15.1 — 2026-12-09
+- PDF plus léger : les photos (JPEG) y restent en JPEG, en CMJN comme en RVB, au lieu d’être stockées sans compression avec perte
+
 ## 1.15.0 — 2026-12-09
 - Exportez une section, une sous-section ou une colonne en JSON (carte Exporter)
 - Rouvrez ce fichier par Fichier › Ouvrir un fichier… : l’élément se colle à la sélection, dans n’importe quelle factsheet
