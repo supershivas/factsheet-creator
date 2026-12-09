@@ -110,3 +110,18 @@ test('lecture seule : l’accueil ne crée ni ne supprime rien ; l’export PDF 
   await expect(bar(page2)).toBeVisible();
   expect(errors).toEqual([]);
 });
+
+test('mise à jour automatique : un onglet laissé sur l’accueil se recharge (sinon il garderait une version sans verrou)', async ({
+  page,
+}) => {
+  await openApp(page, 'chars');
+  await page.locator('.fs-tab-home').click();
+  await expect(page.locator('.fs-home')).toBeVisible();
+  await page.route('**/version.json*', (route) =>
+    route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ version: '99.0.0' }) }),
+  );
+  const reloaded = page.waitForEvent('load');
+  await page.evaluate(() => document.dispatchEvent(new Event('visibilitychange'))); // retour au premier plan : nouvelle version lue
+  await reloaded;
+  await expect(page.getByText(/v99\.0\.0/)).toBeVisible();
+});
