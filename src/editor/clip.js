@@ -24,7 +24,7 @@ import { paletteOf, THEMES, DEFAULT_THEME, colorLabel } from '../tokens.js';
 import { convertDocNumbers } from '../table/tabular.js';
 import { cleanSvgTree } from '../viz/picto.js';
 import { cleanSvgSrc } from '../svgimage.js';
-import { columnWidth } from '../render.js';
+import { columnWidth, h } from '../render.js';
 import { alertBox, chooseBox } from '../dialogs.js';
 import { t } from '../i18n.js';
 
@@ -363,6 +363,8 @@ const ERRORS = {
   newer: 'Cet élément a été copié depuis une version plus récente de l’app : rechargez la page, puis collez à nouveau.',
 };
 const KIND_NAMES = { section: 'Section', sub: 'Sous-section', col: 'Colonne' };
+/** Un fichier .json est-il un élément exporté (et non un document) ? */
+export const isClipFile = (j) => !!j && typeof j === 'object' && j.app === CLIP_APP && 'clip' in j && !Array.isArray(j.sections);
 
 /* ---------- Interface : raccourcis, boutons, menu ---------- */
 /** ctx.clip : copy(path), paste(), canPaste() ; écoute les événements copy / paste du document (Ctrl/Cmd + C / V hors saisie) ;
@@ -524,5 +526,19 @@ export function createClip(ctx, ws) {
     pasteText(text);
   });
 
-  return { copy, paste, pasteText, canCopy: () => !!itemAt(ctx.getDoc(), ctx.getSel()) };
+  /** Carte Exporter, format JSON : le clip de l'élément dans un fichier (même format que le presse-papiers, réimportable) */
+  function saveFile(path) {
+    const c = makeClip(ctx.getDoc(), path);
+    if (!c) return false;
+    const url = URL.createObjectURL(new Blob([JSON.stringify(c, null, 2)], { type: 'application/json' }));
+    const a = h('a', { href: url, download: ctx.exporter.fileStem('_' + ctx.exporter.elementSlug(path)) + '.json' });
+    document.body.append(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 2000);
+    ctx.note(`${t(KIND_NAMES[c.clip])} ${t('exportée en JSON')}.`);
+    return true;
+  }
+
+  return { copy, paste, pasteText, saveFile, canCopy: () => !!itemAt(ctx.getDoc(), ctx.getSel()) };
 }

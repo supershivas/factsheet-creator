@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.15.0 — 2026-12-09
+- Exportez une section, une sous-section ou une colonne en JSON (carte Exporter)
+- Rouvrez ce fichier par Fichier › Ouvrir un fichier… : l’élément se colle à la sélection, dans n’importe quelle factsheet
+
 ## 1.14.0 — 2026-12-09
 - Cadrage : pour une image recadrée (colonne en format fixe, image de carte), glissez la partie gardée sur la vignette du panneau
 - « Choisir… » : reprenez une image déjà dans le document ou dans le dépôt, sans la réimporter

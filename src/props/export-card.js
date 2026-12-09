@@ -16,6 +16,8 @@ const FORMATS = {
   jpg: { label: 'JPG', icon: 'file-type-jpg', ext: 'JPG' },
   svg: { label: 'SVG', icon: 'file-type-svg', ext: 'SVG' },
   pdf: { label: 'PDF', icon: 'file-type-pdf', ext: 'PDF' },
+  /* l'élément lui-même (clip de clip.js) : réimportable par « Ouvrir un fichier… », hors header (rien où le coller) */
+  json: { label: 'JSON (réimportable)', icon: 'braces', ext: 'JSON' },
 };
 const DPIS = { 150: '150 dpi', 300: '300 dpi' };
 const pref = () => {
@@ -52,10 +54,12 @@ const save = (p) => {
 export function exportCard(k, path) {
   const { ctx, card, pair, field } = k;
   const p = pref();
+  if (p.format === 'json' && path === 'header') p.format = 'png-t';
+  const json = p.format === 'json';
   const f = FORMATS[p.format],
-    framed = p.frame !== 'native',
+    framed = !json && p.frame !== 'native',
     size = frameSize(p, p.dpi),
-    raster = p.format !== 'svg' && p.format !== 'pdf';
+    raster = !json && p.format !== 'svg' && p.format !== 'pdf';
   const set = (key) => (v) => {
     p[key] = key === 'dpi' ? +v : v;
     save(p);
@@ -81,7 +85,8 @@ export function exportCard(k, path) {
   go.onclick = async () => {
     go.disabled = true;
     try {
-      if (framed) {
+      if (json) ctx.clip.saveFile(path);
+      else if (framed) {
         await openFrameDialog({ ctx, path, p, save, formatLabel: f.ext, download });
         ctx.refreshProps();
       } else await download(p);
@@ -95,6 +100,7 @@ export function exportCard(k, path) {
     jpg: 'Image sans transparence, légère.',
     svg: 'Autonome, ouvrable dans un navigateur. Le contenu est du HTML intégré : pour un SVG modifiable dans Illustrator, exporter la dataviz depuis son éditeur.',
     pdf: 'Une page de la taille de l’élément, textes et formes vectoriels.',
+    json: 'L’élément modifiable, avec ses images et ses couleurs : à rouvrir par Fichier › Ouvrir un fichier…, il se colle à la sélection.',
   };
   return card(
     'export',
@@ -107,24 +113,30 @@ export function exportCard(k, path) {
         h('div', { class: 'hint', textContent: t('Format') }),
         richSelect({
           value: p.format,
-          options: Object.fromEntries(Object.entries(FORMATS).map(([key, o]) => [key, o.label])),
+          options: Object.fromEntries(
+            Object.entries(FORMATS)
+              .filter(([key]) => key !== 'json' || path !== 'header')
+              .map(([key, o]) => [key, o.label]),
+          ),
           text: true,
           lead: (key) => ico(FORMATS[key].icon),
           onChange: set('format'),
         }),
       ),
-      h(
-        'div',
-        { class: 'f' },
-        h('div', { class: 'hint', textContent: t('Cadre') }),
-        richSelect({
-          value: p.frame,
-          options: Object.fromEntries(Object.entries(FRAMES).map(([key, o]) => [key, o.label])),
-          text: true,
-          lead: (key) => ico(key === 'native' ? 'crop' : 'aspect-ratio'),
-          onChange: set('frame'),
-        }),
-      ),
+      json
+        ? null
+        : h(
+            'div',
+            { class: 'f' },
+            h('div', { class: 'hint', textContent: t('Cadre') }),
+            richSelect({
+              value: p.frame,
+              options: Object.fromEntries(Object.entries(FRAMES).map(([key, o]) => [key, o.label])),
+              text: true,
+              lead: (key) => ico(key === 'native' ? 'crop' : 'aspect-ratio'),
+              onChange: set('frame'),
+            }),
+          ),
       framed && size
         ? h('p', {
             class: 'hint',
@@ -146,7 +158,7 @@ export function exportCard(k, path) {
           )
         : null,
       /* le fond perdu n'a de sens que pour un fond qui touche le bord de la feuille : le header et les bandes de section */
-      !framed && (path === 'header' || path.startsWith('sec:'))
+      !framed && !json && (path === 'header' || path.startsWith('sec:'))
         ? [
             k.switchRow(t('Fond perdu 3 mm'), p.bleed, () => {
               p.bleed = !p.bleed;

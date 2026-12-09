@@ -318,5 +318,5 @@ export function createExport(ctx) {
     return true;
   }
 
-  return { fileStem, loadBundle, openExport, open3d, exportElement, frameOf };
+  return { fileStem, loadBundle, openExport, open3d, exportElement, elementSlug, frameOf };
 }

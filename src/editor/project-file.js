@@ -3,6 +3,7 @@ import { blocked } from '../writer.js';
 import { h } from '../render.js';
 import { t } from '../i18n.js';
 import { alertBox } from '../dialogs.js';
+import { isClipFile } from './clip.js';
 
 /* Menu Fichier : nouvelle factsheet vierge (nouvel onglet), enregistrer et ouvrir un projet (.json), fichiers récents.
    `fileStem` : nom des fichiers (export-ui.js) ; `ws` : espace de travail (workspace.js).
@@ -29,6 +30,12 @@ export function createProjectFile(ctx, fileStem) {
     let j;
     try {
       j = JSON.parse(await f.text());
+      /* un élément exporté seul (carte Exporter, format JSON) : collé à la sélection du document ouvert, comme un copier-coller */
+      if (isClipFile(j)) {
+        if (!ctx.getDoc()) await alertBox(t('Ouvrez d’abord une factsheet pour y importer cet élément.'));
+        else await ctx.clip.pasteText(JSON.stringify(j));
+        return;
+      }
       if (!Array.isArray(j.sections)) throw 0;
     } catch (e) {
       alertBox(t('Fichier de projet invalide.'));

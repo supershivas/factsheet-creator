@@ -1661,6 +1661,11 @@ const EN = {
   'Fond transparent, à placer sur un autre document (Illustrator, InDesign, Keynote…).':
     'Transparent background, to place on another document (Illustrator, InDesign, Keynote…).',
   'PNG avec fond': 'PNG with background',
+  'JSON (réimportable)': 'JSON (re-importable)',
+  'L’élément modifiable, avec ses images et ses couleurs : à rouvrir par Fichier › Ouvrir un fichier…, il se colle à la sélection.':
+    'The editable element, with its images and colors: reopen it with File › Open a file… and it is pasted at the selection.',
+  'exportée en JSON': 'exported as JSON',
+  'Ouvrez d’abord une factsheet pour y importer cet élément.': 'Open a factsheet first to import this element into it.',
   'Image avec le fond de la colonne.': 'Image with the column background.',
   'Image sans transparence, avec le fond de la colonne : léger, pour l’impression ou le web.':
     'Image without transparency, with the column background: light, for print or web.',

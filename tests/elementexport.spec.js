@@ -98,3 +98,41 @@ test('export d’un élément dans un cadre 16:9', async ({ page }) => {
   await expect(card.locator('button.primary')).toHaveText(/Télécharger PDF|Download PDF/);
   expect(errors).toEqual([]);
 });
+
+test('export d’une colonne en JSON, puis réouverture : collée à la sélection', async ({ page }) => {
+  const errors = watchErrors(page);
+  await openApp(page, 'default');
+  const card = page.locator('#props .pp-card', { has: page.locator('.pp-card-h b', { hasText: /^(Exporter|Export)$/ }) });
+  const formats = async () => {
+    if (!(await card.locator('button.primary').isVisible())) await card.locator('.pp-card-h').click();
+    await card.locator('.cs').first().click();
+  };
+  /* pas de JSON pour le header : rien où le recoller */
+  await page
+    .locator('#tree .tn', { hasText: /Header/i })
+    .first()
+    .click();
+  await formats();
+  await expect(page.locator('[role=option]', { hasText: 'JSON' })).toHaveCount(0);
+  await page.keyboard.press('Escape');
+  await page.locator('#tree .tn[data-path="col:0:0:0"]').first().click();
+  await formats();
+  await page.locator('[role=option]', { hasText: 'JSON' }).click();
+  await expect(card.locator('.cs')).toHaveCount(1); // ni cadre ni résolution
+  const [dl] = await Promise.all([page.waitForEvent('download'), card.locator('button.primary').click()]);
+  expect(dl.suggestedFilename()).toMatch(/_colonne-1-1-1_\d{6}_\d{4}\.json$/);
+  /* chemin sans apostrophe typographique : le dossier du test en a une, et le fichier n'arrivait pas au champ */
+  const file = require('path').join(require('os').tmpdir(), `element-${process.pid}.json`);
+  await dl.saveAs(file);
+  const j = JSON.parse(fs.readFileSync(file, 'utf8'));
+  expect(j.app).toBe('factsheet-creator');
+  expect(j.clip).toBe('col');
+  /* Fichier › Ouvrir un fichier… : l'élément se colle à la colonne sélectionnée, ici dans une nouvelle sous-section */
+  const subs = () => page.evaluate(() => JSON.parse(localStorage.getItem('factsheet-creator-v1')).sections[0].subs.length);
+  const before = await subs();
+  await page.locator('body > input[type=file][accept=".json,application/json"]').setInputFiles(file);
+  await page.locator('dialog.modal[open] input[value="sub"]').check();
+  await page.locator('dialog.modal[open] button.primary').click();
+  await expect.poll(subs).toBe(before + 1);
+  expect(errors).toEqual([]);
+});
