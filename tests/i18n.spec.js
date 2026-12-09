@@ -327,8 +327,8 @@ test('le bandeau « ouverte dans une autre fenêtre » suit la langue, et le cha
   await stubExternal(second);
   await second.goto('/index.html');
   await second.waitForSelector('#stage .page');
-  await expect(second.locator('.fs-ro-bar')).toContainText('Factsheet creator is open in another window — editing disabled');
-  await expect(second.locator('.fs-ro-bar button')).toContainText('Work here');
+  await expect(second.locator('.fs-ro-veil')).toContainText('Factsheet creator is open in another window — editing disabled');
+  await expect(second.locator('.fs-ro-card button')).toContainText('Work here');
   await second.close();
   /* bascule de langue en direct : réglages déjà construits */
   await gear(page).click();

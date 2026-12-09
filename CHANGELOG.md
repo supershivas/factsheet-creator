@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.11.2 — 2026-12-09
+- Fenêtre en lecture seule : l’écran entier est grisé, seul l’accueil reste visible, et le message « Travailler ici » s’affiche au centre ; plus aucune action possible dans cette fenêtre
+
 ## 1.11.1 — 2026-12-09
 - Les icônes (Tabler) et les polices de l'interface (DM Mono, Inter, Playfair Display) sont hébergées avec l'app : plus de CDN, elles s'affichent aussi hors ligne
 - Une seule aide DOM et un seul formateur de date pour la coque et l'éditeur ; mise en forme Prettier étendue à js/, css/ et tests/

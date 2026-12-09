@@ -4,7 +4,8 @@ const { docNameInput, openApp, watchErrors, stubExternal, settle, DOC_KEY } = re
 /* Une seule fenêtre écrit (src/writer.js) : deux pages du même contexte partagent IndexedDB, le localStorage et le verrou
    « factsheet-creator-writer ». La seconde s'ouvre en lecture seule ; « Travailler ici » échange les rôles sans rien perdre. */
 
-const bar = (page) => page.locator('.fs-ro-bar');
+const bar = (page) => page.locator('.fs-ro-veil');
+const workHere = (page) => page.locator('.fs-ro-card button');
 const tabs = (page) => page.locator('#fsTabs .fs-tab');
 const mirrorName = (page) => page.evaluate((key) => (JSON.parse(localStorage.getItem(key)) || {}).name, DOC_KEY);
 const dbNames = (page) =>
@@ -48,17 +49,23 @@ test('deux fenêtres : la seconde est en lecture seule, « Travailler ici » éc
   const { page: page2, errors: errors2 } = await openSecond(context);
   await expect(bar(page2)).toBeVisible();
   await expect(bar(page2)).toContainText('open in another window');
-  await expect(page2.locator('#fsTabs .fs-ws-status')).toContainText(/Read-only|Lecture seule/);
-  await expect(page2.locator('.fs-tab-add')).toBeHidden();
-  /* la seconde montre le document, mais ne modifie rien : changement annulé, ni brouillon ni miroir */
-  await expect(docNameInput(page2)).toHaveValue('Écrit par A');
-  const nodes = await page2.locator('#tree .tn').count();
-  await page2.locator('#tree .tn').nth(1).click();
-  await page2.keyboard.press('Delete'); // suppression : refusée, rien ne bouge
-  await expect(page2.locator('.fs-toast')).toContainText(/Read-only|Lecture seule/);
-  await expect(page2.locator('#tree .tn')).toHaveCount(nodes);
-  await page2.keyboard.press('Alt+n'); // nouvel onglet : refusé
+  /* la seconde ne montre que l'accueil, grisé : tout le reste est inerte, la carte est centrée et a le focus */
+  await expect(page2.locator('.fs-home')).toBeVisible();
+  await expect(workHere(page2)).toBeFocused();
+  for (const sel of ['#app-header', '#fsTabs', 'body > .app', '.fs-home'])
+    await expect(page2.locator(sel).first()).toHaveJSProperty('inert', true);
+  const box = await page2.locator('.fs-ro-card').boundingBox(),
+    vp = page2.viewportSize();
+  expect(Math.abs(box.x + box.width / 2 - vp.width / 2)).toBeLessThan(2);
+  expect(Math.abs(box.y + box.height / 2 - vp.height / 2)).toBeLessThan(2);
+  /* aucune action : ni clic (le voile les prend), ni raccourci */
+  const newBtn = await page2.locator('.fh-acts button.primary').boundingBox();
+  await page2.mouse.click(newBtn.x + newBtn.width / 2, newBtn.y + newBtn.height / 2);
+  await page2.keyboard.press('Alt+n');
+  await page2.keyboard.press('Escape');
   await expect(tabs(page2)).toHaveCount(1);
+  await expect(page2.locator('.fs-home')).toBeVisible();
+  await expect(docNameInput(page2)).toHaveValue('Écrit par A');
   await page2.waitForTimeout(600);
   expect(await dbNames(page2)).toEqual(['Écrit par A']);
   expect(await mirrorName(page2)).toBe('Écrit par A');
@@ -66,8 +73,9 @@ test('deux fenêtres : la seconde est en lecture seule, « Travailler ici » éc
   /* la première modifie encore juste avant de rendre la main : rien ne doit se perdre (anti-rebond vidé au passage de main) */
   await rename(page, 'Dernier mot de A');
   expect(await page.evaluate(() => window.FS_UI.unsaved())).toBe(true); // la mise à jour automatique attendrait
-  await page2.locator('.fs-ro-bar button').click();
+  await workHere(page2).click();
   await expect(bar(page)).toBeVisible();
+  await expect(page.locator('.fs-home')).toBeVisible(); // la première passe à son tour sur l'accueil grisé
   await page2.waitForSelector('#stage .page');
   await expect(bar(page2)).toBeHidden();
   await expect(docNameInput(page2)).toHaveValue('Dernier mot de A');
@@ -82,7 +90,7 @@ test('deux fenêtres : la seconde est en lecture seule, « Travailler ici » éc
   expect(await mirrorName(page)).toBe('Écrit par B');
 
   /* et retour : la première reprend la main et voit le travail de la seconde */
-  await page.locator('.fs-ro-bar button').click();
+  await workHere(page).click();
   await page.waitForSelector('#stage .page');
   await expect(bar(page)).toBeHidden();
   await expect(bar(page2)).toBeVisible();
@@ -91,23 +99,23 @@ test('deux fenêtres : la seconde est en lecture seule, « Travailler ici » éc
   expect(errors2).toEqual([]);
 });
 
-test('lecture seule : l’accueil ne crée ni ne supprime rien ; l’export PDF reste ouvert', async ({ page, context }) => {
+test('lecture seule : « Travailler ici » refusé si l’autre fenêtre a une fenêtre ouverte ; le message reste utilisable', async ({
+  page,
+  context,
+}) => {
   await openApp(page, 'chars');
   const { page: page2, errors } = await openSecond(context);
+  /* le voile n'est pas une modale pour la mise à jour automatique (js/app-update.js) : la fenêtre en lecture seule se met à jour */
+  expect(await page2.evaluate(() => !!document.querySelector('dialog[open], [role="dialog"], [aria-modal="true"]'))).toBe(false);
+  await page.keyboard.press('Control+p'); // la première a la fenêtre d'export ouverte : elle garde la main
+  await expect(page.locator('#exportDlg')).toBeVisible();
+  await workHere(page2).click();
+  const msg = page2.locator('dialog.modal[open]');
+  await expect(msg).toContainText(/edit in progress|modification en cours/);
+  await msg.locator('button').first().click(); // la modale, au-dessus du voile, répond
+  await expect(msg).toHaveCount(0);
   await expect(bar(page2)).toBeVisible();
-  /* accueil : ni création ni copie ni suppression */
-  await page2.locator('.fs-tab-home').click();
-  await expect(page2.locator('.fs-home')).toBeVisible();
-  await expect(page2.locator('.fh-cell-acts')).toHaveCount(0);
-  await page2.locator('.fh-acts button.primary').click();
-  await expect(tabs(page2)).toHaveCount(1);
-  await page2.keyboard.press('Escape');
-  /* export PDF : la fenêtre s'ouvre */
-  await page2.keyboard.press('Control+p');
-  await expect(page2.locator('#exportDlg')).toBeVisible();
-  await page2.locator('#exportCancel').click();
-  /* le bandeau reste affiché */
-  await expect(bar(page2)).toBeVisible();
+  await expect(bar(page)).toBeHidden();
   expect(errors).toEqual([]);
 });
 

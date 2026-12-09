@@ -145,7 +145,10 @@ test('stockage presque plein : un seul message (l’avertissement), avec le mêm
   expect(errors).toEqual([]);
 });
 
-test('lecture seule : le rappel se referme sans rien écrire dans le navigateur', async ({ page, context }) => {
+test('lecture seule : l’accueil est grisé, le rappel ne se referme pas et rien n’est écrit dans le navigateur', async ({
+  page,
+  context,
+}) => {
   await openApp(page, 'default');
   await showHome(page);
   const page2 = await context.newPage();
@@ -154,17 +157,13 @@ test('lecture seule : le rappel se referme sans rien écrire dans le navigateur'
   await page2.goto('/index.html');
   await page2.waitForSelector('#stage .page');
   await settle(page2);
-  await expect(page2.locator('.fs-ro-bar')).toBeVisible();
+  await expect(page2.locator('.fs-ro-veil')).toBeVisible();
   await expect(home(page2)).toBeVisible();
-  await page2.locator('.fh-keep .fh-keep-x').click();
-  await expect(page2.locator('.fh-keep')).toHaveCount(0);
+  // aucune action sous le voile (editor/readonly-ui.js) : le clic n'atteint pas le rappel
+  const x = await page2.locator('.fh-keep .fh-keep-x').boundingBox();
+  await page2.mouse.click(x.x + x.width / 2, x.y + x.height / 2);
+  await expect(page2.locator('.fh-keep')).toHaveCount(1);
   expect(await page2.evaluate((k) => localStorage.getItem(k), SEEN)).toBeNull();
-  // l'export reste permis (lecture), sans noter de date
-  await page2.reload();
-  await expect(home(page2)).toBeVisible();
-  const [dl] = await Promise.all([page2.waitForEvent('download'), page2.locator('.fh-keep .fh-download').click()]);
-  expect(dl.suggestedFilename()).toBe('factsheet-creator-export.json');
-  await expect(page2.locator('.fh-keep')).toContainText('last export:');
   expect(await page2.evaluate((k) => localStorage.getItem(k), LAST_EXPORT)).toBeNull();
   expect(errors2).toEqual([]);
 });

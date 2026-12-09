@@ -291,11 +291,14 @@ window.FS_READY = (async () => {
   window.FS_UI.unsaved = () => ws.unsaved() || vizUnsaved();
   setBlockedNotifier((msg) => ctx.note(msg));
   createReadOnlyUi({
-    onChange: () => {
+    /* lecture seule : la fenêtre ne montre plus que l'accueil (grisé sous le voile, editor/readonly-ui.js) */
+    onChange: async () => {
       ctx.hover.hide();
+      ctx.preview(null);
       historyUi.syncCenter();
       if (tabsUi) tabsUi.render();
-      if (home.isOpen()) home.reload();
+      if (home.isOpen()) await home.reload();
+      else await home.show();
     },
   });
 

@@ -6206,58 +6206,57 @@ dialog.fs-keys {
   font-size: var(--fs-xs);
   color: var(--ui-mute);
 }
-/* Fenêtre en lecture seule (une autre fenêtre écrit : src/writer.js, editor/readonly-ui.js) : bandeau fixe (la taille de #stage
-   ne change pas), au-dessus de l'accueil et sous les toasts ; contrôles du panneau de droite grisés, gestes de modification masqués */
-.fs-ro-bar {
+/* Fenêtre en lecture seule (une autre fenêtre écrit : src/writer.js, editor/readonly-ui.js) : voile gris sur tout l'écran (en-tête
+   compris, au-dessus de l'accueil), carte centrée de l'allure des modales ; le reste de la page est inerte */
+.fs-ro-veil {
   position: fixed;
-  left: 50%;
-  bottom: 14px;
-  transform: translateX(-50%);
-  z-index: 65;
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  max-width: calc(100vw - 28px);
-  padding: 6px 6px 6px 14px;
+  inset: 0;
+  z-index: 1000;
+  display: grid;
+  place-items: center;
+  padding: 12px;
+  background: var(--modal-overlay);
+}
+.fs-ro-veil[hidden] {
+  display: none;
+}
+.fs-ro-card {
+  width: min(var(--modal-max-width), calc(100vw - 24px));
+  padding: 20px 22px 18px;
+  border-radius: var(--radius-lg);
   background: var(--ui-panel);
   color: var(--ui-ink);
-  border: 1px solid var(--ui-line);
-  border-radius: var(--radius-lg);
   box-shadow: var(--shadow-pop);
   font-size: var(--fs-md);
 }
-.fs-ro-bar[hidden] {
-  display: none;
+.fs-ro-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
 }
-.fs-ro-bar > .ti {
+.fs-ro-head .ti {
   color: var(--ui-mute);
   font-size: var(--fs-lg);
 }
-.fs-ro-text {
-  min-width: 0;
+.fs-ro-head h2 {
+  margin: 0;
+  font-size: var(--fs-lg);
 }
-.fs-ro-bar button {
+.fs-ro-text {
+  margin: 10px 0 18px;
+}
+.fs-ro-acts {
+  display: flex;
+  justify-content: flex-end;
+}
+.fs-ro-acts button {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  flex: none;
   min-height: 44px;
 }
-body.fs-ro .props :is(input, select, textarea, button, [contenteditable], label) {
-  pointer-events: none;
-}
-body.fs-ro .props .pp-body,
-body.fs-ro .props .f {
-  opacity: 0.6;
-}
-body.fs-ro :is(.fs-tab-add, .fs-tab-x, .hv-add, .hv-grip, .fh-cell-acts) {
-  display: none !important;
-}
-body.fs-ro .fh-acts button {
-  opacity: 0.5;
-}
 @media print {
-  .fs-ro-bar {
+  .fs-ro-veil {
     display: none !important;
   }
 }

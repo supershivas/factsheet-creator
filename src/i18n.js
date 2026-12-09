@@ -286,6 +286,7 @@ const EN = {
   'L’autre fenêtre de Factsheet creator a été fermée — modifications désactivées ici':
     'The other Factsheet creator window was closed — editing disabled here',
   'Travailler ici': 'Work here',
+  'Lecture seule': 'Read-only',
   'L’autre fenêtre a une modification en cours (fenêtre ou éditeur ouvert). Terminez-la, puis réessayez.':
     'The other window has an edit in progress (dialog or editor open). Finish it, then try again.',
   'L’autre fenêtre ne répond pas. Affichez-la un instant, puis réessayez.':
