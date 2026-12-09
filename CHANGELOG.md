@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.13.0 — 2026-12-09
+- Glissez une image depuis le Finder ou le bureau sur une colonne image, une carte, le logo ou l’image du header : elle s’y place
+- Collez une image (capture d’écran, image copiée) avec Cmd/Ctrl + V : elle va à l’élément sélectionné
+- Le champ image du panneau accepte aussi un fichier déposé
+
 ## 1.12.1 — 2026-12-09
 - Import d’image : formats acceptés annoncés (PNG, JPEG, WebP, GIF, AVIF, SVG) ; une photo d’iPhone (HEIC) ou un PDF est refusé avec la marche à suivre
 - Les images SVG sont nettoyées à l’import et à l’ouverture d’un document (aucun script, aucune ressource externe), et gardent leur taille

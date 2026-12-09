@@ -1995,6 +1995,17 @@ body.v3d-open {
 .stage .page .drag-src {
   opacity: 0.45;
 }
+/* fichier image glissé sur sa place (editor/imagedrop.js) et sur le champ image du panneau : même cible de dépôt */
+.stage .page .img-drop {
+  outline: 2px dashed var(--handle);
+  outline-offset: 2px;
+}
+.img-pick.img-drop {
+  outline: 2px dashed var(--handle);
+  outline-offset: 2px;
+  background: var(--handle-soft);
+  border-radius: var(--radius-sm);
+}
 .grip-btn {
   cursor: grab;
   touch-action: none;

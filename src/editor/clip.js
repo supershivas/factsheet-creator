@@ -365,7 +365,8 @@ const ERRORS = {
 const KIND_NAMES = { section: 'Section', sub: 'Sous-section', col: 'Colonne' };
 
 /* ---------- Interface : raccourcis, boutons, menu ---------- */
-/** ctx.clip : copy(path), paste(), canPaste() ; écoute les événements copy / paste du document (Ctrl/Cmd + C / V hors saisie) */
+/** ctx.clip : copy(path), paste(), canPaste() ; écoute les événements copy / paste du document (Ctrl/Cmd + C / V hors saisie) ;
+    un presse-papiers qui porte une image passe à `ctx.imageDrop` (editor/imagedrop.js) */
 export function createClip(ctx, ws) {
   let memory = null; // texte du dernier clip copié (repli quand le presse-papiers système est refusé)
   let written = false; // le presse-papiers système a bien reçu ce clip
@@ -478,6 +479,19 @@ export function createClip(ctx, ws) {
   }
   /** Bouton ou menu : presse-papiers système s'il contient un clip, sinon le dernier clip copié dans cette page */
   async function paste() {
+    /* une image dans le presse-papiers (capture d'écran, image copiée) : vers l'élément sélectionné (imagedrop.js) */
+    try {
+      if (ctx.imageDrop && navigator.clipboard.read)
+        for (const it of await navigator.clipboard.read()) {
+          const type = it.types.find((x) => /^image\//.test(x));
+          if (type) {
+            const blob = await it.getType(type);
+            return ctx.imageDrop.pasteFile(new File([blob], `image.${type.split('/')[1].replace('svg+xml', 'svg')}`, { type }));
+          }
+        }
+    } catch (e) {
+      /* lecture des images refusée ou impossible (voulu : pas dans le journal) : on passe au texte */
+    }
     let text = null;
     try {
       text = await navigator.clipboard.readText();
@@ -501,6 +515,7 @@ export function createClip(ctx, ws) {
   });
   document.addEventListener('paste', (e) => {
     if (blocked(e)) return;
+    if (ctx.imageDrop && ctx.imageDrop.paste(e)) return; // une image (capture, image copiée) : vers l'élément sélectionné (imagedrop.js)
     let text = e.clipboardData ? e.clipboardData.getData('text/plain') : '';
     if (!text && memory) text = memory;
     else if (memory && !written && readClip(text).error === 'foreign') text = memory;

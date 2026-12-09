@@ -26,6 +26,7 @@ import { initLang, declareMenus } from './editor/menus.js';
 import { loadWorkspace, createWorkspace } from './editor/workspace.js';
 import { createTabsUi } from './editor/tabs-ui.js';
 import { createClip } from './editor/clip.js';
+import { createImageDrop } from './editor/imagedrop.js';
 import { createHome, homeAtLaunch } from './editor/home.js';
 import { claimWriter, isReadOnly, blocked, setBlockedNotifier } from './writer.js';
 import { createReadOnlyUi } from './editor/readonly-ui.js';
@@ -281,6 +282,7 @@ window.FS_READY = (async () => {
   ctx.home = home;
   tabsUi = createTabsUi(ws, document.getElementById('fsTabs'), { onHome: home.show });
   ws.loadRecents();
+  ctx.imageDrop = createImageDrop(ctx, ws); // image déposée sur l'aperçu ou collée (avant clip : il lui passe les images collées)
   ctx.clip = createClip(ctx, ws); // copier-coller de structure (sections, sous-sections, colonnes) entre onglets
   initShortcuts(ctx, history, exporter, ws, spacing);
   const langSel = initLang(ctx);

@@ -175,18 +175,20 @@ export function createKit(root, ctx, doc, kind) {
      `place` : sélecteur, dans l'élément sélectionné de l'aperçu, de l'image ou de son emplacement vide (contrôle avant import) */
   const imgPicker = (label, get, set, { scope = 'body', place = null } = {}) => {
     const sel = ctx.getSel();
+    const take = async (f) => {
+      const r = await importImage(f, { scope, box: place ? () => boxInStage(ctx.stage, sel, place) : null });
+      if (!r.src) return;
+      set(r.src);
+      ctx.restructure();
+    };
     const inp = h('input', {
       type: 'file',
       accept: ACCEPT,
       hidden: true,
-      onchange: async () => {
+      onchange: () => {
         const f = inp.files[0];
         inp.value = '';
-        if (!f) return;
-        const r = await importImage(f, { scope, box: place ? () => boxInStage(ctx.stage, sel, place) : null });
-        if (!r.src) return;
-        set(r.src);
-        ctx.restructure();
+        if (f) take(f);
       },
     });
     const src = get(),
@@ -209,9 +211,9 @@ export function createKit(root, ctx, doc, kind) {
         });
       }
     }
-    return h(
+    const zone = h(
       'div',
-      { class: 'f' },
+      { class: 'f img-pick' },
       h('div', { class: 'hint', textContent: label }),
       h(
         'div',
@@ -221,8 +223,26 @@ export function createKit(root, ctx, doc, kind) {
         src ? h('button', { type: 'button', class: 'danger', textContent: 'Retirer', onclick: struct(() => set(null)) }) : null,
         inp,
       ),
-      src ? info : null,
+      src ? info : h('div', { class: 'hint', textContent: t('Ou déposez une image sur l’aperçu, ou collez-la (Cmd/Ctrl + V).') }),
     );
+    /* un fichier déposé sur le champ lui-même (glissé depuis le Finder ou le bureau) */
+    zone.addEventListener('dragover', (e) => {
+      if (![...(e.dataTransfer.types || [])].includes('Files')) return;
+      e.preventDefault();
+      e.dataTransfer.dropEffect = 'copy';
+      zone.classList.add('img-drop');
+    });
+    zone.addEventListener('dragleave', (e) => {
+      if (!zone.contains(e.relatedTarget)) zone.classList.remove('img-drop');
+    });
+    zone.addEventListener('drop', (e) => {
+      const f = e.dataTransfer.files && e.dataTransfer.files[0];
+      zone.classList.remove('img-drop');
+      if (!f) return;
+      e.preventDefault();
+      take(f);
+    });
+    return zone;
   };
 
   /* ---------- Cartes repliables (état replié gardé le temps de la session) ---------- */

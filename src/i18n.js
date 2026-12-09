@@ -316,6 +316,14 @@ const EN = {
   'Fichier de projet invalide.': 'Invalid project file.',
   'Image illisible.': 'Unreadable image.',
   'à la taille actuelle': 'at the current size',
+  'Coller l’élément ou une image': 'Paste the element or an image',
+  'Déposez l’image sur une colonne image, une carte, le logo ou l’image du header.':
+    'Drop the image on an image column, a card, the logo or the header image.',
+  'Pour coller une image, sélectionnez d’abord une colonne image, une carte ou le header.':
+    'To paste an image, first select an image column, a card or the header.',
+  'Logo remplacé.': 'Logo replaced.',
+  'Image importée.': 'Image imported.',
+  'Ou déposez une image sur l’aperçu, ou collez-la (Cmd/Ctrl + V).': 'Or drop an image on the preview, or paste it (Cmd/Ctrl + V).',
   'Format non pris en charge': 'Unsupported format',
   'Photo d’iPhone (HEIC) : exportez-la en JPEG (Photos › Exporter, ou Aperçu › Exporter), puis importez le JPEG.':
     'iPhone photo (HEIC): export it as JPEG (Photos › Export, or Preview › Export), then import the JPEG.',

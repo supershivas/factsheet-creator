@@ -228,3 +228,77 @@ test('import : un SVG est nettoyé, une photo HEIC est refusée avec un conseil'
   await expect(page.locator('#stage .page:not(.ovf-clone) [data-sel="col:0:0:0"] img')).toHaveJSProperty('naturalWidth', 120);
   expect(errors).toEqual([]);
 });
+
+/* ----- lot 3 : glisser-déposer et coller une image ----- */
+/** DataTransfer de la page portant une image PNG de w × h px (glisser ou presse-papiers) */
+const pngTransfer = (page, w, h, name = 'drop.png') =>
+  page.evaluateHandle(
+    async ([w, h, name]) => {
+      const c = document.createElement('canvas');
+      c.width = w;
+      c.height = h;
+      c.getContext('2d').fillRect(0, 0, w, h);
+      const blob = await new Promise((r) => c.toBlob(r, 'image/png'));
+      const dt = new DataTransfer();
+      dt.items.add(new File([blob], name, { type: 'image/png' }));
+      return dt;
+    },
+    [w, h, name],
+  );
+const stored = (page, fn) => page.evaluate(`(${fn})(JSON.parse(localStorage.getItem('factsheet-creator-v1')))`);
+
+test('glisser : une image déposée sur sa colonne s’y place ; ailleurs, le dépôt est expliqué', async ({ page }) => {
+  const errors = watchErrors(page);
+  await fullWidthImage(page);
+  const col = page.locator('#stage .page:not(.ovf-clone) [data-sel="col:0:0:0"]');
+  const dt = await pngTransfer(page, 3000, 1500);
+  /* survol : la place est cernée */
+  await col.dispatchEvent('dragover', { dataTransfer: dt });
+  await expect(col).toHaveClass(/img-drop/);
+  await col.dispatchEvent('drop', { dataTransfer: dt });
+  await expect.poll(() => storedSrc(page)).toMatch(/^data:image\/png/);
+  await expect(col).not.toHaveClass(/img-drop/);
+  await expect(page.locator('#props .img-quality')).toContainText('2157 × 1079 px');
+  /* une colonne de texte n'est pas une place d'image */
+  const text = page.locator('#stage .page:not(.ovf-clone) .col[data-sel^="col:"]', { has: page.locator('.rich') }).first();
+  await text.dispatchEvent('drop', { dataTransfer: await pngTransfer(page, 40, 40) });
+  const dlg = page.locator('dialog.modal[open]');
+  await expect(dlg).toContainText('Drop the image on an image column, a card, the logo or the header image.');
+  await dlg.getByRole('button', { name: 'OK' }).click();
+  expect(errors).toEqual([]);
+});
+
+test('glisser : le logo du header est remplacé (version affichée)', async ({ page }) => {
+  const errors = watchErrors(page);
+  await openApp(page, 'default');
+  const logo = page.locator('#stage .page:not(.ovf-clone) .hd-logo');
+  await logo.dispatchEvent('drop', { dataTransfer: await pngTransfer(page, 600, 180, 'logo.png') });
+  await expect.poll(() => stored(page, (d) => d.header.logos[d.header.logoVariant || 'default'].slice(0, 15))).toBe('data:image/png;');
+  await expect(logo).toHaveAttribute('src', /^data:image\/png/);
+  expect(errors).toEqual([]);
+});
+
+test('coller : une image du presse-papiers va à la colonne sélectionnée, ou dit quoi sélectionner', async ({ page }) => {
+  const errors = watchErrors(page);
+  await fullWidthImage(page);
+  const paste = (dt) =>
+    page.evaluate((dt) => document.dispatchEvent(new ClipboardEvent('paste', { clipboardData: dt, bubbles: true })), dt);
+  await paste(await pngTransfer(page, 2500, 1250, 'image.png'));
+  await expect.poll(() => storedSrc(page)).toMatch(/^data:image\/png/);
+  /* sélection qui n'accepte pas d'image : une section */
+  await page.locator('#stage .page:not(.ovf-clone) .sec[data-sel="sec:1"]').click({ position: { x: 4, y: 4 } });
+  await paste(await pngTransfer(page, 40, 40));
+  const dlg = page.locator('dialog.modal[open]');
+  await expect(dlg).toContainText('first select an image column, a card or the header');
+  await dlg.getByRole('button', { name: 'OK' }).click();
+  expect(errors).toEqual([]);
+});
+
+test('glisser sur le champ image du panneau', async ({ page }) => {
+  const errors = watchErrors(page);
+  await fullWidthImage(page);
+  await expect(page.locator('#props .img-pick')).toContainText('Or drop an image on the preview, or paste it');
+  await page.locator('#props .img-pick').dispatchEvent('drop', { dataTransfer: await pngTransfer(page, 3000, 1500) });
+  await expect.poll(() => storedSrc(page)).toMatch(/^data:image\/png/);
+  expect(errors).toEqual([]);
+});

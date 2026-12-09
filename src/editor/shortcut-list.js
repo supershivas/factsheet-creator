@@ -20,7 +20,7 @@ export const SHORTCUTS = [
       { id: 'undo', keys: [MOD + 'Z'], label: 'Annuler l’action' },
       { id: 'redo', keys: MAC ? ['⇧⌘Z'] : ['Ctrl+Y', 'Ctrl+Shift+Z'], label: 'Rétablir' },
       { id: 'copy', keys: [MOD + 'C'], label: 'Copier l’élément sélectionné' },
-      { id: 'paste', keys: [MOD + 'V'], label: 'Coller l’élément' },
+      { id: 'paste', keys: [MOD + 'V'], label: 'Coller l’élément ou une image' },
       { keys: [MAC ? '⌫' : 'Suppr', ...(MAC ? [] : ['Retour arrière'])], label: 'Supprimer l’élément sélectionné' },
     ],
   },
