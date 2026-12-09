@@ -235,11 +235,10 @@ Pas de changement de version sauf effet visible.
 
 | # | Prio | Reste à faire |
 |---|------|---------------|
-| D2 | P2 | Autres très gros modules, à découper quand on y retouche : `src/pdf/pdf.js` (~1 400 l.), `src/editor.js` (~1 360 l.), `src/viz/donut.js` (~1 320 l.). |
 | D3 | P2 | Fait en partie (repérage des clés mortes dans `npm run check`, en avertissement). Reste : clés courtes stables (`menu.file.open`) au lieu des phrases françaises, « à terme ». |
 | D7 | P3 | Images orphelines supprimées (session 3). Reste : retirer du Labo les sujets dont la variante a été adoptée (`labo-ux.js`, `labo-text.js`, `labo-textpanel.js`, `labo-panel.js`, `labo-select.js`). |
 | R8 | P2 | Avertissement au-delà de 80 % du quota et « Vider la corbeille » faits (session 1). Reste : compresser les images importées (data URL dans chaque document). |
 | R11 | P3 | Structure gardée par le test. Reste (propriétaire) : passer une fois le PDF produit par `tests/pdf-reference.spec.js` dans le contrôle en amont d'Acrobat (PDF/X-4), puis à chaque changement de l'export. |
 
-Fermés : D1, D4, D5, D6, D8, U1 à U8, R1 à R7, R9, R10 ; onboarding retenu (visite guidée, accueil vide, aide et
+Fermés : D1, D2 (`pdf/pdf.js`, `editor.js` et `viz/donut.js` découpés à leur tour le 2026-12-09, même jour, sans version ; voir `docs/architecture.md`, « Découpage du code »), D4, D5, D6, D8, U1 à U8, R1 à R7, R9, R10 ; onboarding retenu (visite guidée, accueil vide, aide et
 raccourcis, rappel des données) fait ; modèles de départ et mode simple / avancé écartés par le propriétaire.

@@ -33,7 +33,7 @@ Les renvois « `docs/architecture.md` (« … ») » écrits avant le découpage
 
 ## Découpage du code (décembre 2026, session 10)
 
-Trois gros modules sont découpés par sous-responsabilité, avec les mêmes exports publics (réexportés par l'ancien fichier) :
+Six gros modules sont découpés par sous-responsabilité, avec les mêmes exports publics (réexportés par l'ancien fichier) :
 
 - `src/vizeditor.js` (ouverture, historique, clavier, mise en page de l'éditeur) + `src/vizeditor/` : `bar.js` (barre du haut,
   barre de l'aperçu), `panel.js` (panneau de réglages, onglet Données), `preview.js` (aperçu, souris), `labelbar.js` (barre
@@ -45,3 +45,14 @@ Trois gros modules sont découpés par sous-responsabilité, avec les mêmes exp
 - `src/viz/util.js` (légendes, accolades, couleurs, hauteur, axes, repères, traits) + `viz/svg.js` (`s`, `el`, constantes),
   `viz/measure.js` (mesure du texte et mise en lignes), `viz/numbers.js` (`fmt`, `withUnit`, `ticks`, `tickFmt`),
   `viz/inline.js` (`inlineMk`, `stripInline`, `stripMk`, `typoOf`) ; `viz/util.js` réexporte les quatre.
+- `src/pdf/pdf.js` (`buildPdf` : préparation, pages, boîtes, assemblage) + `pdf/geom.js` (unités, matrices, couleurs CSS, tracés
+  SVG), `pdf/fonts.js`, `pdf/ink.js` (`makeInk`, pixels d'image), `pdf/pdfx.js` (PDF/X), et pour chaque page `pdf/painter.js`
+  (tracés, transparence, rognage, aplatissement), `pdf/text.js`, `pdf/images.js`, `pdf/svg.js`, `pdf/html.js` (parcours, `bleedFor`) :
+  ils partagent le contexte de page `G` (créés dans cet ordre ; `G.curClip` = rognage HTML en cours). Contenu des pages identique
+  octet pour octet avant et après le découpage (5 documents × 3 profils).
+- `src/editor.js` (réexports + `paletteOptions`) + `src/fields/` : `base.js` (image, liens, `multiline`, `getP` / `setP`), `rich.js`
+  (`richEditor`, `mkToHtml`, `htmlToMk`, `fmtStyle`, `wrapInline`), `build.js` (`buildFields`, champs dépendants), `table.js`
+  (ancien champ tableau). `src/editor/` (modules de l'éditeur du document) est un autre dossier.
+- `src/viz/donut.js` (type anneau : réglages, données, rendu) + `src/viz/donut/` : `shared.js` (constantes, angles), `labels.js`
+  (styles des libellés), `compare.js` (deux anneaux comparés, reçoit le rendu en paramètre), `fields.js` (`DONUT_FIELDS`),
+  `edit.js` (`DONUT_EDIT`, glisser dans l'éditeur).
