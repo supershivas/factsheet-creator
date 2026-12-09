@@ -175,6 +175,7 @@ label.f > textarea {
 }
 input[type='text'],
 input[type='number'],
+input[type='search'],
 select,
 textarea {
   font: inherit;
@@ -4914,6 +4915,8 @@ dialog.tsd::backdrop {
 .fh-search {
   width: 260px;
   min-height: 36px;
+  padding: 6px 10px;
+  font-size: var(--fs-md);
 }
 .fh-close {
   display: inline-flex;
@@ -6144,12 +6147,22 @@ body.dragging .te-grip {
   color: var(--ui-mute);
   flex: none;
 }
-.fh-keep p {
-  margin: 0;
+.fh-keep-t {
   flex: 1;
   min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
   font-size: var(--fs-sm);
+}
+.fh-keep-t p {
+  margin: 0;
+  color: var(--ui-mute);
   overflow-wrap: anywhere;
+}
+.fh-keep-t small {
+  font-size: var(--fs-xs);
+  color: var(--ui-mute);
 }
 .fh-download {
   display: flex;

@@ -2078,6 +2078,8 @@ const EN = {
   'aucun export pour l’instant': 'no export yet',
   'Tout télécharger (.json)': 'Download everything (.json)',
   'Masquer ce rappel': 'Hide this reminder',
+  'Ils ne sont envoyés nulle part : si vous videz les données du navigateur ou changez d’ordinateur, ils disparaissent. Téléchargez une sauvegarde pour les garder en sécurité.':
+    'They are not sent anywhere: if you clear the browser data or switch computers, they are gone. Download a backup to keep them safe.',
 };
 export const DICT = { en: EN }; // exporté pour scripts/check-i18n.mjs
 

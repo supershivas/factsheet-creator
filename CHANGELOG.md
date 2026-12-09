@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.11.3 — 2026-12-09
+- Rappel de l’accueil : il explique pourquoi sauvegarder (les projets ne sont envoyés nulle part) avant le bouton de téléchargement
+- Champ de recherche de l’accueil aligné sur les autres champs (marge interne, arrondi)
+
 ## 1.11.2 — 2026-12-09
 - Fenêtre en lecture seule : l’écran entier est grisé, seul l’accueil reste visible, et le message « Travailler ici » s’affiche au centre ; plus aucune action possible dans cette fenêtre
 

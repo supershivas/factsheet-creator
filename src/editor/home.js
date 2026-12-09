@@ -587,12 +587,19 @@ export function createHome({ ctx, ws, project }) {
         'div',
         { class: 'fh-keep', role: 'note' },
         ico('database'),
-        h('p', {
-          textContent:
-            t('Vos projets restent dans ce navigateur') +
-            ' · ' +
-            (last ? t('dernier export : {}').replace('{}', day(last)) : t('aucun export pour l’instant')),
-        }),
+        h(
+          'div',
+          { class: 'fh-keep-t' },
+          h('b', { textContent: t('Vos projets restent dans ce navigateur') }),
+          h('p', {
+            textContent: t(
+              'Ils ne sont envoyés nulle part : si vous videz les données du navigateur ou changez d’ordinateur, ils disparaissent. Téléchargez une sauvegarde pour les garder en sécurité.',
+            ),
+          }),
+          h('small', {
+            textContent: last ? t('dernier export : {}').replace('{}', day(last)) : t('aucun export pour l’instant'),
+          }),
+        ),
         downloadBtn(),
         h(
           'button',
