@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.11.1 — 2026-12-09
+- Les icônes (Tabler) et les polices de l'interface (DM Mono, Inter, Playfair Display) sont hébergées avec l'app : plus de CDN, elles s'affichent aussi hors ligne
+- Une seule aide DOM et un seul formateur de date pour la coque et l'éditeur ; mise en forme Prettier étendue à js/, css/ et tests/
+
 ## 1.11.0 — 2026-12-08
 - Visite guidée au premier document ouvert : 4 bulles (structure, aperçu, réglages, export PDF), Passer / Précédent / Suivant, flèches et Échap
 - Relançable à tout moment par le menu Aide › « Visite guidée », aussi en anglais

@@ -8,7 +8,7 @@ const docOf = (page) => page.evaluate(() => JSON.parse(localStorage.getItem('fac
 const vizs = (doc) => doc.sections.flatMap((s) => s.subs.flatMap((b) => b.cols.filter((c) => c.type === 'viz').map((c) => c.viz)));
 const gridCard = async (page) => {
   await page.keyboard.press('Escape'); // rien de sélectionné : propriétés du document
-  const h = page.locator('#props .pp-card-h', { hasText: 'Dataviz grids' });
+  const h = page.locator('#props .pp-card-h', { hasText: 'Dataviz grids' }).locator('b');
   await h.click();
   return page.locator('#props');
 };

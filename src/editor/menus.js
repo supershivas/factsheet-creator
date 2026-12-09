@@ -1,6 +1,7 @@
 import { quiet } from '../../js/errlog.js';
 import { TEXT_SCALE_MIN, TEXT_SCALE_MAX, textSetOf, textSetIsDefault } from '../tokens.js';
 import { h } from '../render.js';
+import { formatDate } from '../dates.js';
 import { openPalette } from '../palette.js';
 import { openMedia } from '../media.js';
 import { LOCALES } from '../state.js';
@@ -76,13 +77,7 @@ function textItems(ctx) {
    sont dans des sous-menus. Les menus restent sur l'accueil : sans document ouvert, ceux qui agissent sur la factsheet le disent. */
 const MAX_RECENT_ITEMS = 10;
 export function declareMenus({ ctx, history, historyUi, preview, spacing, hand, project, exporter, langSel, ws, home, tour }) {
-  const when = (at) =>
-    new Date(at).toLocaleString(getLang() === 'fr' ? 'fr-FR' : 'en-GB', {
-      day: 'numeric',
-      month: 'short',
-      hour: '2-digit',
-      minute: '2-digit',
-    });
+  const when = (at) => formatDate(at, { year: false });
   const noDoc = () => !!(ws.empty && ws.empty());
   const backup = createBackup(ctx);
   /* depuis l'accueil, un geste qui ouvre un éditeur le referme d'abord (comme ses propres boutons) */

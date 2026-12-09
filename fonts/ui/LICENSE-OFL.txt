@@ -1,0 +1,2 @@
+Polices de l interface (DM Mono, Inter, Playfair Display) : SIL Open Font License 1.1, https://openfontlicense.org
+Sources : Google Fonts (sous-ensembles latin et latin-ext, woff2). Webfont Tabler : voir LICENSE-Tabler.txt dans fonts/tabler/.

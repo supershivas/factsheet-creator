@@ -1,6 +1,7 @@
 /* Coque commune : en-tête, réglages (version, changelog, export JSON), mise à jour automatique, toast.
    Chargé en module par chaque page. `sub` est le nom de la rubrique affiché après « Factsheet creator » (Atelier). */
 import { startUpdateCheck, isBusyDefault, loadVersion, loadChangelog, downloadJSON } from './app-update.js';
+import { h as el } from './dom.js';
 import { alertModal } from './dialog.js';
 import { ERR_KEY, installErrorLog, readErrors, clearErrors, quiet } from './errlog.js';
 
@@ -9,12 +10,6 @@ const VERSION_URL = new URL('version.json', ROOT).href;
 const CHANGELOG_URL = new URL('CHANGELOG.md', ROOT).href;
 const DATA_PREFIXES = ['factsheet-creator'];
 
-const el = (tag, props = {}, ...kids) => {
-  const e = document.createElement(tag);
-  Object.assign(e, props);
-  e.append(...kids.filter(Boolean));
-  return e;
-};
 const icon = (name) => el('i', { className: 'ti ti-' + name });
 
 export function toast(text) {

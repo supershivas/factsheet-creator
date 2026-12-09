@@ -9,7 +9,7 @@ async function openViz(page, type) {
   if (!(await open.count())) await page.locator('#props .pp-chev').first().click();
   await open.click();
   await page.locator('.ve-tab[data-tab=viz]').click();
-  await page.locator('.ve-typecard .pp-card-h').click();
+  await page.locator('.ve-typecard .pp-card-h b').click();
   await page.locator('.ve-typeopt', { hasText: type }).first().click();
 }
 /* Style des libellés : barre de mise en forme au-dessus du libellé cliqué dans l'aperçu (vizeditor.js, viz/labelstyle.js) */
@@ -23,7 +23,7 @@ test('barre de mise en forme d’un libellé : gras, taille, couleur, Échap', a
     [/^Treemap/, 'tm'],
   ]) {
     if (name !== 'v') {
-      await page.locator('.ve-typecard .pp-card-h').click();
+      await page.locator('.ve-typecard .pp-card-h b').click();
       await page.locator('.ve-typeopt', { hasText: type }).first().click();
     } else await openViz(page, type);
     const lab = page.locator('.ve-stage [data-text="rows.1"]').first();
@@ -47,7 +47,7 @@ test('barre de mise en forme d’un libellé : gras, taille, couleur, Échap', a
   // la carte Textes ne porte plus de réglage de style
   await expect(page.locator('.ve-form').getByText('Bold labels')).toHaveCount(0);
   // « Tous les libellés » : un réglage pour tous, qui efface les styles propres de la même clé
-  await page.locator('.ve-typecard .pp-card-h').click();
+  await page.locator('.ve-typecard .pp-card-h b').click();
   await page
     .locator('.ve-typeopt', { hasText: /^Horizontal bars/ })
     .first()

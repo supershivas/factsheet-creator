@@ -130,7 +130,7 @@ test('projet dataviz : plusieurs dataviz nommées, dupliquer, supprimer, gardée
   await expect(side.locator('.vp-cur input')).toHaveValue('Dataviz 2');
   // type différent pour la 2e
   await page.locator('.ve-tab[data-tab=viz]').click();
-  await page.locator('.ve-typecard .pp-card-h').click();
+  await page.locator('.ve-typecard .pp-card-h b').click();
   await page.locator('.ve-typeopt', { hasText: /^Line/ }).first().click();
   await side.locator('.vp-acts button[aria-label="Duplicate the dataviz"]').click();
   await expect(side.locator('.vp-list li')).toHaveCount(3);

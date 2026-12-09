@@ -57,7 +57,7 @@ test('cartes de l’éditeur de dataviz : toutes ont leur « ? », pour chaque t
   if (!(await open.count())) await page.locator('#props .pp-chev').first().click();
   await open.click();
   await page.locator('.ve-tab[data-tab=viz]').click();
-  const typeHead = page.locator('.ve-typecard .pp-card-h');
+  const typeHead = page.locator('.ve-typecard .pp-card-h b');
   await typeHead.click();
   const n = await page.locator('.ve-typeopt').count();
   expect(n).toBeGreaterThan(10);

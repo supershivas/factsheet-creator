@@ -15,7 +15,7 @@ test('anneau : poignée du coude d’un libellé, réglage de ce seul trait', as
   if (!(await open.count())) await page.locator('#props .pp-chev').first().click();
   await open.click();
   await page.locator('.ve-tab[data-tab=viz]').click();
-  await page.locator('.ve-typecard .pp-card-h').click();
+  await page.locator('.ve-typecard .pp-card-h b').click();
   await page
     .locator('.ve-typeopt', { hasText: /^Donut/ })
     .first()

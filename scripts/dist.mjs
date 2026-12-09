@@ -14,7 +14,7 @@ const FILES = [
   'favicon.svg', 'favicon.ico', 'apple-touch-icon.png', 'favicon-labo.svg', 'favicon-labo-32.png', 'favicon-atelier.svg', 'favicon-atelier-32.png',
   ...Object.keys(BUNDLES),
 ];
-const DIRS = ['css', 'js', 'fonts', 'icc', 'assets', 'projects']; // projects/ : absent tant que l'Atelier n'a rien publié
+const DIRS = ['css', 'js', 'fonts', /* fonts/ : polices du document, polices de l'interface (ui/) et webfont Tabler (tabler/) */ 'icc', 'assets', 'projects']; // projects/ : absent tant que l'Atelier n'a rien publié
 const SKIP = /(^|\/)(\.[^/]*|README\.md)$/; // .keep, .DS_Store, notes de rangement
 
 rmSync(out, { recursive: true, force: true });

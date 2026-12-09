@@ -39,7 +39,7 @@ test('éditeur : pas de champ « Puces », une option décochée masque son cham
   expect(all).toContain('Title');
   expect(all).toContain('Label'); // étiquette : cochée par défaut pour cette largeur
   /* accordéon : « Éléments de la carte » ouverte, « Contenu » se replie ; on y revient pour lire les champs */
-  const openCard = (name) => props.locator('.pp-card-h', { hasText: name }).click();
+  const openCard = (name) => props.locator('.pp-card-h', { hasText: name }).locator('b').click();
   const part = (name) => props.locator('.pp-switchrow', { hasText: new RegExp(`^${name}`) }).locator('[role=switch]');
   await openCard('Card elements');
   await expect(part('Label')).toHaveAttribute('aria-checked', 'true');
@@ -203,7 +203,7 @@ test('chiffre clé : choisir une icône débloque aussitôt « Dans une pastille
   await page.locator(COL('col:0:1:0')).click({ position: { x: 12, y: 12 } });
   await setType(page, 'Key figure');
   await expect.poll(async () => (await colOf(page, 0, 1, 0)).type).toBe('figure');
-  await page.locator('#props .pp-card-h', { hasText: 'Icon' }).click();
+  await page.locator('#props .pp-card-h', { hasText: 'Icon' }).locator('b').click();
   const circle = page.locator('#props [role=radio]', { hasText: 'In a circle' });
   await expect(circle.locator('xpath=ancestor::div[contains(@class,"f-dep")]')).toHaveClass(/dep-off/);
   await page.locator('#props .pp-body .f').first().locator('button').first().click();

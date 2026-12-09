@@ -25,21 +25,9 @@ import { renderFigure } from './figure.js';
 import { renderCard } from './card.js';
 import { renderTable, layoutTable } from './table/render.js';
 
+import { h } from '../js/dom.js';
 export const ico = (name) => h('i', { class: 'ti ti-' + name });
-export function h(tag, props = {}, ...kids) {
-  const e = document.createElement(tag);
-  for (const [k, v] of Object.entries(props)) {
-    if (v == null || v === false) continue;
-    if (k === 'class') e.className = v;
-    else if (k === 'style' && typeof v === 'object') Object.assign(e.style, v);
-    else if (k.startsWith('on')) e.addEventListener(k.slice(2), v);
-    else if (k === 'dataset') Object.assign(e.dataset, v);
-    else if (k in e && k !== 'list') e[k] = v;
-    else e.setAttribute(k, v);
-  }
-  for (const k of kids.flat()) if (k != null && k !== false) e.append(k);
-  return e;
-}
+export { h };
 
 const esc = (t) => t.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 /** balisage en ligne → HTML, avec la typographie automatique du rendu (env.rc) */

@@ -1,13 +1,7 @@
 /* Modales de la coque (remplacent alert / confirm / prompt du navigateur) : alertModal, confirmModal, promptModal.
    Natives (<dialog>) : focus piégé, Échap et clic sur le fond = annuler. Styles : css/shell.css (.modal).
    Les textes sont passés déjà traduits ; `ok` et `cancel` valent « OK » et « Annuler » par défaut. */
-
-const el = (tag, props = {}, ...kids) => {
-  const e = document.createElement(tag);
-  Object.assign(e, props);
-  e.append(...kids.filter(Boolean));
-  return e;
-};
+import { h as el } from './dom.js';
 
 /* Ouvre une modale et rend la valeur choisie. `fields` : contenu ajouté sous le message ; `read` : valeur rendue à la validation. */
 function open({ message, title, icon, ok = 'OK', cancel, danger, fields, read }) {

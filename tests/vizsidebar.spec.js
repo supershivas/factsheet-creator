@@ -19,7 +19,7 @@ async function openEditor(page) {
   await page.locator('.ve-tab[data-tab=viz]').click();
 }
 async function pickType(page, label) {
-  await page.locator('.ve-typecard .pp-card-h').click();
+  await page.locator('.ve-typecard .pp-card-h b').click();
   await page.locator('.ve-typeopt', { hasText: label }).first().click();
 }
 /** libellé (traduit) → valeur affichée, pour toutes les listes du panneau (liste, segmenté ou curseur à crans ; cartes toutes ouvertes par la recherche) */

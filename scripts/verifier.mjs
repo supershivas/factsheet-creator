@@ -11,7 +11,8 @@ const must = (ok, msg) => ok || errors.push(msg);
 // 1. Les fichiers cités dans la Structure de CLAUDE.md existent.
 for (const p of [
   'index.html', 'labo.html', 'atelier.html', 'version.json', 'CHANGELOG.md', 'design-tokens.json',
-  'js/shell.js', 'js/dialog.js', 'js/app-update.js', 'css/tokens.css', 'css/shell.css', 'css/mobile.css',
+  'js/shell.js', 'js/dom.js', 'js/dialog.js', 'js/app-update.js', 'css/tokens.css', 'css/shell.css', 'css/mobile.css',
+  'css/ui-fonts.css', 'css/tabler-icons.css', 'fonts/tabler/tabler-icons.woff2',
   'favicon.svg', 'favicon.ico', 'apple-touch-icon.png', 'icc/ISOcoated_v2_300_eci.icc',
   'assets/index.json', 'assets/README.md', 'scripts/assets-manifest.mjs', 'scripts/build.mjs', 'scripts/dist.mjs', 'scripts/csp.mjs',
 ]) must(existsSync(p), `fichier manquant : ${p}`);
@@ -36,6 +37,8 @@ for (const p of ['index.html', 'labo.html', 'atelier.html']) {
   for (const m of read(p).matchAll(/https:\/\/(?:cdn\.jsdelivr\.net\/npm|unpkg\.com)\/((?:@[^/@"']+\/)?[^/@"']+)(@[^/"']*)?/g)) {
     must(/^@\d+\.\d+\.\d+$/.test(m[2] || ''), `${p} : version flottante pour ${m[1]}${m[2] || ''}`);
   }
+  // polices et icônes hébergées dans le dépôt : aucune feuille de style ni police distante
+  for (const m of read(p).matchAll(/<link[^>]*rel="stylesheet"[^>]*href="(https?:[^"]+)"/g)) must(false, `${p} : feuille de style distante (${m[1]}), à héberger dans le dépôt`);
 }
 
 // 5. Bundles construits au déploiement : ignorés par git.

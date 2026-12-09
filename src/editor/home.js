@@ -8,7 +8,8 @@ import { isReadOnly, blocked } from '../writer.js';
 import { storageInfo, FULL_RATIO } from '../persist.js';
 import { openVizProject, listVizProjects, deleteVizProject, duplicateVizProject, restoreVizProject, migrateProject } from '../vizsolo.js';
 import { renderItem, itemColClass, itemTextType, layoutItems } from '../projitem.js';
-import { t, getLang } from '../i18n.js';
+import { t } from '../i18n.js';
+import { formatDate } from '../dates.js';
 import { confirmBox } from '../dialogs.js';
 
 /* ---------- Écran d'accueil : les projets gardés dans ce navigateur, en grille ----------
@@ -68,14 +69,7 @@ export function createHome({ ctx, ws, project }) {
     memTimes = {}, // dates du rappel gardées en mémoire quand la fenêtre est en lecture seule
     quota = null; // espace de stockage utilisé (persist.js), lu à l'ouverture : avertissement au-delà de FULL_RATIO
 
-  const when = (at) =>
-    new Date(at).toLocaleString(getLang() === 'fr' ? 'fr-FR' : 'en-GB', {
-      day: 'numeric',
-      month: 'short',
-      year: 'numeric',
-      hour: '2-digit',
-      minute: '2-digit',
-    });
+  const when = (at) => formatDate(at);
 
   const timeOf = (key) => Math.max(readTime(key), memTimes[key] || 0);
   const stamp = (key) => {
@@ -88,8 +82,7 @@ export function createHome({ ctx, ws, project }) {
       /* voulu : préférence non gardée (stockage plein ou refusé), le rappel reste valable pour cette session */
     }
   };
-  const day = (at) =>
-    new Date(at).toLocaleDateString(getLang() === 'fr' ? 'fr-FR' : 'en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
+  const day = (at) => formatDate(at, { time: false });
   /* export complet des réglages (la coque, js/shell.js) : la date du dernier export est notée à l'événement `fs-exported` */
   const downloadAll = async () => {
     const shell = window.FS_SHELL;

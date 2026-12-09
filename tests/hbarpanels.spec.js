@@ -12,7 +12,7 @@ test('barres horizontales en panneaux : en-têtes, pistes, barres, valeurs, file
   if (!(await open.count())) await page.locator('#props .pp-chev').first().click();
   await open.click();
   await page.locator('.ve-tab[data-tab=viz]').click();
-  await page.locator('.ve-typecard .pp-card-h').click();
+  await page.locator('.ve-typecard .pp-card-h b').click();
   await page
     .locator('.ve-typeopt', { hasText: /^Horizontal bars/ })
     .first()
@@ -65,7 +65,7 @@ test('barres empilées : valeur de chaque segment', async ({ page }) => {
   if (!(await open.count())) await page.locator('#props .pp-chev').first().click();
   await open.click();
   await page.locator('.ve-tab[data-tab=viz]').click();
-  await page.locator('.ve-typecard .pp-card-h').click();
+  await page.locator('.ve-typecard .pp-card-h b').click();
   await page
     .locator('.ve-typeopt', { hasText: /^Horizontal bars/ })
     .first()

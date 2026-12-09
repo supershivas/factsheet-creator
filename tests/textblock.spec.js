@@ -11,7 +11,7 @@ test('bloc de texte : interlignage (pt) et interlettrage (‰) depuis la carte P
   if (!(await page.locator('#colTextLh').isVisible()))
     await page
       .locator('#props .pp-card', { hasText: /Font and size/ })
-      .locator('.pp-card-h')
+      .locator('.pp-card-h b')
       .click();
   /* Auto → 18 pt */
   await page.locator('#props .pp-auto [role=switch]').first().click();
