@@ -8,6 +8,8 @@ import { bleedSides } from './bleed.js';
 import { frameLayout } from './frame.js';
 import { layoutTable } from './table/render.js';
 import { loadFonts } from './viz/util.js';
+import { XML_BAD } from './xml.js';
+export { XML_BAD };
 
 const linkHref = (name) => {
   const l = [...document.querySelectorAll('link[rel=stylesheet]')].find((x) => x.href.split('?')[0].endsWith(name));
@@ -69,7 +71,6 @@ async function inlineImages(root) {
 }
 
 /* Caractères interdits en XML 1.0 (contrôles, tabulation verticale…, souvent collés depuis InDesign, Illustrator ou un PDF) : une seule suffit à rendre l'image SVG illisible */
-export const XML_BAD = /[\u0000-\u0008\u000B\u000C\u000E-\u001F\uFFFE\uFFFF]/g;
 const pageSvg = (vars, css, body, w = PAGE.w, hh = PAGE.h) =>
   `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${hh}"><foreignObject width="100%" height="100%">` +
   `<div xmlns="http://www.w3.org/1999/xhtml" style="${vars}"><style>${css.replace(/&/g, '&amp;').replace(/</g, '&lt;')}</style>${body.replace(XML_BAD, ' ')}</div></foreignObject></svg>`;

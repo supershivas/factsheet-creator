@@ -7,7 +7,7 @@ import { PAGE } from './tokens.js';
 import { BLEED_MM } from './export.js';
 import { t } from './i18n.js';
 import { alertBox, confirmBox } from './dialogs.js';
-import { PRINT_DPI, MIN_DPI, readFileImage, shrink } from './imgimport.js';
+import { PRINT_DPI, MIN_DPI, readFileImage, shrink, acceptFor, formatOf, refusal } from './imgimport.js';
 import { quiet } from '../js/errlog.js';
 
 const PX_MM = 25.4 / 96; // 1 px CSS = 0,2646 mm
@@ -41,14 +41,17 @@ export function pickHeaderBg(H) {
   return new Promise((resolve) => {
     const inp = document.createElement('input');
     inp.type = 'file';
-    inp.accept = 'image/png,image/jpeg,image/webp';
+    inp.accept = acceptFor(false); // photo : pas de SVG (définition contrôlée, fond perdu)
     inp.addEventListener('change', async () => {
       const f = inp.files[0];
       if (!f) return resolve(false);
+      if (formatOf(f) !== 'raster') {
+        await alertBox(refusal(f, false));
+        return resolve(false);
+      }
       let im;
       try {
         ({ im } = await readFileImage(f));
-        if (!im) throw new Error('SVG refusé en image de fond');
       } catch (e) {
         quiet(e, `image de fond du header (${f.name})`);
         await alertBox(t('Image illisible.'));

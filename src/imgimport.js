@@ -1,18 +1,56 @@
 /* Import d'image commun (colonne image, image de carte, logos, images du header) et contrôle de la définition pour l'impression.
    À l'import, l'image est réduite à ce qu'il faut pour 300 ppp si sa place (proportions gardées) occupait toute la largeur : largeur utile
-   de la page (marges déduites) pour le corps, page entière (marges comprises) pour le header ; jamais agrandie (`reduceFor`). Un SVG est gardé tel quel (vectoriel, sans définition).
+   de la page (marges déduites) pour le corps, page entière (marges comprises) pour le header ; jamais agrandie (`reduceFor`). Un SVG est nettoyé (`cleanSvgImage`, svgimage.js) puis gardé en vectoriel, sans définition.
+   Formats acceptés : PNG, JPEG, WebP, GIF, AVIF et SVG (`ACCEPT`, `formatOf`) ; un autre fichier (HEIC d'iPhone, TIFF, PDF…) est refusé
+   avec un message qui dit quoi faire. Les messages sont affichés ici : l'appelant n'a qu'à enregistrer `src` quand il y en a une.
    Avant l'import, une image qui serait floue (sous 150 ppp) à la place visée demande confirmation ; ensuite, l'aperçu signale toute image
    sous 300 ppp à sa taille réelle (`imageWarnings`), pour qu'une colonne élargie ou un changement de mode ne passe pas inaperçu.
    L'image de fond du header garde son propre contrôle (`headerbg.js`, fond perdu compris), avec les mêmes seuils. */
 import { PAGE } from './tokens.js';
 import { t } from './i18n.js';
-import { confirmBox } from './dialogs.js';
+import { alertBox, confirmBox } from './dialogs.js';
+import { cleanSvgImage, svgDataUrl, SVG_MAX } from './svgimage.js';
 import { quiet } from '../js/errlog.js';
 
 export const PRINT_DPI = 300;
 export const MIN_DPI = 150;
 /** Largeur visée par l'import (px CSS) : corps = largeur utile, header = page entière */
 export const FULL_W = { body: PAGE.w - 2 * PAGE.margin, header: PAGE.w };
+
+/* ----- formats ----- */
+const RASTER = { png: 'image/png', jpeg: 'image/jpeg', jpg: 'image/jpeg', webp: 'image/webp', gif: 'image/gif', avif: 'image/avif' };
+/** Valeur `accept` des champs de fichier : formats que le navigateur sait lire (sans `svg`, pour l'image de fond) */
+export const acceptFor = (svg = true) =>
+  [
+    ...new Set(Object.values(RASTER)),
+    ...(svg ? ['image/svg+xml'] : []),
+    ...Object.keys(RASTER).map((x) => '.' + x),
+    ...(svg ? ['.svg'] : []),
+  ].join(',');
+export const ACCEPT = acceptFor(true);
+const extOf = (name = '') => (/\.([a-z0-9]+)$/i.exec(name) || [])[1]?.toLowerCase() || '';
+/** 'svg' | 'raster' | null (refusé), d'après le type du fichier ou, à défaut, son extension */
+export function formatOf(file) {
+  const type = (file.type || '').toLowerCase(),
+    ext = extOf(file.name);
+  if (type === 'image/svg+xml' || (!type && ext === 'svg')) return 'svg';
+  if (Object.values(RASTER).includes(type) || (!type && RASTER[ext])) return 'raster';
+  return null;
+}
+/** Message d'un fichier refusé : le format reconnu et quoi faire */
+export function refusal(file, svg = true) {
+  const ext = extOf(file.name),
+    type = (file.type || '').toLowerCase(),
+    fmt = (ext || type.replace(/^.*\//, '') || '?').toUpperCase(),
+    lines = [`${t('Format non pris en charge')} (${fmt}).`];
+  if (/^(heic|heif)$/.test(ext) || /hei[cf]/.test(type))
+    lines.push(t('Photo d’iPhone (HEIC) : exportez-la en JPEG (Photos › Exporter, ou Aperçu › Exporter), puis importez le JPEG.'));
+  else if (/^(pdf|ai|eps)$/.test(ext) || /pdf|postscript|illustrator/.test(type))
+    lines.push(t('Fichier vectoriel : enregistrez-le en SVG (ou en PNG), puis importez-le.'));
+  else if (/^(tif|tiff|psd|bmp)$/.test(ext)) lines.push(t('Enregistrez l’image en PNG ou en JPEG, puis importez-la.'));
+  lines.push(t(svg ? 'Formats acceptés : PNG, JPEG, WebP, GIF, AVIF et SVG.' : 'Formats acceptés : PNG, JPEG, WebP, GIF et AVIF.'));
+  return lines.join('\n');
+}
 
 const isSvg = (src, type = '') => /svg/i.test(type) || /^data:image\/svg\+xml/i.test(src) || /\.svg(\?|#|$)/i.test(src);
 
@@ -22,7 +60,7 @@ export function readFileImage(file) {
     const fr = new FileReader();
     fr.onerror = () => rej(fr.error || new Error('lecture du fichier'));
     fr.onload = () => {
-      if (isSvg('', file.type)) return res({ url: fr.result, im: null });
+      if (formatOf(file) === 'svg') return res({ url: fr.result, im: null });
       const im = new Image();
       im.onerror = () => rej(new Error(`image non décodée (${file.type || 'type inconnu'})`));
       im.onload = () => res({ url: fr.result, im });
@@ -42,7 +80,7 @@ export function shrink(im, type, k) {
   const g = c.getContext('2d');
   g.imageSmoothingQuality = 'high';
   g.drawImage(im, 0, 0, c.width, c.height);
-  return /png|gif|webp/.test(type) ? c.toDataURL('image/png') : c.toDataURL('image/jpeg', 0.9);
+  return /png|gif|webp|avif/.test(type) ? c.toDataURL('image/png') : c.toDataURL('image/jpeg', 0.9);
 }
 
 /* ----- définition d'une image affichée ----- */
@@ -113,17 +151,24 @@ export function qualityText(d, dpi) {
 }
 
 /* ----- import ----- */
-/** Lit, contrôle et réduit un fichier : { src } (data URL à enregistrer), { error } (illisible, journalisé) ou { cancel } (refusé).
+/** Lit, contrôle et réduit un fichier : { src } (data URL à enregistrer) ou {} (format refusé, fichier illisible, import annulé :
+    le message est déjà affiché).
     `scope` : 'body' | 'header' (largeur visée) ; `box()` : place visée { w, h, fit } en px CSS, pour prévenir d'une image floue */
 export async function importImage(file, { scope = 'body', box = null } = {}) {
+  const fmt = formatOf(file);
+  if (!fmt) {
+    await alertBox(refusal(file));
+    return {};
+  }
+  if (fmt === 'svg') return importSvg(file);
   let r;
   try {
     r = await readFileImage(file);
   } catch (e) {
     quiet(e, `import d’image (${file.name})`);
-    return { error: true };
+    await alertBox(t('Image illisible.'));
+    return {};
   }
-  if (!r.im) return { src: r.url };
   const iw = r.im.naturalWidth,
     ih = r.im.naturalHeight,
     b = box && box(),
@@ -136,7 +181,7 @@ export async function importImage(file, { scope = 'body', box = null } = {}) {
       t('En dessous de 150 ppp, l’image sera floue, même à l’écran.'),
       `${t('Pour l’impression (300 ppp), il faut au moins')} ${need(iw)} × ${need(ih)} px.`,
     ].join('\n');
-    if (!(await confirmBox(msg, { ok: t('Utiliser quand même') }))) return { cancel: true };
+    if (!(await confirmBox(msg, { ok: t('Utiliser quand même') }))) return {};
   }
   const src = shrink(r.im, file.type, reduceFor(iw, ih, FULL_W[scope] || FULL_W.body, b));
   const out = new Image();
@@ -146,6 +191,26 @@ export async function importImage(file, { scope = 'body', box = null } = {}) {
   });
   if (out.naturalWidth) remember(src, { w: out.naturalWidth, h: out.naturalHeight });
   return { src };
+}
+
+/** SVG : nettoyé (ni script ni ressource externe, taille tirée du viewBox), gardé en vectoriel */
+async function importSvg(file) {
+  if (file.size > SVG_MAX) {
+    await alertBox(t('SVG trop lourd (plus de 2 Mo) : simplifiez-le ou enregistrez-le en PNG.'));
+    return {};
+  }
+  let r = null;
+  try {
+    r = cleanSvgImage(await file.text());
+    if (!r) throw new Error('SVG illisible (pas de racine <svg> ou XML invalide)');
+  } catch (e) {
+    quiet(e, `import d’un SVG (${file.name})`);
+  }
+  if (!r) {
+    await alertBox(t('Image illisible.'));
+    return {};
+  }
+  return { src: svgDataUrl(r.text) };
 }
 
 /** Place occupée par l'élément sélectionné dans l'aperçu (image ou emplacement vide), pour `importImage({ box })` */

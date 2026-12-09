@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.12.1 — 2026-12-09
+- Import d’image : formats acceptés annoncés (PNG, JPEG, WebP, GIF, AVIF, SVG) ; une photo d’iPhone (HEIC) ou un PDF est refusé avec la marche à suivre
+- Les images SVG sont nettoyées à l’import et à l’ouverture d’un document (aucun script, aucune ressource externe), et gardent leur taille
+- Export PDF : un logo SVG qui contient une image n’en perd plus une partie
+
 ## 1.12.0 — 2026-12-09
 - Images importées réduites juste à ce qu’il faut pour une impression nette en pleine largeur (300 ppp), sans perdre de définition
 - Une image trop petite pour sa place demande confirmation, et l’aperçu signale toute image sous 300 ppp (avec « Aller à l’image »)

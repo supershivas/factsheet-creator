@@ -90,7 +90,9 @@ export async function buildPdf(doc, mode = 'net', opts = {}) {
           const text = await (await fetch(src)).text();
           const sv = new DOMParser().parseFromString(text, 'image/svg+xml').documentElement;
           if (!sv || sv.localName !== 'svg' || sv.querySelector('parsererror')) return;
-          cleanSvgTree(sv);
+          /* images incorporées gardées : un SVG qui en contient n'est pas vectorisable (svgVector) et sort en image entière,
+             au lieu d'être tracé sans elles */
+          cleanSvgTree(sv, { keepDataImages: true });
           if (svgVector(sv)) svgVec.set(im, sv);
         } catch (e) {
           /* illisible : image */

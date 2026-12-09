@@ -6,8 +6,8 @@ import { toneKeys } from '../tokens.js';
 import { LOGO_VARIANTS, DEFAULT_LOGOS, DEFAULT_IMAGE_ID, newHeaderImage, useLogoFamily, useHeaderImage, HEADER_TEXT_Y } from '../state.js';
 import { withAssets, logoFamilies } from '../assetlib.js';
 import { assetBrowser } from './assetgrid.js';
-import { importImage } from '../imgimport.js';
-import { alertBox, confirmBox, promptBox } from '../dialogs.js';
+import { importImage, ACCEPT } from '../imgimport.js';
+import { confirmBox, promptBox } from '../dialogs.js';
 import { rangeControl, resetButton } from '../controls.js';
 import { pickHeaderBg, qualityText, analyzeHeaderImage, needPx } from '../headerbg.js';
 import { openCard } from './kit.js';
@@ -96,7 +96,7 @@ function logoBody(k, H, assets) {
   );
   const inp = h('input', {
     type: 'file',
-    accept: 'image/*',
+    accept: ACCEPT,
     hidden: true,
     onchange: async () => {
       const f = inp.files[0];
@@ -104,7 +104,6 @@ function logoBody(k, H, assets) {
       if (!f) return;
       /* place du logo : 138 × 42 px, image entière (doc.css `.hd-logo`) */
       const r = await importImage(f, { scope: 'header', box: () => ({ w: 138, h: 42, fit: 'contain' }) });
-      if (r.error) return alertBox(t('Image illisible.'));
       if (!r.src) return;
       H.logos[v] = r.src;
       ctx.restructure();
@@ -150,7 +149,6 @@ function imageLibrary(k, H) {
     if (!f) return;
     /* place de l'image : 132 px de haut, 144 px de large au plus, image entière (doc.css `.hd-img`) */
     const r = await importImage(f, { scope: 'header', box: () => ({ w: 144, h: 132, fit: 'contain' }) });
-    if (r.error) return alertBox(t('Image illisible.'));
     if (!r.src) return;
     e.img.src = r.src;
     H.imageId = e.img.id;
@@ -170,7 +168,7 @@ function imageLibrary(k, H) {
     ctx.restructure();
   };
   const tile = (img) => {
-    const inp = h('input', { type: 'file', accept: 'image/*', hidden: true });
+    const inp = h('input', { type: 'file', accept: ACCEPT, hidden: true });
     inp.addEventListener('change', pick({ input: inp, img }));
     return h(
       'div',

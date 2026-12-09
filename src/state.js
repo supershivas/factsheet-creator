@@ -9,6 +9,7 @@ import { t } from './i18n.js';
 import { SPACE_LOCALE } from './numfmt.js';
 import { FIGURE_DEFAULTS } from './figure.js';
 import { newTable, repairTable, remapTableColors } from './table/model.js';
+import { cleanSvgSrc } from './svgimage.js';
 
 export const SCHEMA = 1;
 let _id = 0;
@@ -337,8 +338,8 @@ export function migrate(j) {
         if (k.type === 'card' && !k.card) k.card = newCard();
         if (k.card) dropCardBullets(k.card);
         if (k.type === 'table') k.table = repairTable(k.table);
-        if (k.src && !safeImgSrc(k.src)) k.src = null;
-        if (k.card && k.card.src && !safeImgSrc(k.card.src)) k.card.src = null;
+        if (k.src) k.src = imgSrc(k.src);
+        if (k.card && k.card.src) k.card.src = imgSrc(k.card.src);
         if (k.src) k.src = upgradeAsset(k.src);
         if (k.card && k.card.src) k.card.src = upgradeAsset(k.card.src);
         if (k.type === 'viz') k.viz = migrateViz(k.viz);
@@ -421,6 +422,8 @@ export const safeImgSrc = (v) => {
   const w = v.replace(/[\u0000-\u0020]/g, ''); // le navigateur ignore espaces, tabulations et retours en début d'adresse ou dans le schéma
   return !(/^[a-z][a-z0-9+.-]*:/i.test(w) || /^[\\/]{2}/.test(w));
 };
+/** Source d'image gardée à la lecture d'un document : refusée par `safeImgSrc` → null ; SVG nettoyé (`cleanSvgSrc`, null s'il est illisible) */
+const imgSrc = (v) => (safeImgSrc(v) ? cleanSvgSrc(v) : null);
 /** Anciens fichiers : une seule image (`image`) et un seul logo (`logo`) → bibliothèque d'images et 4 versions du logo */
 function migrateHeader(H, src) {
   if (safeImgSrc(src.image) && !Array.isArray(src.images)) {
@@ -438,7 +441,15 @@ function migrateHeader(H, src) {
   // les logos « défaut » et « mono » avaient été publiés à l'envers : on remet les bons fichiers
   if (cur.default === def.mono) cur.default = def.default;
   if (cur.mono === def.default) cur.mono = def.mono;
-  H.logos = Object.assign({}, def, Object.fromEntries(Object.entries(cur).filter(([, v]) => v && safeImgSrc(v))));
+  H.logos = Object.assign(
+    {},
+    def,
+    Object.fromEntries(
+      Object.entries(cur)
+        .map(([k, v]) => [k, v && imgSrc(v)])
+        .filter(([, v]) => v),
+    ),
+  );
   if (!LOGO_VARIANTS[H.logoVariant]) H.logoVariant = 'default';
   /* décalage vertical du texte dans le header (px, `HEADER_TEXT_Y`) : nombre borné, absent = 0 */
   if (H.textY != null) {
@@ -447,14 +458,16 @@ function migrateHeader(H, src) {
     else delete H.textY;
   }
   H.images = (H.images || [])
-    .filter((i) => i && typeof i === 'object' && i.src && safeImgSrc(i.src) && i.id !== DEFAULT_IMAGE_ID)
+    .filter((i) => i && typeof i === 'object' && i.src && i.id !== DEFAULT_IMAGE_ID)
+    .map((i) => ({ ...i, src: imgSrc(i.src) }))
+    .filter((i) => i.src)
     .map((i, k) => ({ id: i.id || uid('img'), name: i.name || `${t('Image')} ${k + 1}`, src: upgradeAsset(i.src) }));
   H.images.unshift(defaultHeaderImage()); // l'image par défaut reste toujours la première
   if (!H.images.some((i) => i.id === H.imageId)) H.imageId = H.images[0].id;
   /* image de fond (headerbg.js) : seulement une image sûre (`safeImgSrc`), dimensions en nombres ; cadrage vertical 0–100 % */
   const bi = H.bgImage;
-  if (bi && typeof bi === 'object' && bi.src && safeImgSrc(bi.src))
-    H.bgImage = { src: upgradeAsset(bi.src), name: String(bi.name || ''), w: Math.max(0, +bi.w || 0), h: Math.max(0, +bi.h || 0) };
+  const bsrc = bi && typeof bi === 'object' && bi.src ? imgSrc(bi.src) : null;
+  if (bsrc) H.bgImage = { src: upgradeAsset(bsrc), name: String(bi.name || ''), w: Math.max(0, +bi.w || 0), h: Math.max(0, +bi.h || 0) };
   else delete H.bgImage;
   if (!H.bgImage) delete H.bgImageOn;
   if (H.bgPos != null) {

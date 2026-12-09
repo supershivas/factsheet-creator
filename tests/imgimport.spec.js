@@ -115,3 +115,116 @@ test('une image trop petite demande confirmation, puis l’aperçu la signale', 
   await expect(page.locator('#props .img-quality')).toBeVisible();
   expect(errors).toEqual([]);
 });
+
+/* ----- lot 2 : formats acceptés, SVG nettoyés ----- */
+const EVIL_SVG =
+  '<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 120 60" onload="alert(1)">' +
+  '<script>alert(2)</script><rect width="120" height="60" fill="#36a" onclick="alert(3)"/>' +
+  '<image href="https://evil.test/pixel.png" width="1" height="1"/>' +
+  '<image xlink:href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==" width="10" height="10"/>' +
+  '<a href="javascript:alert(4)"><circle cx="30" cy="30" r="10"/></a></svg>';
+
+test('formats : HEIC, PDF, TIFF refusés avec un conseil ; type absent lu à l’extension', async ({ page }) => {
+  await page.goto('/tests/blank.html');
+  const r = await page.evaluate(() => {
+    const { formatOf, refusal, ACCEPT } = window.FSTEST.imgimport;
+    const f = (name, type = '') => new File(['x'], name, { type });
+    return {
+      png: formatOf(f('a.png', 'image/png')),
+      avif: formatOf(f('a.avif', 'image/avif')),
+      svgNoType: formatOf(f('logo.SVG')),
+      jpgNoType: formatOf(f('photo.jpeg')),
+      heic: formatOf(f('IMG_0001.HEIC', 'image/heic')),
+      tiff: formatOf(f('scan.tif', 'image/tiff')),
+      pdf: formatOf(f('logo.pdf', 'application/pdf')),
+      heicMsg: refusal(f('IMG_0001.HEIC', 'image/heic')),
+      pdfMsg: refusal(f('logo.pdf', 'application/pdf')),
+      accept: ACCEPT,
+    };
+  });
+  expect([r.png, r.avif, r.jpgNoType]).toEqual(['raster', 'raster', 'raster']);
+  expect(r.svgNoType).toBe('svg');
+  expect([r.heic, r.tiff, r.pdf]).toEqual([null, null, null]);
+  expect(r.heicMsg).toMatch(/\(HEIC\)/);
+  expect(r.heicMsg).toMatch(/JPEG/);
+  expect(r.pdfMsg).toMatch(/SVG/);
+  expect(r.accept).not.toMatch(/image\/\*/);
+  expect(r.accept).toMatch(/image\/svg\+xml/);
+});
+
+test('SVG nettoyé : ni script ni ressource externe, image incorporée gardée, taille tirée du viewBox, sans changer un SVG propre', async ({
+  page,
+}) => {
+  await page.goto('/tests/blank.html');
+  const r = await page.evaluate((evil) => {
+    const { cleanSvgSrc, svgText, svgDataUrl } = window.FSTEST.svgimage;
+    const { defaultDoc, migrate } = window.FSTEST;
+    const dirty = svgDataUrl(evil);
+    const once = cleanSvgSrc(dirty),
+      twice = cleanSvgSrc(once),
+      text = svgText(once);
+    /* à la lecture d'un document : colonne, logo, image du header */
+    const j = JSON.parse(JSON.stringify(defaultDoc()));
+    const col = j.sections[0].subs[0].cols[0];
+    col.type = 'image';
+    col.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(evil);
+    j.header.logos.mono = dirty;
+    j.header.images.push({ id: 'img-evil', name: 'evil', src: dirty }, { id: 'img-bad', name: 'bad', src: 'data:image/svg+xml,<oops' });
+    const d = migrate(j);
+    const all = [d.sections[0].subs[0].cols[0].src, d.header.logos.mono, ...d.header.images.map((i) => i.src)]
+      .filter((s) => /^data:image\/svg/.test(s))
+      .map(svgText)
+      .join('\n');
+    /* un SVG propre garde sa chaîne ; un SVG dont le seul défaut est un gestionnaire `on…` est bien réécrit */
+    const clean = svgDataUrl('<svg xmlns="http://www.w3.org/2000/svg" width="10" height="10"><rect width="10" height="10"/></svg>'),
+      onlyHandler = cleanSvgSrc(
+        svgDataUrl('<svg xmlns="http://www.w3.org/2000/svg" width="10" height="10" onload="alert(1)"><rect width="10" height="10"/></svg>'),
+      );
+    return {
+      text,
+      untouched: cleanSvgSrc(clean) === clean,
+      onlyHandler: svgText(onlyHandler),
+      stable: once === twice,
+      docEvil: /script|onload|onclick|evil\.test|javascript:/i.test(all),
+      kept: d.header.images.some((i) => i.id === 'img-evil'),
+      dropped: !d.header.images.some((i) => i.id === 'img-bad'),
+    };
+  }, EVIL_SVG);
+  expect(r.text).not.toMatch(/<script|onload|onclick|evil\.test|javascript:/i);
+  expect(r.text).toMatch(/data:image\/png;base64/); // image incorporée gardée
+  expect(r.text).toMatch(/width="120"/);
+  expect(r.text).toMatch(/height="60"/);
+  expect(r.stable).toBe(true);
+  expect(r.untouched).toBe(true);
+  expect(r.onlyHandler).not.toMatch(/onload/);
+  expect(r.docEvil).toBe(false);
+  expect(r.kept && r.dropped).toBe(true);
+});
+
+test('import : un SVG est nettoyé, une photo HEIC est refusée avec un conseil', async ({ page }) => {
+  const errors = watchErrors(page);
+  await fullWidthImage(page);
+  /* HEIC (type que Chrome ne lit pas) : message, rien ne change */
+  await page
+    .locator('#props input[type=file]')
+    .first()
+    .setInputFiles({ name: 'IMG_0001.HEIC', mimeType: 'image/heic', buffer: Buffer.from('not really heic') });
+  const dlg = page.locator('dialog.modal[open]');
+  await expect(dlg).toContainText('Unsupported format (HEIC)');
+  await expect(dlg).toContainText('export it as JPEG');
+  await dlg.getByRole('button', { name: 'OK' }).click();
+  expect(await storedSrc(page)).toBeNull();
+  /* SVG : gardé en vectoriel, nettoyé */
+  await page
+    .locator('#props input[type=file]')
+    .first()
+    .setInputFiles({ name: 'logo.svg', mimeType: 'image/svg+xml', buffer: Buffer.from(EVIL_SVG) });
+  await expect.poll(() => storedSrc(page)).toMatch(/^data:image\/svg\+xml;base64,/);
+  const text = await page.evaluate(
+    (s) => new TextDecoder().decode(Uint8Array.from(atob(s.split(',')[1]), (c) => c.charCodeAt(0))),
+    await storedSrc(page),
+  );
+  expect(text).not.toMatch(/<script|onload|evil\.test|javascript:/i);
+  await expect(page.locator('#stage .page:not(.ovf-clone) [data-sel="col:0:0:0"] img')).toHaveJSProperty('naturalWidth', 120);
+  expect(errors).toEqual([]);
+});

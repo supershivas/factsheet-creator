@@ -8,8 +8,7 @@ import { openPalette } from '../palette.js';
 import { cardEl } from '../cards.js';
 import { helpBtn } from '../help.js';
 import { paletteOptions, richEditor } from '../editor.js';
-import { importImage, boxInStage, dimsOf, pppOfEl, qualityText } from '../imgimport.js';
-import { alertBox } from '../dialogs.js';
+import { importImage, boxInStage, dimsOf, pppOfEl, qualityText, ACCEPT } from '../imgimport.js';
 
 const shut = new Set(); // cartes repliées (gardées d'une sélection à l'autre)
 export const search = { q: '', focus: false }; // recherche de réglage (gardée d'une sélection à l'autre)
@@ -178,14 +177,13 @@ export function createKit(root, ctx, doc, kind) {
     const sel = ctx.getSel();
     const inp = h('input', {
       type: 'file',
-      accept: 'image/*',
+      accept: ACCEPT,
       hidden: true,
       onchange: async () => {
         const f = inp.files[0];
         inp.value = '';
         if (!f) return;
         const r = await importImage(f, { scope, box: place ? () => boxInStage(ctx.stage, sel, place) : null });
-        if (r.error) return alertBox(t('Image illisible.'));
         if (!r.src) return;
         set(r.src);
         ctx.restructure();

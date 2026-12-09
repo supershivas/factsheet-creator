@@ -23,6 +23,7 @@ import {
 import { paletteOf, THEMES, DEFAULT_THEME, colorLabel } from '../tokens.js';
 import { convertDocNumbers } from '../table/tabular.js';
 import { cleanSvgTree } from '../viz/picto.js';
+import { cleanSvgSrc } from '../svgimage.js';
 import { columnWidth } from '../render.js';
 import { alertBox, chooseBox } from '../dialogs.js';
 import { t } from '../i18n.js';
@@ -193,12 +194,12 @@ export function readClip(input) {
       }
   };
   dropIcons(item);
-  /* toute autre image de l'élément (clé `src`) : data:image ou chemin du dépôt seulement */
+  /* toute autre image de l'élément (clé `src`) : data:image ou chemin du dépôt seulement, SVG nettoyé */
   const imgs = (o) => {
     if (Array.isArray(o)) o.forEach(imgs);
     else if (isObj(o))
       for (const k of Object.keys(o)) {
-        if (k === 'src' && o[k] != null && !safeImgSrc(o[k])) o[k] = null;
+        if (k === 'src' && o[k] != null) o[k] = safeImgSrc(o[k]) ? cleanSvgSrc(o[k]) : null;
         else imgs(o[k]);
       }
   };

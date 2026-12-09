@@ -19,9 +19,11 @@ import { inkOn, fmt as vizFmt, tickFmt as vizTickFmt } from '../src/viz/util.js'
 import { paletteOf } from '../src/tokens.js';
 import { applyLookText } from '../src/look.js';
 import * as imgimport from '../src/imgimport.js';
+import * as svgimage from '../src/svgimage.js';
 
 window.FSTEST = {
   imgimport,
+  svgimage,
   defaultDoc,
   migrate,
   safeImgSrc,

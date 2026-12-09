@@ -23,13 +23,18 @@ export const pictoChoices = (o, icons) => ({
   ...Object.fromEntries(Object.entries(ICONS).map(([k, v]) => [`icon:${k}`, `${t('Trait')} · ${t(v.label)}`])),
 });
 
+const SAFE_IMG = /^data:image\/(png|jpe?g|gif|webp);base64,/i;
 /* ---------- import d'un SVG : nettoyage (ni script, ni image distante) puis stockage du contenu ---------- */
 /** retire d'un arbre SVG tout ce qui exécute du code ou charge une ressource externe ; appelé à l'import ET à chaque rendu
-    (un document ouvert depuis un fichier ou publié par l'Atelier n'est pas passé par l'import) */
-export function cleanSvgTree(root) {
+    (un document ouvert depuis un fichier ou publié par l'Atelier n'est pas passé par l'import).
+    `keepDataImages` : garde les <image> incorporées (data:image/png|jpeg|gif|webp en base64), fréquentes dans un logo exporté
+    d'un logiciel de dessin ; un SVG utilisé comme image du document (src/svgimage.js), jamais une icône recolorée */
+export function cleanSvgTree(root, { keepDataImages = false } = {}) {
+  const hrefOf = (n) => n.getAttribute('href') || n.getAttribute('xlink:href') || '';
+  const keptImg = (n) => keepDataImages && n.localName === 'image' && SAFE_IMG.test(hrefOf(n).trim());
   root
     .querySelectorAll('script,foreignObject,iframe,object,embed,animate,animateTransform,animateMotion,set,image,audio,video')
-    .forEach((n) => n.remove());
+    .forEach((n) => keptImg(n) || n.remove());
   root.querySelectorAll('style').forEach((n) => {
     if (/@import|url\((?!\s*['"]?#)/i.test(n.textContent)) n.remove();
   });
@@ -37,13 +42,12 @@ export function cleanSvgTree(root) {
     [...n.attributes].forEach((a) => {
       const ln = a.name.toLowerCase();
       if (ln.startsWith('on')) n.removeAttribute(a.name);
-      else if ((ln === 'href' || ln.endsWith(':href')) && !a.value.startsWith('#')) n.removeAttribute(a.name);
+      else if ((ln === 'href' || ln.endsWith(':href')) && !a.value.startsWith('#') && !keptImg(n)) n.removeAttribute(a.name);
       else if (/url\((?!\s*['"]?#)/i.test(a.value) || /javascript:/i.test(a.value)) n.removeAttribute(a.name);
     }),
   );
   return root;
 }
-const SAFE_IMG = /^data:image\/(png|jpe?g|gif|webp);base64,/i;
 export function sanitizeSvg(text, name = 'icon') {
   if (text.length > 400000) throw new Error('trop lourd');
   const doc = new DOMParser().parseFromString(text, 'image/svg+xml'),
