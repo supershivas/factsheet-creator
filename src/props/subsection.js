@@ -95,6 +95,7 @@ export function subPanel(k, { si, bi, sec, sub }) {
       ['copy', t('Dupliquer'), struct(duplicate)],
       ['clipboard-copy', t('Copier'), () => ctx.clip.copy()],
       ['clipboard-plus', t('Coller'), () => ctx.clip.paste()],
+      ['file-import', t('Importer un élément (.json)…'), () => ctx.clip.pickFile(`sub:${si}:${bi}`)],
       ['trash', t('Supprimer'), () => ctx.remove(`sub:${si}:${bi}`), 'danger'],
     ],
   });

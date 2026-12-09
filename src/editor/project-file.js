@@ -33,7 +33,7 @@ export function createProjectFile(ctx, fileStem) {
       /* un élément exporté seul (carte Exporter, format JSON) : collé à la sélection du document ouvert, comme un copier-coller */
       if (isClipFile(j)) {
         if (!ctx.getDoc()) await alertBox(t('Ouvrez d’abord une factsheet pour y importer cet élément.'));
-        else await ctx.clip.pasteText(JSON.stringify(j));
+        else await ctx.clip.pasteText(JSON.stringify(j), { file: f.name });
         return;
       }
       if (!Array.isArray(j.sections)) throw 0;

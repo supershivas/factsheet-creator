@@ -4,7 +4,10 @@
    image du header (ajoutée à la bibliothèque et affichée). Glisser : la place survolée est cernée (`.img-drop`, contour de l'aperçu,
    hors export) ; ailleurs, le curseur dit que le dépôt est refusé, et un dépôt hors place l'explique. Coller : la place est l'élément
    sélectionné ; le copier-coller de structure (clip.js) passe la main ici quand le presse-papiers porte une image.
-   Un fichier lâché à côté de l'aperçu n'ouvre jamais l'image dans l'onglet (le document serait quitté). */
+   Un fichier lâché à côté de l'aperçu n'ouvre jamais l'image dans l'onglet (le document serait quitté).
+   Un fichier .json (élément exporté, carte Exporter) déposé sur l'aperçu : la colonne, sous-section ou section survolée est cernée
+   (`.el-drop`) ; au dépôt, `ctx.clip.importFile` place l'élément à ce niveau ou à celui de son parent (le contenu du fichier n'est
+   lisible qu'au dépôt), du côté visé par le pointeur (`point`). */
 import { t } from '../i18n.js';
 import { alertBox } from '../dialogs.js';
 import { importImage, boxInStage } from '../imgimport.js';
@@ -18,6 +21,10 @@ const PASTE_WHERE = 'Pour coller une image, sélectionnez d’abord une colonne 
 /** Fichiers du glisser ou du presse-papiers */
 const hasFiles = (dt) => !!dt && [...(dt.types || [])].includes('Files');
 const firstFile = (dt) => (dt && dt.files && dt.files[0]) || null;
+const isJsonType = (type) => type === 'application/json';
+/** Le glisser porte-t-il un .json ? (pendant le survol, le navigateur ne donne que le type, pas le nom) */
+const dragsJson = (dt) => !!dt && [...(dt.items || [])].some((i) => i.kind === 'file' && isJsonType(i.type));
+const jsonFile = (dt) => (dt && dt.files ? [...dt.files].find((f) => isJsonType(f.type) || /\.json$/i.test(f.name)) : null) || null;
 const imageFile = (dt) => (dt && dt.files ? [...dt.files].find((f) => /^image\//.test(f.type)) : null) || null;
 
 export function createImageDrop(ctx, ws) {
@@ -79,17 +86,31 @@ export function createImageDrop(ctx, ws) {
     return true;
   }
 
+  /** Élément de la structure sous le pointeur (colonne, sous-section, section, header) : cible d'un .json déposé */
+  const structOfEl = (node) => {
+    const page = node && node.closest && node.closest('.page:not(.ovf-clone)');
+    return page ? node.closest('[data-sel^="col:"], [data-sel^="sub:"], [data-sel^="sec:"], [data-sel="header"]') : null;
+  };
+
   /* ----- glisser un fichier sur l'aperçu ----- */
-  let lit = null;
-  const light = (el) => {
-    if (lit === el) return;
-    if (lit) lit.classList.remove('img-drop');
+  let lit = null,
+    litCls = '';
+  const light = (el, cls = 'img-drop') => {
+    if (lit === el && litCls === cls) return;
+    if (lit) lit.classList.remove(litCls);
     lit = el;
-    if (lit) lit.classList.add('img-drop');
+    litCls = cls;
+    if (lit) lit.classList.add(cls);
   };
   stage.addEventListener('dragover', (e) => {
     if (!hasFiles(e.dataTransfer)) return;
     e.preventDefault(); // sinon le navigateur ouvrirait le fichier
+    if (dragsJson(e.dataTransfer)) {
+      const el = busy() ? null : structOfEl(e.target);
+      light(el, 'el-drop');
+      e.dataTransfer.dropEffect = el ? 'copy' : 'none';
+      return;
+    }
     const tg = busy() ? null : targetOfEl(e.target);
     light(tg ? tg.el : null);
     e.dataTransfer.dropEffect = tg ? 'copy' : 'none';
@@ -102,6 +123,13 @@ export function createImageDrop(ctx, ws) {
     e.preventDefault();
     light(null);
     if (busy()) return;
+    const json = jsonFile(e.dataTransfer);
+    if (json && ctx.clip) {
+      const el = structOfEl(e.target);
+      if (!el) return void alertBox(t('Déposez l’élément sur une section, une sous-section ou une colonne de l’aperçu.'));
+      await ctx.clip.importFile(json, { path: el.dataset.sel, point: { x: e.clientX, y: e.clientY } });
+      return;
+    }
     const tg = targetOfEl(e.target),
       file = firstFile(e.dataTransfer);
     if (!file) return;

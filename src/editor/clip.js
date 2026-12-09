@@ -14,6 +14,7 @@ import {
   addColor,
   canAddColor,
   placeCol,
+  newSub,
   isFreeCol,
   MAX_COLS,
   refreshAutoCards,
@@ -27,6 +28,8 @@ import { cleanSvgSrc } from '../svgimage.js';
 import { columnWidth, h } from '../render.js';
 import { alertBox, chooseBox } from '../dialogs.js';
 import { t } from '../i18n.js';
+import { blocked as writerBlocked } from '../writer.js';
+import { quiet } from '../../js/errlog.js';
 
 export const CLIP_APP = 'factsheet-creator';
 export const CLIP_SCHEMA = 1;
@@ -328,32 +331,100 @@ export function adoptClip(target, clip, { addColors = true } = {}) {
   return { item, report };
 }
 
-/** Où le clip se colle, d'après la sélection (règle souple) : { si, bi?, ci?, at } ou { error } (clé française) */
+/** Où le clip se colle, d'après la sélection, à n'importe quel niveau : { at: 'header' | 'sec' | 'sub' | 'col', si, bi?, ci? }
+    ou { error } (clé française). Un élément d'un autre niveau que la sélection ne la refuse pas : `placeChoices` remonte ou descend
+    (section sur une colonne → sa section ; colonne sur une section → nouvelle sous-section). */
 export function pasteTarget(doc, kind, path) {
   const q = String(path || '').split(':'),
-    si = +q[1],
-    bi = +q[2],
+    at = q[0],
+    none = { error: 'Sélectionnez d’abord l’endroit où coller (section, sous-section ou colonne).' };
+  if (at === 'header') return kind === 'section' && doc.sections.length ? { at, si: 0 } : none;
+  const si = +q[1],
     sec = doc.sections[si];
-  if (!path || q[0] === 'header' || !sec) return { error: 'Sélectionnez d’abord l’endroit où coller (section, sous-section ou colonne).' };
-  if (kind === 'section') return { si };
-  if (kind === 'sub') return q[0] === 'sec' ? { si, bi: sec.subs.length - 1, end: true } : { si, bi };
-  if (q[0] !== 'col')
-    return { error: 'Une colonne copiée se colle sur une colonne : sélectionnez la colonne à remplacer ou à côté de laquelle coller.' };
-  return { si, bi, ci: +q[3] };
+  if (!sec || !['sec', 'sub', 'col'].includes(at)) return none;
+  if (at === 'sec') return { at, si };
+  const bi = +q[2],
+    sub = sec.subs[bi];
+  if (!sub) return none;
+  if (at === 'sub') return { at, si, bi };
+  const ci = +q[3];
+  return sub.cols[ci] ? { at, si, bi, ci } : none;
 }
-/** Place l'élément adopté ; `mode` (colonne) : replace | insert | sub. Renvoie le chemin de l'élément collé. */
-export function placeClip(doc, kind, item, where, mode = 'replace') {
+/** Choix de placement possibles pour ce clip à cette cible : { options: [{ value, label }], value (par défaut) }.
+    `hint` ('before' | 'after') : côté visé par le pointeur (dépôt d'un fichier sur l'aperçu), choisi par défaut. */
+export function placeChoices(doc, kind, where, hint = null) {
+  const { at, si, bi, ci } = where,
+    sec = doc.sections[si],
+    opt = (value, label) => ({ value, label });
+  let options = [],
+    value = null;
+  if (kind === 'section') {
+    if (at === 'header') options = [opt('first', 'En haut du document, avant la première section')];
+    else {
+      options = [opt('after', 'Après cette section'), opt('before', 'Avant cette section'), opt('replace', 'Remplacer cette section')];
+      value = hint === 'before' ? 'before' : 'after';
+    }
+  } else if (kind === 'sub') {
+    if (at === 'sec') {
+      options = [opt('end', 'À la fin de cette section'), opt('start', 'Au début de cette section')];
+      value = hint === 'before' ? 'start' : 'end';
+    } else {
+      options = [
+        opt('after', 'Après cette sous-section'),
+        opt('before', 'Avant cette sous-section'),
+        opt('replace', 'Remplacer cette sous-section'),
+      ];
+      value = hint === 'before' ? 'before' : 'after';
+    }
+  } else if (at === 'sec') options = [opt('newsub-end', 'Dans une nouvelle sous-section, à la fin de cette section')];
+  else {
+    const sub = sec.subs[bi],
+      room = sub.cols.length < MAX_COLS;
+    if (at === 'sub')
+      options = [
+        room ? opt('append', 'Ajouter une colonne à la fin de cette sous-section (les colonnes deviennent égales)') : null,
+        opt('newsub', 'Dans une nouvelle sous-section, après celle-ci'),
+      ];
+    else if (isFreeCol(sub.cols[ci]))
+      options = [opt('replace', 'Remplacer la colonne sélectionnée')]; // colonne libre : remplacée
+    else {
+      options = [
+        room ? opt('insert', 'Insérer une colonne à droite (les colonnes deviennent égales)') : null,
+        room ? opt('insert-before', 'Insérer une colonne à gauche (les colonnes deviennent égales)') : null,
+        opt('replace', 'Remplacer la colonne sélectionnée'),
+        opt('sub', 'Coller dans une nouvelle sous-section, en dessous'),
+      ];
+      if (room && hint) value = hint === 'before' ? 'insert-before' : 'insert';
+    }
+  }
+  options = options.filter(Boolean);
+  return { options, value: value || options[0].value };
+}
+/** Place l'élément adopté à la cible (`pasteTarget`) selon le `mode` choisi (`placeChoices`). Renvoie le chemin de l'élément collé. */
+export function placeClip(doc, kind, item, where, mode) {
   const { si, bi, ci } = where,
     sec = doc.sections[si];
   if (kind === 'section') {
     item.page = sec.page;
-    doc.sections.splice(si + 1, 0, item);
-    return `sec:${si + 1}`;
+    const at = mode === 'first' || mode === 'before' ? si : si + 1;
+    if (mode === 'replace') doc.sections[si] = item;
+    else doc.sections.splice(mode === 'first' ? 0 : at, 0, item);
+    return `sec:${mode === 'replace' ? si : mode === 'first' ? 0 : at}`;
   }
   if (kind === 'sub') {
-    sec.subs.splice(where.end ? sec.subs.length : bi + 1, 0, item);
-    return `sub:${si}:${where.end ? sec.subs.length - 1 : bi + 1}`;
+    const at = { end: sec.subs.length, start: 0, before: bi, after: bi + 1, replace: bi }[mode] ?? sec.subs.length;
+    sec.subs.splice(at, mode === 'replace' ? 1 : 0, item);
+    return `sub:${si}:${at}`;
   }
+  if (mode === 'newsub-end' || mode === 'newsub') {
+    const n = newSub('1'),
+      at = mode === 'newsub' ? bi + 1 : sec.subs.length;
+    n.cols = [item];
+    sec.subs.splice(at, 0, n);
+    return `col:${si}:${at}:0`;
+  }
+  if (mode === 'append') return placeCol(doc, si, bi, sec.subs[bi].cols.length - 1, item, 'insert');
+  if (mode === 'insert-before') return placeCol(doc, si, bi, ci - 1, item, 'insert');
   return placeCol(doc, si, bi, ci, item, mode, ci);
 }
 
@@ -363,6 +434,26 @@ const ERRORS = {
   newer: 'Cet élément a été copié depuis une version plus récente de l’app : rechargez la page, puis collez à nouveau.',
 };
 const KIND_NAMES = { section: 'Section', sub: 'Sous-section', col: 'Colonne' };
+const FILE_ERRORS = {
+  foreign: 'Ce fichier n’est pas un élément exporté de la Factsheet : rien n’a été importé.',
+  malformed: 'Ce fichier d’élément est illisible ou incomplet : rien n’a été importé.',
+  newer: 'Cet élément a été exporté depuis une version plus récente de l’app : rechargez la page, puis importez-le à nouveau.',
+};
+/** Question de placement, selon le niveau de la cible */
+const PLACE_QUESTION = {
+  header: 'Où le placer ?',
+  sec: 'Où le placer par rapport à la section sélectionnée ?',
+  sub: 'Où le placer par rapport à la sous-section sélectionnée ?',
+  col: 'Où le placer par rapport à la colonne sélectionnée ?',
+};
+/** Nom lisible de l'élément dans la question : titre de la section ou de la sous-section, type de la colonne */
+function itemLabel(kind, item) {
+  if (kind === 'col') return t(COL_TYPES[item.type] || 'Colonne');
+  const title = String(item.title || '')
+    .replace(/\s+/g, ' ')
+    .trim();
+  return title ? (title.length > 40 ? title.slice(0, 39) + '…' : title) : t('sans titre');
+}
 /** Un fichier .json est-il un élément exporté (et non un document) ? */
 export const isClipFile = (j) => !!j && typeof j === 'object' && j.app === CLIP_APP && 'clip' in j && !Array.isArray(j.sections);
 
@@ -420,36 +511,32 @@ export function createClip(ctx, ws) {
     }
     copied(b.text, b.kind);
   }
-  /** Colle un texte de clip dans le document de l'onglet actif */
-  async function pasteText(text) {
+  /** Colle un texte de clip dans le document de l'onglet actif.
+      `path` : cible (sélection par défaut) ; `hint` : côté visé par le pointeur (dépôt) ; `file` : nom du fichier importé.
+      Un import (fichier) demande toujours où placer l'élément, en rappelant ce qu'il est ; un collage ne demande que s'il y a un choix. */
+  async function pasteText(text, { path = ctx.getSel(), hint = null, point = null, file = null } = {}) {
     const r = readClip(text);
     if (r.error) {
-      await alertBox(t(ERRORS[r.error]));
+      await alertBox(t(file ? FILE_ERRORS[r.error] || ERRORS[r.error] : ERRORS[r.error]));
       return false;
     }
-    const where = pasteTarget(ctx.getDoc(), r.kind, ctx.getSel());
+    const where = pasteTarget(ctx.getDoc(), r.kind, path);
     if (where.error) {
       await alertBox(t(where.error));
       return false;
     }
-    let mode = 'replace';
-    if (r.kind === 'col') {
-      const sub = ctx.getDoc().sections[where.si].subs[where.bi],
-        nb = sub.cols.length;
-      if (!isFreeCol(sub.cols[where.ci])) {
-        const options = [
-          nb < MAX_COLS ? { value: 'insert', label: t('Insérer une colonne à côté (les colonnes deviennent égales)') } : null,
-          { value: 'replace', label: t('Remplacer la colonne sélectionnée') },
-          { value: 'sub', label: t('Coller dans une nouvelle sous-section, en dessous') },
-        ].filter(Boolean);
-        mode = await chooseBox(
-          t('La colonne sélectionnée contient déjà du contenu. Où coller la colonne copiée ?'),
-          options,
-          options[0].value,
-          t('Coller'),
-        );
-        if (!mode) return false;
-      }
+    if (point && !hint) hint = sideOf(point, r.kind, where);
+    const { options, value } = placeChoices(ctx.getDoc(), r.kind, where, hint);
+    let mode = value;
+    if (file || options.length > 1) {
+      const what = `${t(KIND_NAMES[r.kind])} « ${itemLabel(r.kind, r.item)} »`;
+      mode = await chooseBox(
+        (file ? `${t('Importer')} ${what} (${file}).` : `${what}.`) + ' ' + t(PLACE_QUESTION[where.at]),
+        options.map((o) => ({ ...o, label: t(o.label) })),
+        value,
+        t(file ? 'Importer' : 'Coller'),
+      );
+      if (!mode) return false;
     }
     let report = null;
     ctx.moved(
@@ -465,8 +552,8 @@ export function createClip(ctx, ws) {
         }
         return path;
       },
-      `${t(KIND_NAMES[r.kind])} ${t('collée')}.`,
-      'Annuler le collage',
+      `${t(KIND_NAMES[r.kind])} ${t(file ? 'importée' : 'collée')}.`,
+      file ? 'Annuler l’import' : 'Annuler le collage',
     );
     const notes = [];
     if (report.added.length) notes.push(`${t('Couleurs ajoutées au document')} : ${report.added.map((x) => t(x)).join(', ')}.`);
@@ -476,7 +563,11 @@ export function createClip(ctx, ws) {
       );
     if (report.numbers) notes.push(`${report.numbers} ${t('nombre(s) de tableau réécrit(s) au format du document.')}`);
     if (report.replaced.length) await alertBox(notes.join('\n'));
-    else if (notes.length) ctx.note(`${t(KIND_NAMES[r.kind])} ${t('collée')}. ${notes.join(' ')}`, 'Annuler le collage');
+    else if (notes.length)
+      ctx.note(
+        `${t(KIND_NAMES[r.kind])} ${t(file ? 'importée' : 'collée')}. ${notes.join(' ')}`,
+        file ? 'Annuler l’import' : 'Annuler le collage',
+      );
     return true;
   }
   /** Bouton ou menu : presse-papiers système s'il contient un clip, sinon le dernier clip copié dans cette page */
@@ -526,6 +617,49 @@ export function createClip(ctx, ws) {
     pasteText(text);
   });
 
+  /** Côté visé par le pointeur (dépôt) par rapport à l'élément du niveau où le clip se place : moitié haute ou basse d'une section ou
+      d'une sous-section, moitié gauche ou droite d'une colonne */
+  function sideOf(point, kind, where) {
+    const { at, si, bi } = where;
+    const path =
+      kind === 'section'
+        ? at !== 'header' && `sec:${si}`
+        : kind === 'sub'
+          ? at === 'sec'
+            ? `sec:${si}`
+            : `sub:${si}:${bi}`
+          : at === 'col' && `col:${si}:${bi}:${where.ci}`;
+    const el = path && ctx.stage.querySelector(`.page:not(.ovf-clone) [data-sel="${path}"]`);
+    if (!el) return null;
+    const r = el.getBoundingClientRect();
+    return kind === 'col' ? (point.x < r.left + r.width / 2 ? 'before' : 'after') : point.y < r.top + r.height / 2 ? 'before' : 'after';
+  }
+  /** Import d'un élément exporté (fichier .json) : à la cible `path` (sélection par défaut), côté `hint` si le pointeur l'a visé */
+  async function importFile(f, { path = ctx.getSel(), hint = null, point = null } = {}) {
+    if (writerBlocked()) return false;
+    let text = '';
+    try {
+      text = await f.text();
+    } catch (e) {
+      quiet(e, 'import:element');
+    }
+    return pasteText(text, { path, hint, point, file: f.name });
+  }
+  const picker = h('input', { type: 'file', accept: 'application/json,.json', class: 'clip-import', hidden: true }); // ≠ champ « Ouvrir un fichier… » (project-file.js)
+  document.body.append(picker);
+  let pickPath = null;
+  picker.addEventListener('change', () => {
+    const f = picker.files[0];
+    picker.value = '';
+    if (f) importFile(f, { path: pickPath || ctx.getSel() });
+  });
+  /** Bouton « Importer… » du panneau et menu Édition : choisir un fichier, importé à `path` (élément du panneau, sinon la sélection) */
+  function pickFile(path = null) {
+    if (writerBlocked()) return;
+    pickPath = path;
+    picker.click();
+  }
+
   /** Carte Exporter, format JSON : le clip de l'élément dans un fichier (même format que le presse-papiers, réimportable) */
   function saveFile(path) {
     const c = makeClip(ctx.getDoc(), path);
@@ -540,5 +674,5 @@ export function createClip(ctx, ws) {
     return true;
   }
 
-  return { copy, paste, pasteText, saveFile, canCopy: () => !!itemAt(ctx.getDoc(), ctx.getSel()) };
+  return { copy, paste, pasteText, importFile, pickFile, saveFile, canCopy: () => !!itemAt(ctx.getDoc(), ctx.getSel()) };
 }

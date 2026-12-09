@@ -2036,8 +2036,10 @@ body.v3d-open {
 .frame-foot .hint {
   min-width: 0;
 }
-/* fichier image glissé sur sa place (editor/imagedrop.js) et sur le champ image du panneau : même cible de dépôt */
-.stage .page .img-drop {
+/* fichier image glissé sur sa place (editor/imagedrop.js) et sur le champ image du panneau : même cible de dépôt ;
+   élément exporté (.json) glissé sur une colonne, une sous-section ou une section */
+.stage .page .img-drop,
+.stage .page .el-drop {
   outline: 2px dashed var(--handle);
   outline-offset: 2px;
 }

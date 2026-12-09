@@ -99,7 +99,7 @@ test('export d’un élément dans un cadre 16:9', async ({ page }) => {
   expect(errors).toEqual([]);
 });
 
-test('export d’une colonne en JSON, puis réouverture : collée à la sélection', async ({ page }) => {
+test('export d’une colonne en JSON, puis import par le menu, le panneau ou un dépôt sur l’aperçu', async ({ page }) => {
   const errors = watchErrors(page);
   await openApp(page, 'default');
   const card = page.locator('#props .pp-card', { has: page.locator('.pp-card-h b', { hasText: /^(Exporter|Export)$/ }) });
@@ -127,12 +127,54 @@ test('export d’une colonne en JSON, puis réouverture : collée à la sélecti
   const j = JSON.parse(fs.readFileSync(file, 'utf8'));
   expect(j.app).toBe('factsheet-creator');
   expect(j.clip).toBe('col');
-  /* Fichier › Ouvrir un fichier… : l'élément se colle à la colonne sélectionnée, ici dans une nouvelle sous-section */
-  const subs = () => page.evaluate(() => JSON.parse(localStorage.getItem('factsheet-creator-v1')).sections[0].subs.length);
+  const docOf = () => page.evaluate(() => JSON.parse(localStorage.getItem('factsheet-creator-v1')));
+  const ask = page.locator('dialog.modal[open]');
+  /* 1. Fichier › Ouvrir un fichier… : collé à la sélection (la colonne), avec la question qui rappelle ce qu'on importe */
+  const subs = async () => (await docOf()).sections[0].subs.length;
   const before = await subs();
-  await page.locator('body > input[type=file][accept=".json,application/json"]').setInputFiles(file);
-  await page.locator('dialog.modal[open] input[value="sub"]').check();
-  await page.locator('dialog.modal[open] button.primary').click();
+  let chooser = page.waitForEvent('filechooser');
+  await page.locator('#app-header .menu-btn', { hasText: 'File' }).click();
+  await page.locator('[role=menuitem]', { hasText: 'Open a file…' }).click();
+  await (await chooser).setFiles(file);
+  await expect(ask).toContainText('Import Column');
+  await expect(ask).toContainText('.json');
+  await ask.locator('input[value="sub"]').check();
+  await ask.locator('button.primary').click();
   await expect.poll(subs).toBe(before + 1);
+
+  /* 2. bouton « Importer… » du panneau d'une sous-section : la colonne s'ajoute à sa fin */
+  await page.locator('#tree .tn[data-path="sub:0:0"]').first().click();
+  const cols = async () => (await docOf()).sections[0].subs[0].cols.length;
+  const n0 = await cols();
+  chooser = page.waitForEvent('filechooser');
+  await page.locator('.pr-head button[aria-label="Import an element (.json)…"]').click();
+  await (await chooser).setFiles(file);
+  await expect(ask.locator('input[value="append"]')).toBeChecked();
+  await ask.locator('button.primary').click();
+  await expect.poll(cols).toBe(n0 + 1);
+
+  /* 3. fichier déposé sur l'aperçu, sur la moitié gauche d'une colonne : « insérer à gauche » proposé d'emblée */
+  const text = fs.readFileSync(file, 'utf8');
+  const drop = (sel, fx) =>
+    page.evaluate(
+      ([text, sel, fx]) => {
+        const el = document.querySelector(`#stage .page:not(.ovf-clone) [data-sel="${sel}"]`),
+          r = el.getBoundingClientRect(),
+          dt = new DataTransfer();
+        dt.items.add(new File([text], 'element.json', { type: 'application/json' }));
+        const at = { bubbles: true, cancelable: true, dataTransfer: dt, clientX: r.left + r.width * fx, clientY: r.top + r.height / 2 };
+        el.dispatchEvent(new DragEvent('dragover', at));
+        const lit = el.classList.contains('el-drop');
+        el.dispatchEvent(new DragEvent('drop', at));
+        return lit;
+      },
+      [text, sel, fx],
+    );
+  expect(await drop('col:0:0:1', 0.2)).toBe(true); // cernée pendant le survol
+  await expect(ask.locator('input[value="insert-before"]')).toBeChecked();
+  await ask.locator('button.primary').click();
+  await expect.poll(cols).toBe(n0 + 2);
+  await expect(page.locator('#tree .tn.sel')).toHaveAttribute('data-path', 'col:0:0:1');
+  await expect(page.locator('#stage .el-drop')).toHaveCount(0);
   expect(errors).toEqual([]);
 });

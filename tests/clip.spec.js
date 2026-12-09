@@ -136,6 +136,10 @@ test('section copiée dans un autre onglet par Ctrl+C / Ctrl+V, puis annuler et 
   await settle(page);
   await pick(page, 'sec:0');
   await page.keyboard.press('Control+v');
+  // où la placer : après la section sélectionnée par défaut
+  await expect(page.locator('dialog.modal[open]')).toContainText('Section « Source section »');
+  await expect(page.locator('dialog.modal[open] input[value="after"]')).toBeChecked();
+  await page.locator('dialog.modal[open] button.primary').click();
   await expect.poll(async () => (await docOfActive(page)).sections.length).toBe(2);
   const d = await docOfActive(page);
   const pasted = d.sections[1];
@@ -213,13 +217,28 @@ test('colonne : remplace une colonne libre, sinon on demande ; type incompatible
   await expect(page.locator('dialog.modal[open]')).toHaveCount(0);
   expect((await docOfActive(page)).sections[0].subs[0].cols.length).toBe(2);
 
-  // une colonne copiée ne se colle pas sur une section : message, rien ne change
-  const before = JSON.stringify((await docOfActive(page)).sections);
+  // une colonne collée sur une section : dans une nouvelle sous-section, à la fin de la section (seul choix : sans question)
   await pick(page, 'sec:0');
   await page.locator('.pr-head button[aria-label="Paste"]').click();
-  await expect(page.locator('dialog.modal[open]')).toContainText('A copied column is pasted onto a column');
+  await expect.poll(async () => (await docOfActive(page)).sections[0].subs.length).toBe(2);
+  d = await docOfActive(page);
+  expect(d.sections[0].subs[1].cols.map((c) => c.type)).toEqual(['figure']);
+  await expect(page.locator('#tree .tn.sel')).toHaveAttribute('data-path', 'col:0:1:0');
+
+  // une colonne collée sur une sous-section : ajoutée à la fin, ou dans une nouvelle sous-section
+  await pick(page, 'sub:0:0');
+  await page.locator('.pr-head button[aria-label="Paste"]').click();
+  await expect(page.locator('dialog.modal[open] input[value="append"]')).toBeChecked();
   await page.locator('dialog.modal[open] button.primary').click();
-  expect(JSON.stringify((await docOfActive(page)).sections)).toBe(before);
+  await expect.poll(async () => (await docOfActive(page)).sections[0].subs[0].cols.length).toBe(3);
+
+  // insérer à gauche
+  await pick(page, 'col:0:0:0');
+  await page.locator('.pr-head button[aria-label="Paste"]').click();
+  await page.locator('dialog.modal[open] input[value="insert-before"]').check();
+  await page.locator('dialog.modal[open] button.primary').click();
+  await expect.poll(async () => (await docOfActive(page)).sections[0].subs[0].cols.length).toBe(4);
+  await expect(page.locator('#tree .tn.sel')).toHaveAttribute('data-path', 'col:0:0:0');
   expect(errors).toEqual([]);
 });
 
@@ -230,6 +249,8 @@ test('sous-section collée après la sous-section de la colonne sélectionnée, 
   await page.keyboard.press('Control+c');
   await pick(page, 'col:0:0:1');
   await page.keyboard.press('Control+v');
+  await expect(page.locator('dialog.modal[open] input[value="after"]')).toBeChecked();
+  await page.locator('dialog.modal[open] button.primary').click();
   await expect.poll(async () => (await docOfActive(page)).sections[0].subs.length).toBe(4);
   const d = await docOfActive(page);
   expect(d.sections[0].subs[1].title).toBe('Table');
@@ -258,5 +279,60 @@ test('presse-papiers étranger ou clip malformé : ignoré avec un message', asy
     await expect(page.locator('dialog.modal[open]')).toHaveCount(0);
   }
   expect(JSON.stringify((await docOfActive(page)).sections)).toBe(before);
+  expect(errors).toEqual([]);
+});
+
+test('placement : avant, après, remplacer, en tête, au début ou à la fin, niveau de la sélection adapté', async ({ page }) => {
+  const errors = watchErrors(page);
+  await openApp(page, 'clip');
+  await page.addScriptTag({ url: '/tests/entry.bundle.js' });
+  const r = await page.evaluate(() => {
+    const { clip, defaultDoc } = window.FSTEST;
+    const titles = (d) => d.sections.map((s) => s.title);
+    const run = (kind, path, mode, label) => {
+      const d = defaultDoc(),
+        w = clip.pasteTarget(d, kind, path),
+        item =
+          kind === 'section'
+            ? { ...JSON.parse(JSON.stringify(d.sections[0])), title: label }
+            : kind === 'sub'
+              ? { ...JSON.parse(JSON.stringify(d.sections[0].subs[0])), title: label }
+              : { ...JSON.parse(JSON.stringify(d.sections[0].subs[0].cols[0])), caption: label };
+      const choices = clip.placeChoices(d, kind, w, null).options.map((o) => o.value);
+      const at = clip.placeClip(d, kind, item, w, mode);
+      return { d, at, choices };
+    };
+    const out = {};
+    let x = run('section', 'sec:1', 'before', 'NEW');
+    out.secBefore = [x.at, titles(x.d)[1], x.choices];
+    x = run('section', 'col:1:0:0', 'after', 'NEW'); // colonne sélectionnée : sa section
+    out.secAfterFromCol = [x.at, titles(x.d)[2]];
+    x = run('section', 'sec:1', 'replace', 'NEW');
+    out.secReplace = [x.at, titles(x.d)[1], x.d.sections.length === defaultDoc().sections.length];
+    x = run('section', 'header', 'first', 'NEW');
+    out.secFirst = [x.at, titles(x.d)[0], x.choices];
+    x = run('sub', 'sec:0', 'start', 'NEWSUB');
+    out.subStart = [x.at, x.d.sections[0].subs[0].title, x.choices];
+    x = run('sub', 'col:0:1:0', 'before', 'NEWSUB');
+    out.subBefore = [x.at, x.d.sections[0].subs[1].title];
+    x = run('col', 'sec:0', 'newsub-end', 'C');
+    out.colInSec = [x.at, x.choices];
+    x = run('col', 'sub:0:0', 'newsub', 'C');
+    out.colNewSub = [x.at, x.choices];
+    out.errs = [clip.pasteTarget(defaultDoc(), 'sub', 'header').error ? 1 : 0, clip.pasteTarget(defaultDoc(), 'col', '').error ? 1 : 0];
+    out.hint = clip.placeChoices(defaultDoc(), 'sub', { at: 'sub', si: 0, bi: 0 }, 'before').value;
+    return out;
+  });
+  expect(r.secBefore).toEqual(['sec:1', 'NEW', ['after', 'before', 'replace']]);
+  expect(r.secAfterFromCol).toEqual(['sec:2', 'NEW']);
+  expect(r.secReplace).toEqual(['sec:1', 'NEW', true]);
+  expect(r.secFirst).toEqual(['sec:0', 'NEW', ['first']]);
+  expect(r.subStart).toEqual(['sub:0:0', 'NEWSUB', ['end', 'start']]);
+  expect(r.subBefore).toEqual(['sub:0:1', 'NEWSUB']);
+  expect(r.colInSec[1]).toEqual(['newsub-end']);
+  expect(r.colInSec[0]).toMatch(/^col:0:\d+:0$/);
+  expect(r.colNewSub).toEqual(['col:0:1:0', ['append', 'newsub']]);
+  expect(r.errs).toEqual([1, 1]);
+  expect(r.hint).toBe('before');
   expect(errors).toEqual([]);
 });

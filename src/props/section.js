@@ -49,6 +49,7 @@ export function sectionPanel(k, { si, sec }) {
       ['arrow-down', t('Descendre'), struct(() => stepSection(doc, si, 1))],
       ['clipboard-copy', t('Copier'), () => ctx.clip.copy()],
       ['clipboard-plus', t('Coller'), () => ctx.clip.paste()],
+      ['file-import', t('Importer un élément (.json)…'), () => ctx.clip.pickFile(`sec:${si}`)],
       ['trash', t('Supprimer'), () => ctx.remove(`sec:${si}`), 'danger'],
     ],
   });

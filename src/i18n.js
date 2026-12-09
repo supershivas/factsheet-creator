@@ -656,13 +656,40 @@ const EN = {
     'This element was copied from a newer version of the app: reload the page, then paste again.',
   'Sélectionnez d’abord l’endroit où coller (section, sous-section ou colonne).':
     'First select where to paste (section, subsection or column).',
-  'Une colonne copiée se colle sur une colonne : sélectionnez la colonne à remplacer ou à côté de laquelle coller.':
-    'A copied column is pasted onto a column: select the column to replace or to paste next to.',
   'Remplacer la colonne sélectionnée': 'Replace the selected column',
   'Coller dans une nouvelle sous-section, en dessous': 'Paste into a new subsection, below',
-  'La colonne sélectionnée contient déjà du contenu. Où coller la colonne copiée ?':
-    'The selected column already has content. Where should the copied column go?',
   'Annuler le collage': 'Undo the paste',
+  'Annuler l’import': 'Undo the import',
+  importée: 'imported',
+  'sans titre': 'untitled',
+  'Importer un élément (.json)…': 'Import an element (.json)…',
+  'Déposez l’élément sur une section, une sous-section ou une colonne de l’aperçu.':
+    'Drop the element on a section, a subsection or a column of the preview.',
+  'Ce fichier n’est pas un élément exporté de la Factsheet : rien n’a été importé.':
+    'This file is not an element exported from the Factsheet: nothing was imported.',
+  'Ce fichier d’élément est illisible ou incomplet : rien n’a été importé.':
+    'This element file is unreadable or incomplete: nothing was imported.',
+  'Cet élément a été exporté depuis une version plus récente de l’app : rechargez la page, puis importez-le à nouveau.':
+    'This element was exported from a newer version of the app: reload the page, then import it again.',
+  'Où le placer ?': 'Where should it go?',
+  'Où le placer par rapport à la section sélectionnée ?': 'Where should it go, relative to the selected section?',
+  'Où le placer par rapport à la sous-section sélectionnée ?': 'Where should it go, relative to the selected subsection?',
+  'Où le placer par rapport à la colonne sélectionnée ?': 'Where should it go, relative to the selected column?',
+  'En haut du document, avant la première section': 'At the top of the document, before the first section',
+  'Après cette section': 'After this section',
+  'Avant cette section': 'Before this section',
+  'Remplacer cette section': 'Replace this section',
+  'À la fin de cette section': 'At the end of this section',
+  'Au début de cette section': 'At the start of this section',
+  'Après cette sous-section': 'After this subsection',
+  'Avant cette sous-section': 'Before this subsection',
+  'Remplacer cette sous-section': 'Replace this subsection',
+  'Dans une nouvelle sous-section, à la fin de cette section': 'In a new subsection, at the end of this section',
+  'Ajouter une colonne à la fin de cette sous-section (les colonnes deviennent égales)':
+    'Add a column at the end of this subsection (the columns become equal)',
+  'Dans une nouvelle sous-section, après celle-ci': 'In a new subsection, after this one',
+  'Insérer une colonne à droite (les colonnes deviennent égales)': 'Insert a column on the right (the columns become equal)',
+  'Insérer une colonne à gauche (les colonnes deviennent égales)': 'Insert a column on the left (the columns become equal)',
   'Couleurs ajoutées au document': 'Colours added to the document',
   'Plus de place dans la palette : couleurs remplacées par la plus proche':
     'No room left in the palette: colours replaced by the closest one',

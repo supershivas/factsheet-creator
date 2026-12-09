@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.16.0 — 2026-12-09
+- Importer un élément (.json) : bouton dans le panneau de chaque section, sous-section ou colonne, menu Édition, ou fichier déposé à l’endroit voulu sur l’aperçu
+- Coller ou importer : avant, après ou à la place de l’élément visé ; une colonne collée sur une section ou une sous-section n’est plus refusée
+
 ## 1.15.1 — 2026-12-09
 - PDF plus léger : les photos (JPEG) y restent en JPEG, en CMJN comme en RVB, au lieu d’être stockées sans compression avec perte
 
