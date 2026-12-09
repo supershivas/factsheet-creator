@@ -5,3 +5,9 @@ atelier.js
 labo.js
 pdfexport.js
 node_modules
+
+# Fichiers synchronisés depuis le design system (scripts/sync-design-system.sh) : jamais reformatés
+js/app-update.js
+css/mobile.css
+js/phone-frame.js
+tests/fixtures

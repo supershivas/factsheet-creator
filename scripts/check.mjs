@@ -1,5 +1,5 @@
 /* `npm run check` — filet de sécurité avant un push :
-   1. mise en forme Prettier de src/ ;
+   1. mise en forme Prettier de src/, js/, css/ et tests/ (hors fichiers synchronisés : .prettierignore) ;
    2. dictionnaire de traduction valide (clés uniques, sans espace en bordure) ; avertissement (sans échec) listant les clés jamais utilisées dans src/ et js/ ;
    3. compilation de tous les bundles, sans aucun avertissement d'esbuild (scripts/build.mjs échoue sinon) ;
    4. bundles hors du dépôt : ils sont construits au déploiement, jamais commités. */
@@ -13,8 +13,8 @@ import { BUNDLES } from './build.mjs';
 const fail = msg => { console.error(`\n✗ ${msg}`); process.exit(1); };
 
 console.log('1/4 Mise en forme (Prettier)');
-const fmt = spawnSync('npx', ['prettier', '--check', 'src'], { cwd: root, encoding: 'utf8', shell: process.platform === 'win32' });
-if (fmt.status !== 0) fail('Fichiers mal formatés :\n' + (fmt.stdout || '') + (fmt.stderr || '') + '\nLancez « npx prettier --write src ».');
+const fmt = spawnSync('npx', ['prettier', '--check', 'src', 'js', 'css', 'tests'], { cwd: root, encoding: 'utf8', shell: process.platform === 'win32' });
+if (fmt.status !== 0) fail('Fichiers mal formatés :\n' + (fmt.stdout || '') + (fmt.stderr || '') + '\nLancez « npx prettier --write src js css tests ».');
 console.log('  OK');
 
 console.log('2/4 Traductions');
