@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.11.4 — 2026-12-09
+- Accueil : le rappel des données devient une ligne d’état discrète (« Vos projets sont gardés dans ce navigateur · dernière sauvegarde : … ») avec un lien « Télécharger une sauvegarde »
+- Le bouton ne passe en principal (avec « Plus tard ») qu’après 90 jours sans sauvegarde
+
 ## 1.11.3 — 2026-12-09
 - Rappel de l’accueil : il explique pourquoi sauvegarder (les projets ne sont envoyés nulle part) avant le bouton de téléchargement
 - Champ de recherche de l’accueil aligné sur les autres champs (marge interne, arrondi)

@@ -74,16 +74,19 @@ test('accueil vide : trois grandes cartes ; la corbeille ne compte pas comme un 
   expect(errors).toEqual([]);
 });
 
-test('rappel des données : télécharger, refermer, revient après 30 jours sans export', async ({ page }, info) => {
+test('état des sauvegardes : télécharger, puis rappel plus insistant après 90 jours', async ({ page }, info) => {
   const errors = watchErrors(page);
   await openApp(page, 'default');
   await showHome(page);
   const keep = home(page).locator('.fh-keep');
-  await expect(keep).toContainText('Your projects stay in this browser');
-  await expect(keep).toContainText('no export yet');
+  await expect(keep).toContainText('Your projects are kept in this browser');
+  await expect(keep).toContainText('no backup yet');
+  await expect(keep).not.toHaveClass(/due/);
+  await expect(keep.locator('button')).toHaveCount(1); // un simple lien, ni croix ni « Plus tard »
+  await expect(keep.locator('.primary')).toHaveCount(0);
 
-  // « Tout télécharger » : l'export complet des réglages, la date du dernier export est notée
-  const [dl] = await Promise.all([page.waitForEvent('download'), keep.locator('.fh-download').click()]);
+  // « Télécharger une sauvegarde » : l'export complet des réglages, la date est notée
+  const [dl] = await Promise.all([page.waitForEvent('download'), keep.locator('.fh-keep-link').click()]);
   expect(dl.suggestedFilename()).toBe('factsheet-creator-export.json');
   const file = info.outputDir + '/all.json';
   fs.mkdirSync(info.outputDir, { recursive: true });
@@ -92,43 +95,42 @@ test('rappel des données : télécharger, refermer, revient après 30 jours san
   expect(json.app).toBe('factsheet-creator');
   expect(json.data['factsheet-creator-workspace'].tabs.length).toBeGreaterThan(0);
   expect(json.data).toHaveProperty('factsheet-creator-sheets');
-  await expect(keep).toContainText('last export:');
+  await expect(keep).toContainText('last backup:');
   const stamped = await page.evaluate((k) => +localStorage.getItem(k), LAST_EXPORT);
   expect(Date.now() - stamped).toBeLessThan(60e3);
 
-  // refermé : n'apparaît plus, même après rechargement
-  await keep.locator('.fh-keep-x').click();
-  await expect(keep).toHaveCount(0);
-  await page.reload();
-  await expect(home(page)).toBeVisible();
-  await expect(home(page).locator('.fh-keep')).toHaveCount(0);
-
-  // refermé il y a 31 jours, dernier export il y a 5 jours : toujours masqué ; dernier export il y a 31 jours : rappelé
+  // sauvegarde de 89 jours : toujours discret ; de 91 jours : bouton principal et « Plus tard »
   const now = Date.now();
-  await setTimes(page, { exported: now - 5 * DAY, seen: now - 31 * DAY });
+  await setTimes(page, { exported: now - 89 * DAY, seen: now - 200 * DAY });
   await page.reload();
-  await expect(home(page)).toBeVisible();
-  await expect(home(page).locator('.fh-keep')).toHaveCount(0);
-  await setTimes(page, { exported: now - 31 * DAY, seen: now - 32 * DAY });
+  await expect(home(page).locator('.fh-keep')).not.toHaveClass(/due/);
+  await setTimes(page, { exported: now - 91 * DAY, seen: now - 200 * DAY });
   await page.reload();
-  await expect(home(page).locator('.fh-keep')).toBeVisible();
-  // jamais refermé : toujours visible, même après un export récent
-  await setTimes(page, { exported: now - DAY, seen: null });
+  const due = home(page).locator('.fh-keep.due');
+  await expect(due).toBeVisible();
+  await expect(due.locator('button.primary')).toContainText('Download a backup');
+  // « Plus tard » repousse de 90 jours (la dernière sauvegarde reste affichée)
+  await due.locator('.fh-keep-later').click();
+  await expect(home(page).locator('.fh-keep')).not.toHaveClass(/due/);
   await page.reload();
-  await expect(home(page).locator('.fh-keep')).toBeVisible();
+  await expect(home(page).locator('.fh-keep')).not.toHaveClass(/due/);
+  // jamais sauvegardé : le décompte part du premier affichage
+  await setTimes(page, { exported: null, seen: now - 91 * DAY });
+  await page.reload();
+  await expect(home(page).locator('.fh-keep.due')).toBeVisible();
   expect(errors).toEqual([]);
 });
 
-test('rappel des données : un export fait depuis les réglages le met à jour', async ({ page }) => {
+test('état des sauvegardes : un export fait depuis les réglages le met à jour', async ({ page }) => {
   const errors = watchErrors(page);
   await openApp(page, 'default');
   await showHome(page);
-  await expect(home(page).locator('.fh-keep')).toContainText('no export yet');
+  await expect(home(page).locator('.fh-keep')).toContainText('no backup yet');
   await page.locator('.app-right .icon-btn').click();
   const dlg = page.locator('dialog.settings[open]');
   await Promise.all([page.waitForEvent('download'), dlg.locator('button', { hasText: 'Export my data' }).click()]);
   await dlg.locator('.panel-head .icon-btn').click();
-  await expect(home(page).locator('.fh-keep')).toContainText('last export:');
+  await expect(home(page).locator('.fh-keep')).toContainText('last backup:');
   expect(errors).toEqual([]);
 });
 
@@ -145,7 +147,7 @@ test('stockage presque plein : un seul message (l’avertissement), avec le mêm
   expect(errors).toEqual([]);
 });
 
-test('lecture seule : l’accueil est grisé, le rappel ne se referme pas et rien n’est écrit dans le navigateur', async ({
+test('lecture seule : l’accueil est grisé, le lien de sauvegarde est inactif et rien n’est écrit dans le navigateur', async ({
   page,
   context,
 }) => {
@@ -160,10 +162,11 @@ test('lecture seule : l’accueil est grisé, le rappel ne se referme pas et rie
   await expect(page2.locator('.fs-ro-veil')).toBeVisible();
   await expect(home(page2)).toBeVisible();
   // aucune action sous le voile (editor/readonly-ui.js) : le clic n'atteint pas le rappel
-  const x = await page2.locator('.fh-keep .fh-keep-x').boundingBox();
+  const x = await page2.locator('.fh-keep .fh-keep-link').boundingBox();
+  const seenBefore = await page2.evaluate((k) => localStorage.getItem(k), SEEN);
   await page2.mouse.click(x.x + x.width / 2, x.y + x.height / 2);
   await expect(page2.locator('.fh-keep')).toHaveCount(1);
-  expect(await page2.evaluate((k) => localStorage.getItem(k), SEEN)).toBeNull();
+  expect(await page2.evaluate((k) => localStorage.getItem(k), SEEN)).toBe(seenBefore); // rien d'écrit par cette fenêtre
   expect(await page2.evaluate((k) => localStorage.getItem(k), LAST_EXPORT)).toBeNull();
   expect(errors2).toEqual([]);
 });

@@ -2073,13 +2073,12 @@ const EN = {
     'Charts and tables on their own, to export as an image or a PDF, without a sheet layout.',
   'Reprenez une factsheet téléchargée depuis le menu Fichier. Une sauvegarde complète se restaure dans Réglages › Importer mes données.':
     'Pick up a factsheet downloaded from the File menu. A full backup is restored in Settings › Import my data.',
-  'Vos projets restent dans ce navigateur': 'Your projects stay in this browser',
-  'dernier export : {}': 'last export: {}',
-  'aucun export pour l’instant': 'no export yet',
   'Tout télécharger (.json)': 'Download everything (.json)',
-  'Masquer ce rappel': 'Hide this reminder',
-  'Ils ne sont envoyés nulle part : si vous videz les données du navigateur ou changez d’ordinateur, ils disparaissent. Téléchargez une sauvegarde pour les garder en sécurité.':
-    'They are not sent anywhere: if you clear the browser data or switch computers, they are gone. Download a backup to keep them safe.',
+  'Vos projets sont gardés dans ce navigateur': 'Your projects are kept in this browser',
+  'dernière sauvegarde : {}': 'last backup: {}',
+  'pas encore de sauvegarde': 'no backup yet',
+  'Télécharger une sauvegarde': 'Download a backup',
+  'Plus tard': 'Later',
 };
 export const DICT = { en: EN }; // exporté pour scripts/check-i18n.mjs
 

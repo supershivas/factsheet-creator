@@ -43,12 +43,13 @@ const setAtLaunch = (on) => {
 };
 const THUMB_W = 200; // largeur de la vignette, px
 
-/* Rappel des données : « Vos projets restent dans ce navigateur » + « Tout télécharger (.json) ». Refermable ; revient quand aucun export
-   n'a eu lieu depuis REMIND_DAYS jours (à compter du dernier export ou de la fermeture). Préférences de ce navigateur seulement : en lecture
-   seule (une autre fenêtre écrit) on n'y touche pas, la fermeture ne vaut alors que pour cette fenêtre. */
+/* État des sauvegardes : une ligne discrète « Vos projets sont gardés dans ce navigateur · dernière sauvegarde : … » + lien « Télécharger une
+   sauvegarde » (l'export complet des réglages). Toujours là, sans croix. Après REMIND_DAYS jours sans sauvegarde (à compter de la dernière,
+   ou du premier affichage de la ligne : REMINDER_SEEN), le lien devient le bouton principal et « Plus tard » repousse d'autant. Préférences
+   de ce navigateur seulement : en lecture seule (une autre fenêtre écrit) on n'y touche pas, elles ne vivent alors qu'en mémoire. */
 const LAST_EXPORT = 'factsheet-creator-last-export',
   REMINDER_SEEN = 'factsheet-creator-home-reminder',
-  REMIND_DAYS = 30;
+  REMIND_DAYS = 90;
 const readTime = (key) => {
   try {
     return +localStorage.getItem(key) || 0;
@@ -93,13 +94,8 @@ export function createHome({ ctx, ws, project }) {
         quiet(e, 'home:exportAll');
       }
   };
-  const downloadBtn = () =>
-    h(
-      'button',
-      { type: 'button', class: 'fh-download', onclick: downloadAll },
-      ico('download'),
-      h('span', { textContent: t('Tout télécharger (.json)') }),
-    );
+  const downloadBtn = (label = 'Tout télécharger (.json)', cls = 'fh-download') =>
+    h('button', { type: 'button', class: cls, onclick: downloadAll }, ico('download'), h('span', { textContent: t(label) }));
 
   /* vignette du recto : rendue plus tard (file d'attente), à l'échelle de la carte */
   function thumb(getDoc) {
@@ -571,50 +567,45 @@ export function createHome({ ctx, ws, project }) {
     );
   }
 
-  /* rappel des données : une ligne au-dessus de la grille ; pas quand l'avertissement de stockage presque plein s'affiche (il porte déjà
+  /* état des sauvegardes : une ligne au-dessus de la grille ; pas quand l'avertissement de stockage presque plein s'affiche (il porte déjà
      le bouton « Tout télécharger »), ni sans projet à sauvegarder */
-  const reminderDue = () => {
-    const seen = timeOf(REMINDER_SEEN);
-    return !seen || Date.now() - Math.max(seen, timeOf(LAST_EXPORT)) > REMIND_DAYS * 864e5;
+  const backupDue = () => {
+    const since = Math.max(timeOf(REMINDER_SEEN), timeOf(LAST_EXPORT));
+    return !!since && Date.now() - since > REMIND_DAYS * 864e5;
   };
   function drawKeep() {
     if (!keepSlot) return;
     const full = !!(quota && quota.ratio > FULL_RATIO),
       last = timeOf(LAST_EXPORT);
-    if (full || !list.some(inAll) || !reminderDue()) return keepSlot.replaceChildren();
+    if (full || !list.some(inAll)) return keepSlot.replaceChildren();
+    if (!timeOf(REMINDER_SEEN)) stamp(REMINDER_SEEN); // premier affichage : le décompte commence ici
+    const due = backupDue();
     keepSlot.replaceChildren(
       h(
         'div',
-        { class: 'fh-keep', role: 'note' },
+        { class: 'fh-keep' + (due ? ' due' : ''), role: 'note' },
         ico('database'),
-        h(
-          'div',
-          { class: 'fh-keep-t' },
-          h('b', { textContent: t('Vos projets restent dans ce navigateur') }),
-          h('p', {
-            textContent: t(
-              'Ils ne sont envoyés nulle part : si vous videz les données du navigateur ou changez d’ordinateur, ils disparaissent. Téléchargez une sauvegarde pour les garder en sécurité.',
-            ),
-          }),
-          h('small', {
-            textContent: last ? t('dernier export : {}').replace('{}', day(last)) : t('aucun export pour l’instant'),
-          }),
-        ),
-        downloadBtn(),
-        h(
-          'button',
-          {
-            type: 'button',
-            class: 'fh-keep-x',
-            title: t('Masquer ce rappel'),
-            'aria-label': t('Masquer ce rappel'),
-            onclick: () => {
-              stamp(REMINDER_SEEN);
-              drawKeep();
-            },
-          },
-          ico('x'),
-        ),
+        h('p', {
+          textContent:
+            t('Vos projets sont gardés dans ce navigateur') +
+            ' · ' +
+            (last ? t('dernière sauvegarde : {}').replace('{}', day(last)) : t('pas encore de sauvegarde')),
+        }),
+        due
+          ? h(
+              'button',
+              {
+                type: 'button',
+                class: 'fh-keep-later',
+                onclick: () => {
+                  stamp(REMINDER_SEEN);
+                  drawKeep();
+                },
+              },
+              t('Plus tard'),
+            )
+          : null,
+        downloadBtn('Télécharger une sauvegarde', due ? 'fh-download primary' : 'fh-keep-link'),
       ),
     );
   }
