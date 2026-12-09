@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.11.5 — 2026-12-09
+- Atelier : un jeton GitHub expiré n’empêche plus de voir et d’ouvrir les projets publiés (seule la publication demande un jeton valide)
+
 ## 1.11.4 — 2026-12-09
 - Accueil : le rappel des données devient une ligne d’état discrète (« Vos projets sont gardés dans ce navigateur · dernière sauvegarde : … ») avec un lien « Télécharger une sauvegarde »
 - Le bouton ne passe en principal (avec « Plus tard ») qu’après 90 jours sans sauvegarde

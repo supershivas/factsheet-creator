@@ -21,8 +21,18 @@ export const setToken = (v) => {
   }
 };
 
+/* Lecture (GET) refusée avec le jeton (expiré, révoqué) : le dépôt est public, on relit sans jeton pour lister
+   et ouvrir les projets publiés ; seule l'écriture exige un jeton valide. */
 async function gh(path, init = {}) {
-  const token = getToken();
+  try {
+    return await ghOnce(path, init, getToken());
+  } catch (e) {
+    if (e.status === 401 && !init.method && getToken()) return ghOnce(path, init, '');
+    throw e;
+  }
+}
+
+async function ghOnce(path, init, token) {
   const r = await fetch(API + path, {
     ...init,
     headers: {
@@ -47,7 +57,7 @@ async function gh(path, init = {}) {
 
 /** { ok, push } : le jeton est valide et peut écrire dans le dépôt */
 export async function checkAccess() {
-  const r = await gh('');
+  const r = await ghOnce('', {}, getToken()); // jamais de repli sans jeton : un jeton expiré doit être signalé
   return { ok: true, push: !!(r.permissions && r.permissions.push) };
 }
 
