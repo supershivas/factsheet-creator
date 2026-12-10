@@ -166,8 +166,10 @@ export const TYPE = {
 /* ---------- Réglages du texte du document (`doc.textSet`, menu Texte) ----------
    `scale` multiplie le corps de tous les styles (0,5–1,5) ; `lead` = crans d'interlignage de 1,5 px (0 = normal, négatif = serré) ;
    `hyph` = césure automatique dans tous les textes ; `styles` = corps (pt) et interlignage (px) choisis par style
-   (`{ [clé de TYPE]: { size, lh, w } }`, fenêtre « Styles de paragraphe », seulement les clés de `TEXT_STYLE_KEYS` ; `w` = graisse,
-   réglée dans l'accueil d'un projet dataviz, aussi pour `captionNum`).
+   (`{ [clé de TYPE]: { size, lh, w, f, color, ls, before, after } }`, carte « Styles de paragraphe » du document, seulement les clés
+   de `TEXT_STYLE_KEYS` ; `w` = graisse, réglée aussi dans l'accueil d'un projet dataviz, et pour `captionNum`). Corps, interlignage
+   et graisse passent par `typeOf` (variables --t-*, rc.type : tous les textes du style) ; police, couleur, interlettrage et espaces
+   ne règlent que les paragraphes de ce style dans les blocs de texte (`styleLook`, render.js).
    Le header (surtitre, titre, sous-titre) ne bouge jamais. L'interlignage reste sur une grille de 1,5 px et jamais sous le corps.
    Sans réglage, `typeOf` rend exactement TYPE. Se lit par le contexte de rendu (`rc.type`) ou par `cssVars`, jamais dans une
    variable de module. */
@@ -211,6 +213,8 @@ const WEIGHT_ONLY_KEYS = ['captionNum'];
 /** types de colonne qu'on peut laisser hors des réglages du texte (`textSet.skip`, « Appliquer aux ») ; tous suivent par défaut */
 export const TEXT_SKIP_KEYS = ['text', 'figure', 'card', 'viz', 'table'];
 export const STYLE_SIZE = { min: 5, max: 72 }; // pt
+export const STYLE_LS = { min: -50, max: 300, step: 5 }; // interlettrage d'un style, en ‰ d'em (comme celui d'un bloc)
+export const STYLE_SPACE_MAX = 48; // espace avant / après d'un style (px)
 const roundTo = (n, q) => Math.round(n / q) * q;
 const clampNum = (v, lo, hi) => Math.min(hi, Math.max(lo, v));
 /** réglages du texte lus dans un document (ou absents) → { scale, lead, hyph, styles } valides */
@@ -228,6 +232,17 @@ export function textSetOf(ts) {
         if (+st.lh > 0) v.lh = clampNum(roundTo(+st.lh, LEAD_STEP), LEAD_STEP * 2, 150);
       }
       if (STYLE_WEIGHTS.includes(+st.w)) v.w = +st.w; // graisse (accueil d'un projet dataviz)
+      if (!WEIGHT_ONLY_KEYS.includes(k)) {
+        /* aspect des paragraphes de ce style dans les blocs de texte (carte « Styles de paragraphe », fenêtre d'un style) :
+           police, couleur (clé de la palette), interlettrage (‰ d'em), espaces avant / après (px, grille de 3 px) */
+        if (st.f === 'sans' || st.f === 'serif') v.f = st.f;
+        if (typeof st.color === 'string' && /^[a-z][a-z0-9-]{0,40}$/i.test(st.color) && st.color !== 'none') v.color = st.color;
+        if (Number.isFinite(+st.ls) && st.ls !== null && st.ls !== '' && +st.ls !== 0)
+          v.ls = clampNum(roundTo(+st.ls, STYLE_LS.step), STYLE_LS.min, STYLE_LS.max);
+        for (const sp of ['before', 'after'])
+          if (st[sp] !== null && st[sp] !== '' && st[sp] !== undefined && Number.isFinite(+st[sp]))
+            v[sp] = clampNum(roundTo(+st[sp], BASE), 0, STYLE_SPACE_MAX);
+      }
       if (Object.keys(v).length) styles[k] = v;
     }
   return {

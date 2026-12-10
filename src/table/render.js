@@ -70,7 +70,7 @@ export function renderTable(tb, env) {
         },
         dataset: { cell: cl.id },
       },
-      richText(styled(shown(cl, kind, env), cl.st), ahOf(tb, cl), cl.adv || null, env),
+      richText(styled(shown(cl, kind, env), cl.st), ahOf(tb, cl), cl.adv || null, fg !== 'none' ? { ...env, fgOn: true } : env), // couleur de la cellule : plus forte que celle d'un style
     );
     if (cl.ind > 0) el.style.paddingLeft = `calc(${sideCss(cl, 'l', px, 'var(--s2)')} + ${cl.ind} * var(--s3))`; // retrait (niveau 4)
     if (fill !== 'none') el.style.background = `var(--c-${fill})`;

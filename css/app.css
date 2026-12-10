@@ -4604,12 +4604,14 @@ textarea.dg-ml {
   color: var(--danger);
 }
 
-/* Fenêtre « Styles de paragraphe » (menu Texte, editor/textstyles-ui.js) : ancrée à droite, la page reste visible à gauche et se redessine en direct */
+/* Fenêtre d'un style de paragraphe (carte « Styles de paragraphe » du document, props/doc-styles.js) : ancrée à droite, la page
+   reste visible à gauche et se redessine en direct */
 dialog.tsd {
-  width: min(720px, calc(100vw - 24px));
+  width: min(420px, calc(100vw - 24px));
   height: calc(100vh - var(--header-h) - 24px);
   max-height: none;
   margin: calc(var(--header-h) + 12px) 12px 12px auto;
+  padding: 0;
   box-shadow: var(--shadow-pop);
 }
 dialog.tsd[open] {
@@ -4629,18 +4631,40 @@ dialog.tsd::backdrop {
   margin: 0;
   font-size: var(--fs-lg);
 }
-.tsd-top {
+.tsd-body {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  padding: 0 var(--modal-padding) 12px;
+}
+.tsd-body h3 {
+  margin: 16px 0 6px;
+  font-size: var(--fs-xs);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--ui-mute);
+}
+.tsd-body .hint {
+  margin: 6px 0 0;
+}
+.tsd-preview {
+  padding: 10px 12px;
+  border: 1px solid var(--ui-line);
+  border-radius: var(--radius-sm);
+  font-size: var(--fs-lg);
+  min-width: 0;
+}
+.tsd-grid {
   display: flex;
   flex-wrap: wrap;
-  align-items: center;
   gap: 10px 18px;
-  padding: 4px var(--modal-padding) 12px;
-  border-bottom: 1px solid var(--ui-line);
+  margin-top: 8px;
 }
 .tsd-ctl {
   display: flex;
   flex-direction: column;
   gap: 4px;
+  min-width: 0;
   font-size: var(--fs-sm);
   color: var(--ui-mute);
 }
@@ -4649,7 +4673,7 @@ dialog.tsd::backdrop {
 }
 .tsd-w {
   min-height: 32px;
-  max-width: 160px;
+  max-width: 180px;
   font: inherit;
   font-size: var(--fs-sm);
 }
@@ -4660,48 +4684,40 @@ dialog.tsd::backdrop {
   padding: 3px 4px;
   font-size: var(--fs-md);
 }
-.tsd-unit {
-  color: var(--ui-mute);
+.tsd-ctl .cs {
+  min-width: 160px;
+  max-width: 220px;
 }
-.tsd-fit {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  margin-left: 6px;
-  min-height: 32px;
-  padding: 3px 10px;
-  font-size: var(--fs-md);
+.tsd-sample {
+  display: block;
+  color: var(--ui-ink);
+  line-height: 1.15;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
-.tsd-fitnote {
-  flex-basis: 100%;
-  font-size: var(--fs-sm);
-  color: var(--danger);
-}
-.tsd-fitnote:empty {
+.tsd-eff:empty {
   display: none;
 }
-.tsd-check {
+.tsd-warn[hidden] {
+  display: none;
+}
+.tsd-warn {
   display: flex;
   align-items: center;
-  gap: 6px;
-  font-size: var(--fs-md);
-  min-height: 32px;
-  cursor: pointer;
-}
-.tsd-apply {
-  flex-basis: 100%;
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 4px 14px;
-  font-size: var(--fs-sm);
-  color: var(--ui-mute);
-}
-.tsd-apply .tsd-check {
+  gap: 4px;
+  margin: 6px 0 0;
+  font-size: var(--fs-xs);
   color: var(--ui-ink);
 }
+.tsd-warn .ti {
+  color: var(--handle);
+}
+.tsd-statusbar {
+  padding: 8px var(--modal-padding);
+  border-top: 1px solid var(--ui-line);
+}
 .tsd-status {
-  flex-basis: 100%;
   display: flex;
   gap: 16px;
   font-size: var(--fs-md);
@@ -4713,86 +4729,6 @@ dialog.tsd::backdrop {
   color: var(--danger);
   font-weight: 600;
 }
-.tsd-lead {
-  margin: 0;
-  padding: 8px var(--modal-padding) 0;
-  font-size: var(--fs-sm);
-  color: var(--ui-mute);
-}
-.tsd-list {
-  flex: 1;
-  min-height: 0;
-  overflow: auto;
-  padding: 0 var(--modal-padding) 8px;
-}
-.tsd-group h3 {
-  margin: 14px 0 4px;
-  font-size: var(--fs-xs);
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
-  color: var(--ui-mute);
-}
-.tsd-row {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto auto auto 32px;
-  align-items: center;
-  gap: 12px;
-  padding: 8px 6px;
-  border-top: 1px solid var(--ui-line);
-}
-.tsd-row.unused .tsd-sample {
-  opacity: 0.55;
-}
-.tsd-name {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-  min-width: 0;
-}
-.tsd-sample {
-  color: var(--ui-ink);
-  line-height: 1.15;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-.tsd-also,
-.tsd-meta {
-  font-size: var(--fs-xs);
-  color: var(--ui-mute);
-}
-.tsd-meta {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0 10px;
-}
-.tsd-warn[hidden] {
-  display: none;
-}
-.tsd-warn {
-  display: flex;
-  align-items: center;
-  gap: 4px;
-  font-size: var(--fs-xs);
-  color: var(--ui-ink);
-}
-.tsd-warn .ti {
-  color: var(--handle);
-}
-.tsd-reset {
-  width: 32px;
-  height: 32px;
-  padding: 0;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-}
-.tsd-row:not(.mod) .tsd-reset {
-  visibility: hidden;
-}
-.tsd-row.mod {
-  background: var(--sel-faint);
-}
 .tsd-foot {
   display: flex;
   align-items: center;
@@ -4803,10 +4739,103 @@ dialog.tsd::backdrop {
 .tsd-gap {
   flex: 1;
 }
-.tsd-resetall {
+.tsd-reset,
+.dst-resetall,
+.dst-fit {
   display: inline-flex;
   align-items: center;
   gap: 6px;
+  min-width: 0;
+}
+.tsd-check {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: var(--fs-md);
+  min-height: 32px;
+  cursor: pointer;
+}
+/* carte « Styles de paragraphe » du panneau Document */
+.dst-fit {
+  justify-self: start;
+  margin-top: 6px;
+}
+.dst-checks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 14px;
+}
+.dst-list {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 2px;
+}
+.dst-group {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+}
+.dst-gname {
+  margin: 10px 0 2px;
+  font-size: var(--fs-xs);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--ui-mute);
+}
+.dst-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  min-width: 0;
+  min-height: 44px;
+  padding: 6px 8px;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: none;
+  text-align: left;
+  font: inherit;
+  color: var(--ui-ink);
+  cursor: pointer;
+}
+.dst-row[hidden] {
+  display: none;
+}
+@media (hover: hover) {
+  .dst-row:hover {
+    background: var(--sel-faint);
+  }
+}
+.dst-row > .ti {
+  color: var(--ui-mute);
+}
+.dst-name {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+.dst-name .tsd-sample {
+  font-size: var(--fs-md);
+}
+.dst-row.unused .tsd-sample {
+  opacity: 0.55;
+}
+.dst-spec,
+.dst-uses {
+  font-size: var(--fs-xs);
+  color: var(--ui-mute);
+}
+.dst-mod {
+  width: 8px;
+  height: 8px;
+  flex: none;
+  border-radius: 50%;
+  background: var(--ui-ink);
+}
+.dst-resetall {
+  justify-self: start;
+  margin-top: 8px;
 }
 /* éditeur de tableau : barre de mise en forme au-dessus de la cellule en saisie */
 .te-fmt {

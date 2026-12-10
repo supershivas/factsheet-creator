@@ -1,7 +1,11 @@
 # Changelog
 
-## 1.18.1 — 2026-12-10
+## 1.19.1 — 2026-12-10
 - Les alertes (dépassement, images peu définies, stockage plein) passent dans une pastille à côté des jauges Recto / Verso : un clic ouvre leur liste par-dessus l’aperçu, et la page ne se décale plus quand une alerte apparaît, même pendant un glisser-déposer
+
+## 1.19.0 — 2026-12-10
+- Carte « Styles de paragraphe » dans le panneau Document : taille du texte, interlignage, césure et la liste des styles ; un clic sur un style ouvre sa fenêtre avec la page en aperçu
+- Chaque style règle aussi sa police, sa couleur, son interlettrage et ses espaces avant et après
 
 ## 1.18.0 — 2026-12-10
 - Coller depuis Word, Google Docs ou une page web garde la structure : titres, gras, italique, souligné, listes et liens (jamais les couleurs, polices ni tailles)

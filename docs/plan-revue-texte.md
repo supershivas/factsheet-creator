@@ -72,7 +72,7 @@ Le Labo montre une variante à la fois ; « A » est l'actuelle.
 | # | Thème | Points | Modèle | Version prévue | Dépend de |
 |---|-------|--------|--------|----------------|-----------|
 | T1 | Fiabilité : langue, collage, PDF de tous les styles | F1, F2, F3, F4 | **Opus** | mineure (collage riche) — **faite en 1.18.0** | — |
-| T2 | Carte « Styles de paragraphe » et modale par style | M3 | **Opus** | mineure | — |
+| T2 | Carte « Styles de paragraphe » et modale par style | M3 | **Opus** | mineure — **faite en 1.19.0** | — |
 | T3 | Mise en forme d'une sélection : taille, graisse, police, interlettrage | M4 | **Opus** | mineure | — |
 | T4 | Un réglage = un endroit ; ménage du Labo texte ; couleur des filets | U1, U2, U3, F5 | **Sonnet** | correctif | L1, L2, L4, L5 |
 | T5 | Rechercher et remplacer, listes | M1, M2 | **Sonnet** | mineure | L3 |
@@ -116,7 +116,7 @@ Mets à jour docs/architecture/texte.md et CLAUDE.md (règle du collage). npm ru
 Version mineure.
 ```
 
-### T2 — Carte « Styles de paragraphe » (Opus)
+### T2 — Carte « Styles de paragraphe » (Opus) — faite en 1.19.0
 
 ```
 Lis CLAUDE.md, docs/plan-texte.md, docs/plan-revue-texte.md (M3, décision 1, session T2), docs/architecture/texte.md,

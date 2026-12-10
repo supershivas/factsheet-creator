@@ -20,19 +20,41 @@ const pick = async (page, item) => {
   await page.locator('.menu-pop:not([hidden]) .menu-item', { hasText: item }).first().click();
   await page.waitForTimeout(300);
 };
-/* interlignage de tout le document : carte Document, sous « Espacement » */
+/* carte « Styles de paragraphe » du document (menu Texte › Styles de paragraphe…) */
+const stylesCard = async (page) => {
+  await pick(page, 'Paragraph styles');
+  const c = page.locator('#props [data-card-id="doc-styles"]');
+  await expect(c.locator('.dst-row[data-style=body]')).toBeVisible();
+  return c;
+};
+/* fenêtre d'un style, ouverte depuis la carte */
+const styleDialog = async (page, k) => {
+  const c = await stylesCard(page);
+  await c.locator(`.dst-row[data-style=${k}]`).click();
+  const dlg = page.locator('dialog.tsd');
+  await expect(dlg).toBeVisible();
+  return dlg;
+};
+const fillTab = async (loc, v) => {
+  await loc.fill(String(v));
+  await loc.press('Tab');
+};
+/* interlignage de tout le document : carte « Styles de paragraphe » */
 const lineSpacing = async (page, label) => {
+  await stylesCard(page);
   await page
     .locator('#props .f', { hasText: 'Line spacing' })
     .locator('button', { hasText: new RegExp('^' + label + '$') })
     .click();
   await page.waitForTimeout(300);
 };
-/* « Appliquer aux » : cases de la fenêtre des styles, puis Appliquer */
+/* « Appliquer aux » : cases de la carte des styles (chaque case = une étape d'historique) */
 const applyTo = async (page, changes) => {
-  await pick(page, 'Paragraph styles');
-  for (const [k, on] of Object.entries(changes)) await page.locator(`dialog.tsd #tsdOn-${k}`).setChecked(on);
-  await page.locator('dialog.tsd').getByRole('button', { name: 'Apply' }).click();
+  await stylesCard(page);
+  for (const [k, on] of Object.entries(changes)) {
+    await page.locator(`#props #docOn-${k}`).setChecked(on);
+    await page.waitForTimeout(200);
+  }
   await page.waitForTimeout(300);
 };
 /* corps et interlignage (px) du premier paragraphe courant, d'un titre de section et du titre du header */
@@ -113,58 +135,124 @@ test('taille choisie à la main et chiffres clés suivent l’échelle ; réglag
   expect(errors).toEqual([]);
 });
 
-/* Fenêtre « Styles de paragraphe » : aperçu en direct sans toucher au document, Appliquer = une étape d'historique, Échap annule */
+/* Carte « Styles de paragraphe » et fenêtre d'un style : aperçu en direct sans toucher au document, Appliquer = une étape
+   d'historique, Échap annule */
 const docTextSet = (page) => page.evaluate(() => JSON.parse(localStorage.getItem('factsheet-creator-v1')).textSet);
-test('styles de paragraphe : aperçu, appliquer, annuler, revenir au gabarit', async ({ page }) => {
+test('styles de paragraphe : carte, aperçu, appliquer, annuler, revenir au gabarit', async ({ page }) => {
   const errors = watchErrors(page);
   await load(page);
   const s0 = await sizes(page);
-  await pick(page, 'Paragraph styles');
-  const dlg = page.locator('dialog.tsd');
-  await expect(dlg).toBeVisible();
+  const card = await stylesCard(page);
+  await expect(card.locator('[data-style=overline], [data-style=title], [data-style=subtitle]')).toHaveCount(0); // pas de header
+  await expect(card.locator('.dst-row[data-style=body] .dst-uses')).toContainText('in the document');
+  await expect(card.locator('.dst-row[data-style=figureSm]')).toBeHidden(); // inutilisé et non modifié
+  let dlg = await styleDialog(page, 'body');
   await expect(dlg.locator('.tsd-page')).toHaveCount(2);
-  await expect(dlg.locator('[data-style=overline], [data-style=title], [data-style=subtitle]')).toHaveCount(0); // pas de header
-  const body = dlg.locator('.tsd-row[data-style=body]');
-  await expect(body.locator('.tsd-uses')).toContainText('in the document');
-  await body.locator('input').first().fill('10');
-  await body.locator('input').first().press('Tab');
+  const size = () => dlg.locator('.pp-stepper input').first();
+  await fillTab(size(), 10);
   await page.waitForTimeout(300);
   let s = await sizes(page);
   expect(s.body.fs).toBeCloseTo((10 * 4) / 3, 1);
   expect(s.body.lh).toBe(18); // 21 × 10/12 = 17,5 → 18
   expect(s.title).toEqual(s0.title);
   expect((await docTextSet(page)).styles).toEqual({}); // aperçu seulement
-  await expect(body).toHaveClass(/mod/);
+  await expect(dlg).toHaveClass(/\bmod\b/);
   /* Échap : rien n'a changé */
   await page.keyboard.press('Escape');
   await expect(dlg).toHaveCount(0);
   await page.waitForTimeout(300);
   expect((await sizes(page)).body).toEqual(s0.body);
   /* Appliquer */
-  await pick(page, 'Paragraph styles');
-  await dlg.locator('.tsd-row[data-style=body] input').first().fill('10');
-  await dlg.locator('.tsd-row[data-style=body] input').first().press('Tab');
-  await dlg.locator('.tsd-row[data-style=source] input').nth(1).fill('7.5');
-  await dlg.locator('.tsd-row[data-style=source] input').nth(1).press('Tab');
+  dlg = await styleDialog(page, 'body');
+  await fillTab(size(), 10);
   await dlg.getByRole('button', { name: 'Apply' }).click();
   await expect(dlg).toHaveCount(0);
+  dlg = await styleDialog(page, 'source');
+  await fillTab(dlg.locator('.pp-stepper input').nth(1), 7.5);
+  await dlg.getByRole('button', { name: 'Apply' }).click();
   await page.waitForTimeout(400);
   expect((await docTextSet(page)).styles).toEqual({ body: { size: 10 }, source: { lh: 10.5 } });
   s = await sizes(page);
   expect(s.body.fs).toBeCloseTo((10 * 4) / 3, 1);
-  /* une seule étape d'historique */
+  await expect(page.locator('#props .dst-row[data-style=body]')).toHaveClass(/mod/);
+  /* une étape d'historique par fenêtre */
   await page.keyboard.press(process.platform === 'darwin' ? 'Meta+z' : 'Control+z');
   await page.waitForTimeout(400);
-  expect((await sizes(page)).body).toEqual(s0.body);
+  expect((await docTextSet(page)).styles).toEqual({ body: { size: 10 } });
   await page.keyboard.press(process.platform === 'darwin' ? 'Meta+Shift+z' : 'Control+y');
   await page.waitForTimeout(400);
   /* retour au gabarit d'un style */
-  await pick(page, 'Paragraph styles');
-  await dlg.locator('.tsd-row[data-style=body] .tsd-reset').click();
-  await expect(dlg.locator('.tsd-row[data-style=body]')).not.toHaveClass(/mod/);
+  dlg = await styleDialog(page, 'body');
+  await dlg.locator('.tsd-reset').click();
+  await expect(dlg).not.toHaveClass(/\bmod\b/);
   await dlg.getByRole('button', { name: 'Apply' }).click();
   await page.waitForTimeout(400);
   expect((await docTextSet(page)).styles).toEqual({ source: { lh: 10.5 } });
+  /* tout rétablir */
+  await page.locator('#props .dst-resetall').click();
+  await page.waitForTimeout(400);
+  expect((await docTextSet(page)).styles).toEqual({});
+  await expect(page.locator('#props .dst-resetall')).toBeDisabled();
+  expect(errors).toEqual([]);
+});
+
+/* Police, couleur, interlettrage, espaces d'un style : sur les paragraphes de ce style ; la couleur cède à celle d'une colonne */
+test('styles de paragraphe : police, couleur, interlettrage et espaces', async ({ page }) => {
+  const errors = watchErrors(page);
+  await load(
+    page,
+    `const cols = d.sections.flatMap((x) => x.subs).flatMap((x) => x.cols).filter((x) => x.type === 'text');
+     cols[0].text = 'Premier paragraphe\\nDeuxième paragraphe\\n@source Source du bloc';
+     cols[1].text = 'Texte coloré par la colonne';
+     cols[1].fg = 'accent';`,
+  );
+  const dlg = await styleDialog(page, 'body');
+  await dlg.locator('.tsd-font button[data-f=serif]').click();
+  await dlg.locator('.cs').click();
+  await page.locator('.cs-pop .cs-opt').nth(1).click(); // première couleur de la palette
+  await fillTab(dlg.locator('.pp-stepper input').nth(2), 20); // interlettrage
+  await fillTab(dlg.locator('.pp-stepper input').nth(3), 12); // espace avant
+  await fillTab(dlg.locator('.pp-stepper input').nth(4), 9); // espace après
+  await dlg.getByRole('button', { name: 'Apply' }).click();
+  await page.waitForTimeout(400);
+  const st = (await docTextSet(page)).styles.body;
+  expect(st).toMatchObject({ f: 'serif', ls: 20, before: 12, after: 9 });
+  expect(typeof st.color).toBe('string');
+  const r = await page.evaluate((color) => {
+    const pg = document.querySelector('.page-recto:not(.ovf-clone)');
+    const ps = [...pg.querySelectorAll('.rich p:not([class])')];
+    const a = ps.find((p) => p.textContent === 'Premier paragraphe'),
+      b = ps.find((p) => p.textContent === 'Deuxième paragraphe'),
+      c = ps.find((p) => p.textContent.startsWith('Texte coloré')),
+      src = [...pg.querySelectorAll('.rich .p-source')].find((p) => p.textContent === 'Source du bloc');
+    const cs = (e) => getComputedStyle(e);
+    const probe = document.createElement('span');
+    probe.style.color = `var(--c-${color})`;
+    pg.append(probe);
+    const want = cs(probe).color;
+    probe.remove();
+    return {
+      font: cs(a).fontFamily,
+      ls: parseFloat(cs(a).letterSpacing) / parseFloat(cs(a).fontSize),
+      firstTop: parseFloat(cs(a).marginTop),
+      secondTop: parseFloat(cs(b).marginTop),
+      afterA: parseFloat(cs(a).marginBottom),
+      colorA: cs(a).color,
+      colorC: cs(c).color,
+      colColor: cs(c.closest('[data-sel]')).color,
+      srcFont: cs(src).fontFamily,
+      lastAfter: parseFloat(cs(b).marginBottom),
+      want,
+    };
+  }, st.color);
+  expect(r.font).toContain('Source Serif');
+  expect(r.ls).toBeCloseTo(0.02, 3);
+  expect(r.firstTop).toBe(0); // pas d'espace avant le premier paragraphe du bloc
+  expect(r.secondTop).toBe(12);
+  expect(r.afterA).toBe(9);
+  expect(r.colorC).toBe(r.colColor); // la couleur de la colonne l'emporte
+  expect(r.colorA).toBe(r.want); // couleur du style
+  expect(r.srcFont).not.toContain('Source Serif'); // un autre style n'est pas touché
   expect(errors).toEqual([]);
 });
 
@@ -202,14 +290,12 @@ test('dataviz et chiffres clés suivent l’échelle ; « Appliquer aux » les e
   expect(v2.body).toBeCloseTo(v1.body, 2);
   expect(v2.excluded).toBeGreaterThan(0);
   expect((await docTextSet(page)).skip).toEqual(['figure', 'viz']);
-  /* la fenêtre des styles montre les mêmes cases */
-  await pick(page, 'Paragraph styles');
-  await expect(page.locator('dialog.tsd #tsdOn-viz')).not.toBeChecked();
-  await expect(page.locator('dialog.tsd #tsdOn-text')).toBeChecked();
-  await page.locator('dialog.tsd #tsdOn-viz').check();
-  await page.waitForTimeout(300);
-  expect((await vizSizes(page)).vizMin / v0.vizMin).toBeCloseTo(0.8, 1); // aperçu en direct
-  await page.keyboard.press('Escape');
+  /* la carte montre les mêmes cases */
+  await expect(page.locator('#props #docOn-viz')).not.toBeChecked();
+  await expect(page.locator('#props #docOn-text')).toBeChecked();
+  await page.locator('#props #docOn-viz').check();
+  await page.waitForTimeout(400);
+  expect((await vizSizes(page)).vizMin / v0.vizMin).toBeCloseTo(0.8, 1);
   await pick(page, 'Reset text settings');
   expect((await vizSizes(page)).viz).toBeCloseTo(v0.viz, 2);
   expect(errors).toEqual([]);
@@ -273,19 +359,20 @@ test('ajuster pour tenir : un document qui tient revient à 100 %', async ({ pag
   await page.waitForTimeout(400);
   const d = await page.evaluate(() => JSON.parse(localStorage.getItem('factsheet-creator-v1')));
   expect(d.textSet.scale).toBe(1);
-  /* la fenêtre : même calcul sur le brouillon */
+  /* le bouton de la carte : même calcul */
   await pick(page, 'Smaller text');
-  await pick(page, 'Paragraph styles');
-  await page.locator('dialog.tsd .tsd-fit').click();
-  await expect(page.locator('dialog.tsd input[aria-label="Size of all text (%)"]')).toHaveValue('100');
-  await page.keyboard.press('Escape');
+  await stylesCard(page);
+  await page.locator('#props .dst-fit').click();
+  await page.waitForTimeout(400);
+  await expect(page.locator('#props .doc-scale input[type=range]')).toHaveValue('100');
   expect(errors).toEqual([]);
 });
 
-test('carte Document : curseur de taille du texte (80–120 %) et retour à 100 %', async ({ page }) => {
+test('carte des styles : curseur de taille du texte (80–120 %) et retour à 100 %', async ({ page }) => {
   const errors = watchErrors(page);
   await load(page);
   const s0 = await sizes(page);
+  await stylesCard(page);
   const range = page.locator('#props .doc-scale input[type=range]');
   await expect(range).toHaveAttribute('min', '80');
   await expect(range).toHaveAttribute('max', '120');
@@ -311,20 +398,19 @@ test('carte Document : curseur de taille du texte (80–120 %) et retour à 100 
 test('styles de paragraphe : graisse d’un style, appliquée aux pages et gardée dans le document', async ({ page }) => {
   const errors = watchErrors(page);
   await openApp(page, 'default');
-  await pick(page, 'Paragraph styles');
-  const dlg = page.locator('dialog.tsd');
-  const sec = dlg.locator('.tsd-row[data-style=section]');
-  await expect(sec.locator('select.tsd-w')).toHaveValue('');
-  await sec.locator('select.tsd-w').selectOption('400');
-  await expect(sec.locator('.tsd-sample')).toHaveCSS('font-weight', '400');
+  let dlg = await styleDialog(page, 'section');
+  await expect(dlg.locator('select.tsd-w')).toHaveValue('');
+  await dlg.locator('select.tsd-w').selectOption('400');
+  await expect(dlg.locator('.tsd-sample')).toHaveCSS('font-weight', '400');
   await dlg.getByRole('button', { name: 'Apply' }).click();
   await expect(page.locator('#stage .page:not(.ovf-clone) .sec-title').first()).toHaveCSS('font-weight', '400');
   const doc = await page.evaluate(() => JSON.parse(localStorage.getItem('factsheet-creator-v1')));
   expect(doc.textSet.styles.section).toEqual({ w: 400 });
+  await expect(page.locator('#props .dst-row[data-style=section] .tsd-sample')).toHaveCSS('font-weight', '400');
   // revenir au gabarit : la graisse repart avec le reste
-  await pick(page, 'Paragraph styles');
-  await sec.locator('.tsd-reset').click();
-  await expect(sec.locator('select.tsd-w')).toHaveValue('');
+  dlg = await styleDialog(page, 'section');
+  await dlg.locator('.tsd-reset').click();
+  await expect(dlg.locator('select.tsd-w')).toHaveValue('');
   await dlg.getByRole('button', { name: 'Apply' }).click();
   await expect(page.locator('#stage .page:not(.ovf-clone) .sec-title').first()).toHaveCSS('font-weight', '700');
   expect(errors).toEqual([]);

@@ -589,6 +589,7 @@ export function remapColors(doc, fn, bg = fn, fill = bg) {
         else walk(o[k]);
       }
   };
+  if (doc.textSet && doc.textSet.styles) walk(doc.textSet.styles); // couleur d'un style de paragraphe (carte « Styles de paragraphe »)
   (doc.sections || []).forEach((sec) => {
     sec.bg = bg(sec.bg);
     if (sec.fg) sec.fg = fn(sec.fg);

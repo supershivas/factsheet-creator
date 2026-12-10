@@ -6,7 +6,7 @@ import { openPalette } from '../palette.js';
 import { openMedia } from '../media.js';
 import { LOCALES } from '../state.js';
 import { initI18n, getLang, LANGS } from '../i18n.js';
-import { openTextStyles } from './textstyles-ui.js';
+import { showStylesCard } from '../props/doc-styles.js';
 import { fitText, pctLabel } from './fit.js';
 import { keyOf } from './shortcut-list.js';
 import { openShortcuts } from './shortcuts-ui.js';
@@ -45,7 +45,7 @@ function textItems(ctx) {
   };
   const now = pctLabel(cur().scale);
   return [
-    { label: 'Styles de paragraphe…', icon: 'typography', run: () => openTextStyles(ctx) },
+    { label: 'Styles de paragraphe…', icon: 'typography', run: () => showStylesCard(ctx) },
     '-',
     { label: 'Ajuster pour tenir', icon: 'arrows-minimize', run: () => fitText(ctx) },
     {
