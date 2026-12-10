@@ -4,8 +4,7 @@ Idées évoquées avec le propriétaire, **pas encore développées**. Les retir
 
 - **Carte : réordonner ses éléments** (étiquette, icône, titre, chiffre, texte, lien) : aujourd'hui l'ordre est fixe (`renderCard`, `card.js`). Piste : une liste « Éléments » dans les options de la carte, avec le moteur de glisser-déposer commun (`editor/dnd.js`), ordre stocké dans la carte (nouvelle clé, ancienne mise en page par défaut quand elle est absente, sans renommer de clé existante).
 - **Revues restantes** (après l'import d'image, les dataviz et les tableaux, décembre 2026), dans l'ordre conseillé :
-  1. **Texte** : éditeur riche, styles de paragraphe, listes, typographie automatique, fenêtre « Styles de paragraphe… »,
-     césure ; phases écartées de `docs/plan-texte.md` (styles des graphiques).
+  1. **Texte** : plan et sessions dans `docs/plan-revue-texte.md` (en cours).
   2. **Qualité d'impression** (restes de l'audit, `docs/plan-dette-technique.md`) : valeur minimale des teintes très claires
      (sous ~5 %), petits textes bleus en deux encres (repérage), bloc dataviz vide (`.viz-ph`) parti dans le PDF, contrôle en
      amont d'Acrobat (propriétaire).
