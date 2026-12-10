@@ -37,34 +37,53 @@ Les réglages du texte sont répartis sur **sept** endroits : menu Texte, fenêt
 |---|--------|
 | M1 | **Rechercher et remplacer** dans tout le document (textes, cartes, chiffres clés, tableaux, titres et sources des dataviz, header). |
 | M2 | **Listes** : pas de choix du repère (disque, tiret, 1. 1) a.), du numéro de départ, du retrait (sujet `listes` du Labo). |
-| M3 | **Styles** : la fenêtre règle corps, interlignage et graisse ; pas d'espace avant / après ni de couleur par style (aujourd'hui bloc par bloc, dans le burger). « Chiffre clé (petit) » est historique (`#####`). |
+| M3 | **Styles de paragraphe dans les options du document** : la fenêtre « Styles de paragraphe… » (menu Texte) règle corps, interlignage et graisse, tous les styles d'un coup ; ni couleur, ni police, ni interlettrage, ni espace avant / après par style (aujourd'hui bloc par bloc, dans le burger). Les projets dataviz, eux, listent leurs styles dans leur accueil (`vizhome.js` : une ligne par style, pastille de couleur, survol qui repère les textes dans l'aperçu). « Chiffre clé (petit) » est historique (`#####`). |
+| M4 | **Mise en forme d'une sélection** : sur un ou plusieurs mots d'un bloc, on peut changer la couleur et le surlignage (`{c:}`, `{h:}`), pas la taille, la graisse, la police ni l'interlettrage. |
 
-## 2. Décisions à prendre (propriétaire), avant les sessions concernées
+## 2. Décisions
 
-1. **Barre de texte** (Labo `barre`) : garder l'actuelle, la compacte, ou la **barre volante** au-dessus de la sélection ?
-   La barre volante suppose l'édition dans la page (session T4).
-2. **Panneau d'une colonne texte** (Labo `paneltexte`) : cartes à la suite, trois onglets, ou carte Texte à sous-onglets ?
-3. **Listes** (Labo `listes`) : deux boutons, menu de repères, ou carte « Liste » ?
-4. **Édition dans la page** : la veut-on (T4) ? C'est le chantier le plus lourd et le plus risqué de la revue.
-5. **Collage riche** : garder gras, italique, souligné, listes, liens, et titres (convertis en Titre 1 / Titre 2) ; jamais
-   couleurs, polices, tailles ni images. À confirmer.
+### Prises le 2026-12-10
+
+1. **Styles de paragraphe** : une **carte « Styles de paragraphe »** dans les options du document (panneau de droite, comme
+   l'accueil d'un projet dataviz mais en carte) : la liste des styles, chacun s'édite dans une **modale**. Elle **remplace**
+   la fenêtre « Styles de paragraphe… » : le menu Texte ouvre cette carte.
+2. **Mise en forme d'une sélection** : taille, graisse, police (Sans / Serif) et interlettrage, en plus de la couleur et du
+   surlignage existants.
+3. **Saisie** : dans le panneau d'abord ; l'écriture dans la page reste une session à part (T6), lancée plus tard après un
+   prototype.
+4. **Collage** : structure seule (gras, italique, souligné, exposant / indice, listes, liens, titres → Titre 1 / Titre 2) ;
+   jamais couleurs, polices, tailles ni images.
+
+### À trancher au Labo (avant T4 et T5)
+
+Le Labo montre une variante à la fois ; « A » est l'actuelle.
+
+| # | Sujet | Lien | Question |
+|---|-------|------|----------|
+| L1 | Barre de texte | https://supershivas.github.io/factsheet-creator/labo.html#barre-A | Actuelle, compacte, ou barre volante (cette dernière attend T6) ? |
+| L2 | Panneau d'une colonne texte | https://supershivas.github.io/factsheet-creator/labo.html#paneltexte-A | Cartes à la suite, trois onglets, carte Texte à sous-onglets ? |
+| L3 | Listes | https://supershivas.github.io/factsheet-creator/labo.html#listes-A | Deux boutons, menu de repères, carte « Liste » ? |
+| L4 | Options avancées | https://supershivas.github.io/factsheet-creator/labo.html#avance-A | Burger sur le bloc, dans la carte, ou dans la barre (actuel) ? |
+| L5 | Police et taille | https://supershivas.github.io/factsheet-creator/labo.html#police-A | Deux listes (actuel), barre au-dessus de la page, aperçu et échelle ? |
+| — | Pistes (pour mémoire) | https://supershivas.github.io/factsheet-creator/labo.html#pistes-A | Paragraphe, caractères, document : ce qui reste à retenir. |
 
 ## 3. Sessions
 
 | # | Thème | Points | Modèle | Version prévue | Dépend de |
 |---|-------|--------|--------|----------------|-----------|
-| T1 | Fiabilité : langue, collage, PDF de tous les styles | F1, F2, F3, F4 | **Opus** | correctif (ou mineure si le collage riche est livré) | décision 5 |
-| T2 | Un réglage = un endroit ; ménage du Labo texte | U1, U2, U3, F5 | **Sonnet** | correctif | décisions 1, 2, 3 |
-| T3 | Rechercher et remplacer, listes | M1, M2 | **Sonnet** | mineure | décision 3 |
-| T4 | Édition dans la page (si retenue) | U4 | **Opus** | mineure | décisions 1, 4 |
-| T5 | Styles : espaces et couleur par style, style historique | M3 | **Sonnet** | mineure | — |
+| T1 | Fiabilité : langue, collage, PDF de tous les styles | F1, F2, F3, F4 | **Opus** | mineure (collage riche) | — |
+| T2 | Carte « Styles de paragraphe » et modale par style | M3 | **Opus** | mineure | — |
+| T3 | Mise en forme d'une sélection : taille, graisse, police, interlettrage | M4 | **Opus** | mineure | — |
+| T4 | Un réglage = un endroit ; ménage du Labo texte ; couleur des filets | U1, U2, U3, F5 | **Sonnet** | correctif | L1, L2, L4, L5 |
+| T5 | Rechercher et remplacer, listes | M1, M2 | **Sonnet** | mineure | L3 |
+| T6 | Écrire dans la page (plus tard, prototype d'abord) | U4 | **Opus** | mineure | L1 |
 
 Pourquoi ces modèles (même règle que `docs/plan-ameliorations.md`) : **Opus** là où une erreur abîme le contenu ou
-l'impression (collage, langue, PDF, édition en direct dans la page qui se redessine) ; **Sonnet** pour l'interface bien
-cadrée par ce plan et par les variantes du Labo.
+l'impression (collage, langue, PDF ; modèle `doc.textSet` lu par tous les rendus ; nouvelle accolade en ligne lue par la
+saisie, le rendu, la mesure et le PDF ; édition dans une page qui se redessine) ; **Sonnet** pour l'interface bien cadrée
+par ce plan et par les variantes du Labo.
 
-Ordre : T1 d'abord (aucune décision d'interface ne l'attend, hormis la 5). Puis passage au Labo pour les décisions 1 à 4,
-puis T2 → T3 → T5, et T4 seulement si elle est retenue (après T2, qui fixe la barre).
+Ordre : T1 → T2 → T3 (aucune décision du Labo ne les attend), puis T4 et T5 une fois le Labo tranché, T6 plus tard.
 
 Chaque prompt ci-dessous se colle tel quel dans une nouvelle session sur `supershivas/factsheet-creator`.
 
@@ -73,90 +92,120 @@ Chaque prompt ci-dessous se colle tel quel dans une nouvelle session sur `supers
 ### T1 — Fiabilité du texte (Opus)
 
 ```
-Lis CLAUDE.md, docs/plan-revue-texte.md (constats F1 à F4, session T1), docs/architecture/texte.md et docs/architecture/pdf.md.
+Lis CLAUDE.md, docs/plan-revue-texte.md (constats F1 à F4, décision 4, session T1), docs/architecture/texte.md et
+docs/architecture/pdf.md.
 
 1. F1 : la césure d'un bloc (carte « Paragraphe », blockStyle de textstyles.js) suit la langue du document
    (doc.locale, comme render.js), jamais « fr » en dur ; vérifie les autres lang en dur (grep).
 2. F2 : le champ de saisie riche (richEditor) et les champs multilignes portent le lang du document, pour que le correcteur
    du navigateur suive la langue du document.
-3. F3 : collage riche dans richEditor. Lire text/html du presse-papiers (Word, Google Docs, pages web) dans un DOMParser,
-   sans jamais insérer ce HTML : ne garder que paragraphes, retours à la ligne, gras, italique, souligné, exposant / indice,
-   listes à puces et numérotées, liens http/https/mailto (comme insertLink), titres h1 / h2 → Titre 1 / Titre 2 ; tout le
-   reste ignoré (styles, classes, couleurs, polices, images, balises mso). Réutiliser l'approche de table/paste.js (fonctions
-   pures, DOMParser passé en paramètre). Selon le niveau du champ (fmt : full / inline / basic / plain), ne garder que ce
-   qu'il sait rendre ; repli text/plain. Les champs 'plain' restent en texte brut.
+3. F3 : collage riche dans richEditor (décision 4). Lire text/html du presse-papiers (Word, Google Docs, pages web) dans un
+   DOMParser, sans jamais insérer ce HTML : ne garder que paragraphes, retours à la ligne, gras, italique, souligné,
+   exposant / indice, listes à puces et numérotées, liens http/https/mailto (comme insertLink), titres h1 / h2 → Titre 1 /
+   Titre 2 ; tout le reste ignoré (styles, classes, couleurs, polices, tailles, images, balises mso). Réutiliser l'approche
+   de table/paste.js (fonctions pures, DOMParser passé en paramètre). Selon le niveau du champ (fmt : full / inline / basic),
+   ne garder que ce qu'il sait rendre ; repli text/plain ; les champs 'plain' restent en texte brut.
 4. F4 : document de test qui contient chaque style de PSTYLES et chaque accolade en ligne (gras, italique, souligné,
    exposant, couleur, surlignage, barré, capitales, petites capitales, lien, note), en Sans et en Serif, avec interlettrage
    et césure ; test PDF qui vérifie polices incorporées, italique réel, liens, et que le texte extrait est complet.
    Corriger ce qui sort faux dans le PDF.
 Tests Playwright pour 1 à 3 (collage : fixtures HTML de Word et de Google Docs, et une page avec script / image / style).
 Mets à jour docs/architecture/texte.md et CLAUDE.md (règle du collage). npm run check && npm test avant de pousser.
-Version : correctif, mineure si le collage riche est livré.
+Version mineure.
 ```
 
-### T2 — Un réglage = un endroit (Sonnet)
+### T2 — Carte « Styles de paragraphe » (Opus)
 
 ```
-Lis CLAUDE.md, docs/plan-revue-texte.md (constats U1, U2, U3, F5, décisions 1 à 3 telles que le propriétaire les a
-tranchées, session T2) et docs/architecture/interface.md (Labo, panneaux).
+Lis CLAUDE.md, docs/plan-texte.md, docs/plan-revue-texte.md (M3, décision 1, session T2), docs/architecture/texte.md,
+src/editor/textstyles-ui.js (fenêtre actuelle) et l'accueil d'un projet dataviz (src/vizhome.js : liste des styles,
+survol qui repère les textes dans l'aperçu) comme modèle.
 
-1. Appliquer les variantes retenues au Labo pour la barre de texte (sujet `barre`) et le panneau d'une colonne texte
-   (sujet `paneltexte`), sauf la barre volante (session T4).
+1. Carte « Styles de paragraphe » dans les options du document (props/document.js) : en tête, taille de tous les textes,
+   crans d'interlignage, césure partout, « Appliquer aux » (textSet.skip) et « Ajuster pour tenir » (editor/fit.js) ; puis
+   une ligne par style groupée comme PSTYLES (nom écrit dans sa typographie, corps / interlignage, nombre d'usages, point si
+   modifié, survol = textes repérés dans l'aperçu). Le header n'y figure jamais. Aide « ? » dans CARD_HELP.
+2. Clic sur un style = modale d'édition de ce style (js/dialog.js ou même aspect) qui laisse la page visible : corps,
+   interlignage, graisse (STYLE_WEIGHTS), couleur (clé de la palette, remapColors / COLOR_PROP), police (Sans / Serif),
+   interlettrage, espace avant / après (grille de 3 px) ; aperçu en direct par ctx.previewAs (brouillon, le document ne
+   change pas), recto et verso tiennent-ils (comme la fenêtre actuelle), « Revenir au gabarit », Appliquer = une étape
+   d'historique, Échap / Annuler = rien ne change ; signal sous 8 pt / 6 pt.
+3. Modèle : nouvelles clés dans doc.textSet.styles (textSetOf, migrate), sans renommer d'existante ; un réglage du bloc
+   (burger, carte « Police et taille ») garde la priorité ; cssVars / rc.type / typeIn(env) lisent les nouvelles valeurs ;
+   à réglages par défaut, rendu identique (captures de référence inchangées). PDF vérifié (couleur par makeInk).
+4. La fenêtre « Styles de paragraphe… » est retirée : le menu Texte ouvre la carte (panneau Document, carte dépliée).
+   « Chiffre clé (petit) » : masqué de la liste s'il n'est pas utilisé, toujours lu (`#####`).
+5. Relire les avertissements de la factsheet par défaut (defaultDoc) : aucun débordement.
+Tests (textset.spec.js et nouveaux : modale, annulation, historique, PDF de la couleur d'un style, isolation), i18n.
+docs/architecture/texte.md, docs/plan-texte.md, CLAUDE.md. npm run check && npm test. Version mineure.
+```
+
+### T3 — Mise en forme d'une sélection (Opus)
+
+```
+Lis CLAUDE.md (« Nouvelle accolade de mise en forme en ligne »), docs/plan-revue-texte.md (M4, décision 2, session T3),
+docs/architecture/texte.md, src/viz/inline.js et src/fields/rich.js.
+
+Objectif : sélectionner un ou plusieurs mots d'un bloc de texte (champ du panneau) et changer leur taille, graisse, police
+(Sans / Serif) et interlettrage, comme la couleur aujourd'hui.
+1. Une seule nouvelle accolade de style de caractère qui porte ces réglages ensemble (ex. {x:s=12;w=600;f=serif;ls=50|texte}
+   — choisis une forme lisible et extensible ; refuse toute valeur hors bornes à la lecture), par inlineMk, stripInline,
+   htmlToMk / fmtStyle, wrapInline ; imbrication avec les accolades existantes (couleur, lien…) testée.
+2. Rendu : la taille suit l'échelle du document (calc(… * var(--t-scale))) ; l'interligne du paragraphe ne casse pas ;
+   la graisse se limite aux fichiers de police présents (STYLE_WEIGHTS) ; PDF : polices et graisses incorporées, taille et
+   interlettrage exacts (test PDF).
+3. Barre de texte : contrôles Taille, Graisse, Police, Interlettrage à côté de la couleur, pour les niveaux 'full' et
+   'inline' seulement (pas 'basic' / 'plain' : les textes dessinés en SVG ne savent pas les rendre) ; état de la sélection
+   affiché ; « Effacer la mise en forme » retire aussi cette accolade.
+4. Copier-coller de structure (clip.js) et Rechercher (plus tard) : le texte visible reste lisible (stripInline).
+Tests Playwright (saisie, aller-retour du balisage, rendu, PDF, échelle du document). i18n, CARD_HELP si une carte change.
+docs/architecture/texte.md, CLAUDE.md. npm run check && npm test. Version mineure.
+```
+
+### T4 — Un réglage = un endroit (Sonnet)
+
+```
+Lis CLAUDE.md, docs/plan-revue-texte.md (U1, U2, U3, F5, décisions du Labo L1, L2, L4, L5 telles que le propriétaire les a
+tranchées, session T4) et docs/architecture/interface.md (Labo, panneaux).
+
+1. Appliquer les variantes retenues au Labo (barre de texte sauf la barre volante, panneau d'une colonne texte, options
+   avancées, police et taille).
 2. U1 : interlignage et interlettrage d'un bloc à un seul endroit (mêmes clés adv.lh / adv.ls, aucune migration) ; corriger
    les textes d'aide qui renvoient ailleurs.
-3. U2 : césure : la carte « Paragraphe » dit si la césure de tout le document est déjà active (menu Texte) ; un seul libellé.
-4. F5 : couleur des filets du bloc (clé de la palette, nom reconnu par COLOR_PROP, passe par remapColors) ; bleu par défaut,
-   rien ne change pour les fichiers existants.
+3. U2 : césure : la carte « Paragraphe » dit si la césure de tout le document est déjà active ; un seul libellé.
+4. F5 : couleur des filets du bloc (clé de la palette, nom reconnu par COLOR_PROP, remapColors) ; bleu par défaut.
 5. U3 / D7 : dans labo.js, marquer « retenue » les variantes adoptées et retirer les sujets du groupe Texte entièrement
-   adoptés (labo-text.js, labo-textpanel.js) ; garder ceux qui restent à trancher.
-Aides « ? » (CARD_HELP) à jour pour toute carte changée ; traductions EN dans i18n.js. Pas d'élargissement de panneau
-(captures). npm run check && npm test. Version : correctif.
+   adoptés ; garder ceux qui restent à trancher.
+Aides « ? » à jour, traductions EN. Pas d'élargissement de panneau (captures). npm run check && npm test. Version : correctif.
 ```
 
-### T3 — Rechercher et remplacer, listes (Sonnet)
+### T5 — Rechercher et remplacer, listes (Sonnet)
 
 ```
-Lis CLAUDE.md, docs/plan-revue-texte.md (M1, M2, décision 3, session T3) et docs/architecture/texte.md.
+Lis CLAUDE.md, docs/plan-revue-texte.md (M1, M2, décision du Labo L3, session T5) et docs/architecture/texte.md.
 
-1. M1 : « Rechercher et remplacer » (menu Édition, Cmd/Ctrl + F déclaré dans shortcut-list.js ; Cmd/Ctrl + H ou Alt
-   selon ce que le navigateur laisse passer). Cherche dans tous les textes du document : colonnes texte, cartes, chiffres
-   clés, cellules de tableau, titres / sources / libellés des dataviz, header, textes libres, notes. Liste des résultats
-   avec leur endroit (clic = sélectionne l'élément et le montre), casse et mot entier, remplacer un / tout. Le remplacement
-   ne casse jamais le balisage (accolades {…|…}, préfixes # et @) : ne remplacer que dans le texte visible ; « Tout
-   remplacer » = un seul pas d'historique (ctx.changed). Rien en lecture seule (isReadOnly).
-2. M2 : listes selon la variante retenue au Labo (sujet `listes`) : repère, numéro de départ, retrait ; nouvelles clés sans
-   renommer d'existante, repère en vrai élément (jamais de pseudo-élément), lisible par le PDF.
-Tests Playwright (recherche dans chaque type, remplacement qui préserve le balisage, annulation en un pas, PDF des listes).
-docs/architecture/texte.md, CARD_HELP, i18n. npm run check && npm test. Version : mineure.
+1. M1 : « Rechercher et remplacer » (menu Édition, Cmd/Ctrl + F déclaré dans shortcut-list.js). Cherche dans tous les
+   textes du document : colonnes texte, cartes, chiffres clés, cellules de tableau, titres / sources / libellés des dataviz,
+   header, textes libres, notes. Liste des résultats avec leur endroit (clic = sélectionne l'élément et le montre), casse et
+   mot entier, remplacer un / tout. Ne remplacer que dans le texte visible (jamais dans les accolades {…|…} ni les préfixes
+   # et @) ; « Tout remplacer » = un pas d'historique ; rien en lecture seule (isReadOnly).
+2. M2 : listes selon la variante retenue (repère, numéro de départ, retrait) ; nouvelles clés, repère en vrai élément,
+   lisible par le PDF.
+Tests Playwright, docs/architecture/texte.md, CARD_HELP, i18n. npm run check && npm test. Version mineure.
 ```
 
-### T4 — Édition dans la page (Opus, si retenue)
+### T6 — Écrire dans la page (Opus, plus tard)
 
 ```
-Lis CLAUDE.md, docs/plan-revue-texte.md (U4, décisions 1 et 4, session T4), docs/architecture/texte.md,
-docs/architecture/document.md (interactions) et le sujet `barre` du Labo (variante « Barre volante »).
+Lis CLAUDE.md, docs/plan-revue-texte.md (U4, session T6), docs/architecture/texte.md, docs/architecture/document.md
+(interactions) et le sujet `barre` du Labo (variante « Barre volante »).
 
-Objectif : double-clic sur un texte de l'aperçu = saisie à cet endroit, dans la page, avec la barre volante au-dessus de la
-sélection. Contraintes : le rendu de l'aperçu se refait à chaque changement (draw) — la saisie ne doit perdre ni le focus
-ni le curseur (ne pas redessiner le bloc en cours d'édition, ou le restaurer) ; même aller-retour mkToHtml / htmlToMk que
-richEditor ; Échap ou clic ailleurs = fin de saisie ; le panneau reste synchronisé ; zoom de l'aperçu pris en compte ;
-éléments flottants par fit() ; jamais en lecture seule ; rien ne change la taille de #stage ; un pas d'historique par
-saisie continue. Commencer par un prototype limité aux colonnes texte ; étendre aux cartes et chiffres clés seulement s'il
-tient. Tests : saisie, focus gardé pendant le rendu, annulation, isolation de deux documents.
-npm run check && npm test. Version : mineure.
-```
-
-### T5 — Styles (Sonnet)
-
-```
-Lis CLAUDE.md, docs/plan-texte.md, docs/plan-revue-texte.md (M3, session T5).
-
-1. Fenêtre « Styles de paragraphe… » : espace avant / après par style (grille de 3 px) et couleur par style (clé de la
-   palette, remapColors), dans doc.textSet.styles (textSetOf, sans renommer de clé) ; un réglage du bloc (burger) garde la
-   priorité ; le header n'est jamais touché ; export PDF vérifié.
-2. « Chiffre clé (petit) » : masqué de la galerie s'il n'est pas utilisé dans le document, toujours lu (`#####`).
-3. Relire les avertissements de la factsheet par défaut (defaultDoc) : aucun débordement.
-Tests (textset.spec.js), i18n. npm run check && npm test. Version : mineure.
+Prototype d'abord, limité aux colonnes texte : double-clic sur un texte de l'aperçu = saisie à cet endroit, barre volante
+au-dessus de la sélection (mêmes contrôles que la barre du panneau, dont ceux de T3). Le rendu de l'aperçu se refait à
+chaque changement : la saisie ne doit perdre ni le focus ni le curseur ; même aller-retour mkToHtml / htmlToMk ; Échap ou
+clic ailleurs = fin ; panneau synchronisé ; zoom pris en compte ; flottants par fit() ; jamais en lecture seule ; rien ne
+change la taille de #stage ; un pas d'historique par saisie continue. Ne livrer que si le prototype tient ; étendre aux
+cartes et chiffres clés ensuite. npm run check && npm test. Version mineure.
 ```
 
 ## 4. Risques
@@ -165,5 +214,7 @@ Tests (textset.spec.js), i18n. npm run check && npm test. Version : mineure.
 |--------|--------|
 | Collage riche qui insère du HTML étranger (script, pixel espion) | Jamais d'insertion du HTML : lecture par DOMParser, reconstruction en balisage du document ; fixtures malveillantes dans les tests. |
 | Captures de référence qui bougent | Aucun changement de rendu des documents existants (F1 ne touche que les blocs à césure d'un document non français ; F5 garde le bleu par défaut). |
-| Édition dans la page qui perd le curseur au rendu | Prototype limité d'abord (T4), abandon possible sans rien livrer. |
+| Édition dans la page qui perd le curseur au rendu | Prototype limité d’abord (T6), abandon possible sans rien livrer. |
 | Remplacement qui casse une accolade ou un préfixe | Remplacer seulement dans le texte visible ; test dédié. |
+| Nouvelle accolade (T3) mal lue par un ancien chemin (mesure, arbre, copier-coller, PDF) | Une seule accolade, déclarée partout où CLAUDE.md l'exige ; test d'aller-retour et test PDF. |
+| Styles plus riches (T2) qui changent les documents existants | Nouvelles clés absentes = gabarit ; captures de référence inchangées. |
