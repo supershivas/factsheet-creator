@@ -67,7 +67,7 @@ const num = (n, d = 2) => String(+(+n).toFixed(d)).replace('.', getLang() === 'f
 const readNum = (v) => parseFloat(String(v).replace(',', '.'));
 const pt = (px) => (px * 3) / 4;
 const minPt = (k) => (NOTES.includes(k) ? MIN_PT.note : MIN_PT.text);
-const pageEls = (ctx) => [...ctx.stage.querySelectorAll('.page:not(.ovf-clone)')];
+const pageEls = (ctx) => (ctx.stage ? [...ctx.stage.querySelectorAll('.page:not(.ovf-clone)')] : []); // panneau dessiné hors écran (helpjump.js) : pas de scène
 const usesIn = (pages, k) => pages.reduce((a, pg) => a + pg.querySelectorAll(USES[k]).length, 0);
 
 /** échantillon du nom d'un style dans sa typographie (gabarit + réglages du document) */
@@ -212,10 +212,12 @@ export function stylesCard(k) {
     }
   };
   showUses(pages);
-  const off = ctx.onDrawn(() => {
-    if (!list.isConnected) return off();
-    if (!ctx.previewing()) showUses(pageEls(ctx));
-  });
+  const off =
+    ctx.onDrawn &&
+    ctx.onDrawn(() => {
+      if (!list.isConnected) return off();
+      if (!ctx.previewing()) showUses(pageEls(ctx));
+    });
 
   const nMod = Object.keys(ts.styles).filter((key) => PSTYLES.some((p) => p.type === key)).length;
   const resetAll = h(
