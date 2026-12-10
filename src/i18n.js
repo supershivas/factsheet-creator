@@ -675,6 +675,11 @@ const EN = {
   'Où le placer par rapport à la section sélectionnée ?': 'Where should it go, relative to the selected section?',
   'Où le placer par rapport à la sous-section sélectionnée ?': 'Where should it go, relative to the selected subsection?',
   'Où le placer par rapport à la colonne sélectionnée ?': 'Where should it go, relative to the selected column?',
+  'Où le placer par rapport à la section qui contient la sélection ?':
+    'Where should it go, relative to the section that contains the selection?',
+  'Où le placer par rapport à la sous-section qui contient la colonne sélectionnée ?':
+    'Where should it go, relative to the subsection that contains the selected column?',
+  'Où le placer dans la section sélectionnée ?': 'Where should it go in the selected section?',
   'En haut du document, avant la première section': 'At the top of the document, before the first section',
   'Après cette section': 'After this section',
   'Avant cette section': 'Before this section',

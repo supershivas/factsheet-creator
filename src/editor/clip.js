@@ -361,7 +361,12 @@ export function placeChoices(doc, kind, where, hint = null) {
   if (kind === 'section') {
     if (at === 'header') options = [opt('first', 'En haut du document, avant la première section')];
     else {
-      options = [opt('after', 'Après cette section'), opt('before', 'Avant cette section'), opt('replace', 'Remplacer cette section')];
+      /* remplacer seulement si la section elle-même est sélectionnée : depuis une colonne, on effacerait toute la section qui l'entoure */
+      options = [
+        opt('after', 'Après cette section'),
+        opt('before', 'Avant cette section'),
+        at === 'sec' ? opt('replace', 'Remplacer cette section') : null,
+      ];
       value = hint === 'before' ? 'before' : 'after';
     }
   } else if (kind === 'sub') {
@@ -372,7 +377,7 @@ export function placeChoices(doc, kind, where, hint = null) {
       options = [
         opt('after', 'Après cette sous-section'),
         opt('before', 'Avant cette sous-section'),
-        opt('replace', 'Remplacer cette sous-section'),
+        at === 'sub' ? opt('replace', 'Remplacer cette sous-section') : null, // même règle : pas depuis une colonne
       ];
       value = hint === 'before' ? 'before' : 'after';
     }
@@ -439,13 +444,26 @@ const FILE_ERRORS = {
   malformed: 'Ce fichier d’élément est illisible ou incomplet : rien n’a été importé.',
   newer: 'Cet élément a été exporté depuis une version plus récente de l’app : rechargez la page, puis importez-le à nouveau.',
 };
-/** Question de placement, selon le niveau de la cible */
-const PLACE_QUESTION = {
-  header: 'Où le placer ?',
-  sec: 'Où le placer par rapport à la section sélectionnée ?',
-  sub: 'Où le placer par rapport à la sous-section sélectionnée ?',
-  col: 'Où le placer par rapport à la colonne sélectionnée ?',
-};
+/** Question de placement : par rapport à l'élément où le clip se place (section, sous-section ou colonne), qui contient la sélection
+    quand elle est plus fine que lui */
+function placeQuestion(kind, at) {
+  if (at === 'header') return 'Où le placer ?';
+  if (kind === 'section')
+    return at === 'sec'
+      ? 'Où le placer par rapport à la section sélectionnée ?'
+      : 'Où le placer par rapport à la section qui contient la sélection ?';
+  if (kind === 'sub')
+    return at === 'sec'
+      ? 'Où le placer dans la section sélectionnée ?'
+      : at === 'sub'
+        ? 'Où le placer par rapport à la sous-section sélectionnée ?'
+        : 'Où le placer par rapport à la sous-section qui contient la colonne sélectionnée ?';
+  return at === 'sec'
+    ? 'Où le placer dans la section sélectionnée ?'
+    : at === 'sub'
+      ? 'Où le placer par rapport à la sous-section sélectionnée ?'
+      : 'Où le placer par rapport à la colonne sélectionnée ?';
+}
 /** Nom lisible de l'élément dans la question : titre de la section ou de la sous-section, type de la colonne */
 function itemLabel(kind, item) {
   if (kind === 'col') return t(COL_TYPES[item.type] || 'Colonne');
@@ -531,7 +549,7 @@ export function createClip(ctx, ws) {
     if (file || options.length > 1) {
       const what = `${t(KIND_NAMES[r.kind])} « ${itemLabel(r.kind, r.item)} »`;
       mode = await chooseBox(
-        (file ? `${t('Importer')} ${what} (${file}).` : `${what}.`) + ' ' + t(PLACE_QUESTION[where.at]),
+        (file ? `${t('Importer')} ${what} (${file}).` : `${what}.`) + ' ' + t(placeQuestion(r.kind, where.at)),
         options.map((o) => ({ ...o, label: t(o.label) })),
         value,
         t(file ? 'Importer' : 'Coller'),
