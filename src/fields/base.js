@@ -2,6 +2,7 @@
 import { h, ico } from '../render.js';
 import { t } from '../i18n.js';
 import { promptBox } from '../dialogs.js';
+import { docLang } from '../textstyles.js';
 
 /** Lien dans un champ de texte simple (input ou textarea) : entoure la sélection de `{a:adresse|texte}` (voir inlineMk) ; sans sélection, insère l'adresse comme texte du lien.
     Appelé par le bouton « Lien » des champs, et par Cmd/Ctrl + K dans tous les champs texte (`linkShortcut`). */
@@ -48,6 +49,21 @@ export function linkShortcut() {
       return;
     e.preventDefault();
     insertLink(el);
+  });
+}
+
+/** Langue des champs de saisie = celle du document (`doc.locale`), pour que le correcteur du navigateur et ses coupures suivent la
+    langue du texte et non celle de l'interface : posée au focus sur tout champ de texte (champ simple, zone multiligne, texte riche).
+    `getLocale` lit le document du moment (il change avec l'onglet) ; sans document, rien n'est posé. */
+export function fieldLang(getLocale) {
+  document.addEventListener('focusin', (e) => {
+    const el = e.target;
+    if (!el || el.nodeType !== 1) return;
+    const field =
+      el.isContentEditable || el.tagName === 'TEXTAREA' || (el.tagName === 'INPUT' && (el.type === 'text' || el.type === 'search'));
+    if (!field) return;
+    const loc = getLocale();
+    if (loc) el.lang = docLang(loc);
   });
 }
 

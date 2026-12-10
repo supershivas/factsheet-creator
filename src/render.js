@@ -20,7 +20,7 @@ import { renderCtx } from './renderctx.js';
 import { IMAGE_RATIOS } from './state.js';
 import { renderViz, composeSide } from './viz/index.js';
 import { inlineMk, s, stripInline } from './viz/util.js';
-import { parseLine, PREFIX_RE, applyAdv, blockStyle } from './textstyles.js';
+import { parseLine, PREFIX_RE, applyAdv, blockStyle, docLang } from './textstyles.js';
 import { renderFigure } from './figure.js';
 import { renderCard } from './card.js';
 import { renderTable, layoutTable } from './table/render.js';
@@ -52,7 +52,7 @@ export const inline = (t, env) => inlineMk(trimEdges(t), false, env && env.rc.ty
 export function richText(text, align, adv, env) {
   const al = (adv && adv.align) || align;
   const root = h('div', { class: 'rich', style: al && al !== 'left' ? { textAlign: al } : {} });
-  blockStyle(adv, root);
+  blockStyle(adv, root, env && env.rc.locale);
   let ul = null,
     ol = null,
     num = 0;
@@ -512,7 +512,7 @@ export function renderDocument(doc) {
     /* césure automatique partout (menu Texte) : langue des coupures = celle du format des nombres */
     if (env.rc.textSet.hyph) {
       page.classList.add('hyph');
-      page.setAttribute('lang', (doc.locale || 'en-GB').slice(0, 2));
+      page.setAttribute('lang', docLang(doc.locale));
     }
     const top = key === 'recto' ? HEADER.h : 0;
     if (key === 'recto') page.append(renderHeader(doc, env));

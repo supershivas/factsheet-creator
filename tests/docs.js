@@ -254,6 +254,44 @@ export function docTableText() {
   return d;
 }
 
+/** Texte : chaque style de paragraphe et chaque mise en forme en ligne, en Sans (colonne 1) et en Serif avec interlettrage et
+    césure (colonne 2), dans un document anglais (tests/textpdf.spec.js : PDF de tous les styles). */
+export const TEXT_ALL = [
+  '# Heading one',
+  '## Heading two',
+  '@lead Lead paragraph',
+  'Body with **boldword**, ~~italicword~~, __underword__, x^^2^^ and H,,2,,O, {c:sky|colourword}, {h:tint-sky|highlightword}, ' +
+    '{s|struckword}, {up|capitalword}, {sc|Smallcapsword}, {a:https://example.org/text|linkword} and a note{n|Footnote body}.',
+  '@bold Boldstyle text',
+  '@small Smallstyle text',
+  '@quote Quotestyle text',
+  '### Captionstyle text',
+  '@label Labelstyle text',
+  '@source Sourcestyle text',
+  '@note Notestyle text',
+  '#### 42 %',
+  '##### 7 days',
+  '- Bulletword one',
+  '1. Numberedword one',
+].join('\n');
+export function docTextAll() {
+  const d = defaultDoc();
+  d.name = 'texte';
+  d.locale = 'en-GB';
+  const sec = newSection('recto');
+  const sub = newSub('2-1');
+  const serif =
+    '~~Serifitalic~~ **Serifbold** {sc|Serifsmallcaps} Interoperability, internationalisation and responsibilities ' +
+    'of extraordinarily comprehensive multidisciplinary organisations.';
+  sub.cols = [
+    { ...newCol('text'), text: TEXT_ALL },
+    { ...newCol('text'), text: serif, align: 'justify', adv: { f: 'serif', ls: 50, hyph: true } },
+  ];
+  sec.subs = [sub];
+  d.sections = [sec, ...d.sections.filter((s) => s.page === 'verso').slice(0, 1)];
+  return d;
+}
+
 export const DOCS = {
   ui: docUi,
   default: docDefault,
@@ -265,5 +303,6 @@ export const DOCS = {
   'table-style': docTableStyle,
   'table-text': docTableText,
   clip: docClip,
+  'text-all': docTextAll,
 };
 export const DOC_NAMES = Object.keys(DOCS);

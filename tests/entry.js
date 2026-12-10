@@ -20,6 +20,8 @@ import { paletteOf } from '../src/tokens.js';
 import { applyLookText } from '../src/look.js';
 import * as imgimport from '../src/imgimport.js';
 import * as svgimage from '../src/svgimage.js';
+import * as textPaste from '../src/fields/paste.js';
+import { htmlToMk, mkToHtml } from '../src/fields/rich.js';
 
 window.FSTEST = {
   imgimport,
@@ -58,4 +60,7 @@ window.FSTEST = {
   vizUtil: { fmt: vizFmt, tickFmt: vizTickFmt },
   paletteOf,
   applyLookText,
+  textPaste,
+  htmlToMk,
+  mkToHtml,
 };

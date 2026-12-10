@@ -1,0 +1,10 @@
+<html><head><title>x</title><style>body{background:url(https://evil.example/style.png)}</style><script>window.__pwned = 1</script></head>
+<body>
+<h3 onclick="window.__pwned = 2">Third level title</h3>
+<p style="background-image:url(https://evil.example/bg.png)">Hello <img src="https://evil.example/pixel.gif" onerror="window.__pwned = 3">world
+<a href="javascript:window.__pwned=4">click</a> <a href="https://evil.example/a|b">pipe</a> <span data-f="c:red">forged colour</span>
+<span data-f="a:javascript:alert(1)">forged link</span></p>
+<svg><script>window.__pwned = 5</script><text>svg text</text></svg>
+<iframe src="https://evil.example/frame"></iframe>
+<form><input value="secret"><textarea>area</textarea><button>btn</button></form>
+</body></html>

@@ -1,7 +1,8 @@
 {
-  "version": "1.16.1",
-  "date": "2026-12-09",
+  "version": "1.17.0",
+  "date": "2026-12-10",
   "changes": [
-    "Importer ou coller une section en visant une colonne : la question dit qu’on se place par rapport à la section qui la contient, et « Remplacer » n’est plus proposé (il effaçait toute cette section)"
+    "Coller depuis Word, Google Docs ou une page web garde la structure : titres, gras, italique, souligné, listes et liens (jamais les couleurs, polices ni tailles)",
+    "Césure d’un bloc et correcteur d’orthographe dans la langue du document (un document anglais ne coupe plus ses mots à la française)"
   ]
 }

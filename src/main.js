@@ -7,7 +7,7 @@ import { buildTree } from './tree.js';
 import { buildProps } from './props.js';
 import { openVizEditor } from './vizeditor.js';
 import { openTableEditor } from './table/editor.js';
-import { linkShortcut } from './editor.js';
+import { linkShortcut, fieldLang } from './editor.js';
 import { initHover } from './hover.js';
 import { createHistory } from './editor/history.js';
 import { createHistoryUi } from './editor/history-ui.js';
@@ -259,6 +259,10 @@ window.FS_READY = (async () => {
   const exporter = createExport(ctx);
   ctx.exporter = exporter;
   linkShortcut();
+  fieldLang(() => {
+    const d = (tab() || {}).doc; // langue du document actif ; sans document (accueil vide), rien
+    return d ? d.locale || 'en-GB' : null;
+  });
 
   const project = createProjectFile(ctx, exporter.fileStem);
   document.addEventListener('fs-natural', () => {

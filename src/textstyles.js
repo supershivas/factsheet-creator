@@ -75,8 +75,9 @@ export function applyAdv(el, adv, plain) {
   if (adv.after > 0) s.marginBottom = adv.after + 'px';
   return el;
 }
-/** Réglages du bloc entier (carte « Paragraphe ») : colonnes, césure, filets, chiffres tabulaires */
-export function blockStyle(adv, root) {
+/** Réglages du bloc entier (carte « Paragraphe ») : colonnes, césure, filets, chiffres tabulaires ;
+    `locale` : langue du document (`doc.locale`, format des nombres), qui choisit les coupures de la césure */
+export function blockStyle(adv, root, locale) {
   if (!adv) return;
   const s = root.style;
   if (adv.cols > 1) {
@@ -85,7 +86,7 @@ export function blockStyle(adv, root) {
   }
   if (adv.hyph) {
     s.hyphens = 'auto';
-    root.setAttribute('lang', 'fr');
+    root.setAttribute('lang', docLang(locale));
   }
   if (adv.ruleTop) {
     s.borderTop = 'var(--stroke) solid var(--c-blue)';
@@ -97,4 +98,6 @@ export function blockStyle(adv, root) {
   }
   if (adv.tabnum) s.fontVariantNumeric = 'tabular-nums';
 }
+/** langue d'un document (`doc.locale` : « fr-FR », « en-GB »…) → code de langue des attributs `lang` (césure, correcteur) */
+export const docLang = (locale) => String(locale || 'en-GB').slice(0, 2);
 export const hasAdv = (o) => !!(o && o.adv && Object.values(o.adv).some((v) => v != null && v !== '' && v !== 0 && v !== false));

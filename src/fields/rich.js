@@ -7,6 +7,7 @@ import { PSTYLES, GROUPS, HASH_KEYS, parseLine, prefixOf, styleOf, specOf, hasAd
 import { advPanel } from '../textadv.js';
 import { FONT, TYPE } from '../tokens.js';
 import { promptBox } from '../dialogs.js';
+import { pasteHtmlToMk, plainToMk } from './paste.js';
 
 /* ---------- Éditeur de texte riche : l'effet est visible dans le champ, le balisage reste interne ----------
    Stockage : **gras**  ~~italique~~  __souligné__  « - » en début de ligne = puce. */
@@ -555,16 +556,20 @@ export function richEditor(value, onChange, opts = {}) {
   ed.addEventListener('keyup', sync);
   ed.addEventListener('mouseup', sync);
   ed.addEventListener('focus', sync);
+  /* collage : la structure du HTML du presse-papiers (Word, Google Docs, pages web) est reconstruite en balisage, jamais insérée
+     telle quelle (fields/paste.js) ; seul ce que le champ sait rendre est gardé ; sinon, texte brut */
   ed.addEventListener('paste', (e) => {
     e.preventDefault();
-    document.execCommand(
-      'insertText',
-      false,
-      (e.clipboardData || window.clipboardData)
-        .getData('text/plain')
-        .replace(/\u000B/g, '\u2028')
-        .replace(/[\u0000-\u0008\u000C\u000E-\u001F]/g, ''),
-    );
+    const cd = e.clipboardData || window.clipboardData;
+    const html = cd.getData('text/html');
+    const mk = html ? pasteHtmlToMk(html, level, (x) => new DOMParser().parseFromString(x, 'text/html'), htmlToMk) : null;
+    if (mk == null) {
+      document.execCommand('insertText', false, plainToMk(cd.getData('text/plain')));
+      return;
+    }
+    const lines = mk.split('\n');
+    const one = lines.length === 1 && !parseLine(lines[0]).key && !/^([-•]|\d{1,2}\.)\s/.test(lines[0]);
+    document.execCommand('insertHTML', false, one ? inlineMk(lines[0], true, opts.typo) : mkToHtml(mk, opts.typo));
   });
   if (styleSel) bar.prepend(styleSel);
   if (!full) ed.classList.add('re-line');
