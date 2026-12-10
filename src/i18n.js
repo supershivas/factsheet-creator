@@ -114,11 +114,7 @@ const EN = {
   'Plus rien à resserrer : déplacez une section ou raccourcissez un texte.': 'Nothing left to tighten: move a section or shorten a text.',
   'Même à 80 %, le contenu dépasse.': 'Even at 80 %, the content overflows.',
   'Appliquer aux': 'Apply to',
-  'Le header garde toujours ses styles. Un type décoché garde ceux du gabarit.':
-    'The header always keeps its styles. An unticked type keeps the template ones.',
   'Styles de paragraphe…': 'Paragraph styles…',
-  'Tout rétablir (gabarit)': 'Reset all (template)',
-  'Taille de tous les textes (%)': 'Size of all text (%)',
   'Taille de tous les textes': 'Size of all text',
   'Corps (pt)': 'Size (pt)',
   'Interlignage (pt)': 'Line spacing (pt)',
@@ -141,6 +137,25 @@ const EN = {
   'Non utilisé': 'Not used',
   'Très serré': 'Very tight',
   'Césure automatique partout': 'Automatic hyphenation everywhere',
+  Caractère: 'Character',
+  'Espace avant (px)': 'Space before (px)',
+  'Espace après (px)': 'Space after (px)',
+  'Espace avant (px) : moins': 'Less space before',
+  'Espace avant (px) : plus': 'More space before',
+  'Espace après (px) : moins': 'Less space after',
+  'Espace après (px) : plus': 'More space after',
+  Espaces: 'Spacing',
+  'Interlettrage (‰)': 'Letter spacing (‰)',
+  'Interlettrage plus large': 'Wider letter spacing',
+  'Interlettrage plus serré': 'Tighter letter spacing',
+  'Le header garde toujours ses styles. Cliquez sur un style pour le modifier.':
+    'The header always keeps its styles. Click a style to edit it.',
+  'Modifier le style': 'Edit style',
+  'Rétablir tous les styles': 'Reset all styles',
+  modifié: 'modified',
+  modifiés: 'modified',
+  'Police, couleur, interlettrage et espaces s’appliquent aux paragraphes de ce style dans les blocs de texte ; une couleur choisie pour une section, une colonne ou une cellule l’emporte, comme les réglages avancés d’un bloc.':
+    'Font, colour, letter spacing and spacing apply to paragraphs of this style in text blocks; a colour chosen for a section, column or cell wins, as do a block’s advanced settings.',
   'Réinitialiser le texte': 'Reset text settings',
   'réglages du texte': 'text settings',
   'Ajouter une colonne': 'Add a column',
@@ -2029,8 +2044,10 @@ const EN = {
     'hard to read. Reduce the margin or choose a frame closer to the shape of the element.',
   'Aperçu indisponible dans ce navigateur.': 'Preview unavailable in this browser.',
   'Une page de la taille du cadre, textes et formes vectoriels.': 'One page the size of the frame, vector text and shapes.',
-  'Réglages de tout le document : nom du fichier, espacement, taille et interlignage du texte, puis couleurs, images, grilles des dataviz et options avancées.':
-    'Settings for the whole document: file name, spacing, text size and line spacing, then colours, images, dataviz grids and advanced options.',
+  'Réglages de tout le document : nom du fichier et espacement, puis styles de paragraphe, couleurs, images, grilles des dataviz et options avancées.':
+    'Settings for the whole document: file name and spacing, then paragraph styles, colours, images, dataviz grids and advanced options.',
+  'La typographie de tout le document, header excepté : taille de tous les textes, interlignage, césure, types de colonne concernés, puis chaque style (corps, interlignage, graisse, police, couleur, interlettrage, espaces). Un clic sur un style ouvre sa fenêtre, avec la page en aperçu.':
+    'Typography of the whole document, except the header: size of all text, line spacing, hyphenation, column types concerned, then each style (size, line spacing, weight, font, colour, letter spacing, spacing). Click a style to open its window, with the page as a live preview.',
   'Texte dans la marge basse de chaque page, au style Source. Un pied de page par page (recto et verso) ; vide = aucun.':
     'Text in the bottom margin of each page, in the Source style. One footer per page (front and back); empty = none.',
   'La palette du document : les éléments gardent des clés de couleur, donc changer une couleur ici la change partout. Ajoutez, renommez ou supprimez des couleurs.':
@@ -2258,8 +2275,8 @@ const EN = {
   'Le menu Texte agit sur tout le document, header excepté.': 'The Text menu acts on the whole document, except the header.',
   'Texte › Réduire le texte ou Agrandir le texte change la taille par pas de 5 %.':
     'Text › Smaller text or Larger text changes the size in 5% steps.',
-  'Texte › Styles de paragraphe… règle la taille, l’interlignage et la graisse de chaque style.':
-    'Text › Paragraph styles… sets the size, line spacing and weight of each style.',
+  'Texte › Styles de paragraphe… ouvre la carte du document : un clic sur un style règle sa taille, son interlignage, sa graisse, sa police, sa couleur et ses espaces.':
+    'Text › Paragraph styles… opens the document card: click a style to set its size, line spacing, weight, font, colour and spacing.',
   'Texte › Césure automatique partout coupe les mots en fin de ligne.':
     'Text › Automatic hyphenation everywhere splits words at line ends.',
   'Le header n’est jamais touché ; Réinitialiser le texte revient aux valeurs d’origine.':

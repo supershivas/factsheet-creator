@@ -94,7 +94,9 @@ export const HELP = {
    (tests/help.spec.js le vérifie pour chaque sorte d'élément). */
 export const CARD_HELP = {
   Document:
-    'Réglages de tout le document : nom du fichier, espacement, taille et interlignage du texte, puis couleurs, images, grilles des dataviz et options avancées.',
+    'Réglages de tout le document : nom du fichier et espacement, puis styles de paragraphe, couleurs, images, grilles des dataviz et options avancées.',
+  'Styles de paragraphe':
+    'La typographie de tout le document, header excepté : taille de tous les textes, interlignage, césure, types de colonne concernés, puis chaque style (corps, interlignage, graisse, police, couleur, interlettrage, espaces). Un clic sur un style ouvre sa fenêtre, avec la page en aperçu.',
   'Pied de page': 'Texte dans la marge basse de chaque page, au style Source. Un pied de page par page (recto et verso) ; vide = aucun.',
   'Couleurs du document':
     'La palette du document : les éléments gardent des clés de couleur, donc changer une couleur ici la change partout. Ajoutez, renommez ou supprimez des couleurs.',

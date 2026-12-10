@@ -81,7 +81,7 @@ export function richSelect({ value, options, onChange, text = false, lead, foote
           },
         }),
       );
-    (btn.closest('.ve, .props, .panel, .labo-opts') || document.body).append(pop); // dans un conteneur qui porte les variables de couleur du document
+    (btn.closest('.ve, .props, .panel, .labo-opts, dialog') || document.body).append(pop); // dans un conteneur qui porte les variables de couleur du document
     const r = btn.getBoundingClientRect(),
       w = Math.min(320, Math.max(300, r.width)),
       hh = pop.offsetHeight;

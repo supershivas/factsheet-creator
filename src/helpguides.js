@@ -160,7 +160,7 @@ export const GUIDES = [
     summary: 'Le menu Texte agit sur tout le document, header excepté.',
     steps: [
       'Texte › Réduire le texte ou Agrandir le texte change la taille par pas de 5 %.',
-      'Texte › Styles de paragraphe… règle la taille, l’interlignage et la graisse de chaque style.',
+      'Texte › Styles de paragraphe… ouvre la carte du document : un clic sur un style règle sa taille, son interlignage, sa graisse, sa police, sa couleur et ses espaces.',
       'Texte › Césure automatique partout coupe les mots en fin de ligne.',
       'Le header n’est jamais touché ; Réinitialiser le texte revient aux valeurs d’origine.',
     ],

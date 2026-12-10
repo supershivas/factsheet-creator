@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.19.0 — 2026-12-10
+- Carte « Styles de paragraphe » dans le panneau Document : taille du texte, interlignage, césure et la liste des styles ; un clic sur un style ouvre sa fenêtre avec la page en aperçu
+- Chaque style règle aussi sa police, sa couleur, son interlettrage et ses espaces avant et après
+
 ## 1.18.0 — 2026-12-10
 - Coller depuis Word, Google Docs ou une page web garde la structure : titres, gras, italique, souligné, listes et liens (jamais les couleurs, polices ni tailles)
 - Césure d’un bloc et correcteur d’orthographe dans la langue du document (un document anglais ne coupe plus ses mots à la française)

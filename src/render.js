@@ -15,12 +15,13 @@ import {
   densityGaps,
   paletteOf,
   typeVars,
+  FONT,
 } from './tokens.js';
 import { renderCtx } from './renderctx.js';
 import { IMAGE_RATIOS } from './state.js';
 import { renderViz, composeSide } from './viz/index.js';
 import { inlineMk, s, stripInline } from './viz/util.js';
-import { parseLine, PREFIX_RE, applyAdv, blockStyle, docLang } from './textstyles.js';
+import { parseLine, PREFIX_RE, applyAdv, blockStyle, docLang, styleOf } from './textstyles.js';
 import { renderFigure } from './figure.js';
 import { renderCard } from './card.js';
 import { renderTable, layoutTable } from './table/render.js';
@@ -47,6 +48,36 @@ export const trimEdges = (t) => {
   return x;
 };
 export const inline = (t, env) => inlineMk(trimEdges(t), false, env && env.rc.typo);
+
+/** Aspect d'un style de paragraphe réglé pour tout le document (`doc.textSet.styles[k]` : police, couleur, interlettrage, espaces
+    avant / après ; carte « Styles de paragraphe ») sur un paragraphe ou un élément de liste d'un bloc de texte. Posé avant les
+    réglages du bloc (`applyAdv`), qui l'emportent ; la couleur cède à une couleur de texte choisie pour la section, la
+    sous-section, la colonne ou la cellule (`env.fgOn`). `first` : premier élément du bloc (pas d'espace avant). */
+function styleLook(el, k, env, first) {
+  const st = env && env.rc && env.rc.textSet && env.rc.textSet.styles[k];
+  if (!st) return el;
+  const s = el.style;
+  if (st.f) s.fontFamily = FONT[st.f];
+  if (st.color && !env.fgOn) s.color = `var(--c-${st.color})`;
+  if (st.ls) s.letterSpacing = st.ls / 1000 + 'em';
+  if (st.before != null && !first) s.marginTop = st.before + 'px';
+  if (st.after != null) {
+    s.marginBottom = st.after + 'px';
+    el.dataset.after = '';
+  }
+  return el;
+}
+
+/** Titre de section ou de sous-section : police, couleur et interlettrage de son style (`section`, `subsection`) ; pas d'espaces
+    (ceux des titres suivent l'espacement du document) */
+function titleLook(el, k, env) {
+  const st = env.rc.textSet && env.rc.textSet.styles[k];
+  if (!st) return el;
+  if (st.f) el.style.fontFamily = FONT[st.f];
+  if (st.color && !env.fgOn) el.style.color = `var(--c-${st.color})`;
+  if (st.ls) el.style.letterSpacing = st.ls / 1000 + 'em';
+  return el;
+}
 
 /** Texte à balisage léger → éléments <p> / <ul> ; env : environnement de rendu (env.rc) */
 export function richText(text, align, adv, env) {
@@ -76,7 +107,14 @@ export function richText(text, align, adv, env) {
     const hm = parseLine(line); // style de paragraphe : # Titre 1 … ##### Chiffre clé (petit), @source, @citation…
     if (hm.key) {
       ul = ol = null;
-      root.append(applyAdv(h('p', { class: 'p-' + hm.key, innerHTML: inline(note(hm.text), env) }), adv, false));
+      const first = !root.childElementCount;
+      root.append(
+        applyAdv(
+          styleLook(h('p', { class: 'p-' + hm.key, innerHTML: inline(note(hm.text), env) }), styleOf(hm.key).type, env, first),
+          adv,
+          false,
+        ),
+      );
       continue;
     }
     const m = line.match(/^[-•]\s+(.*)$/),
@@ -87,7 +125,13 @@ export function richText(text, align, adv, env) {
         ul = h('ul');
         root.append(ul);
       }
-      ul.append(applyAdv(h('li', { innerHTML: inline(note(m[1]), env) }), adv, true));
+      ul.append(
+        applyAdv(
+          styleLook(h('li', { innerHTML: inline(note(m[1]), env) }), 'body', env, root.childElementCount === 1 && !ul.childElementCount),
+          adv,
+          true,
+        ),
+      );
     } else if (n) {
       // liste numérotée : repère en vrai élément (l'export PDF lit le texte, pas les pseudo-éléments)
       ul = null;
@@ -98,16 +142,31 @@ export function richText(text, align, adv, env) {
       }
       ol.append(
         applyAdv(
-          h('li', {}, h('span', { class: 'mk', textContent: num++ + '.' }), h('span', { class: 'lt', innerHTML: inline(note(n[2]), env) })),
+          styleLook(
+            h(
+              'li',
+              {},
+              h('span', { class: 'mk', textContent: num++ + '.' }),
+              h('span', { class: 'lt', innerHTML: inline(note(n[2]), env) }),
+            ),
+            'body',
+            env,
+            root.childElementCount === 1 && ol.childElementCount === 0,
+          ),
           adv,
           true,
         ),
       );
     } else {
       ul = ol = null;
-      root.append(applyAdv(h('p', { innerHTML: inline(note(line), env) }), adv, true));
+      const first = !root.childElementCount;
+      root.append(applyAdv(styleLook(h('p', { innerHTML: inline(note(line), env) }), 'body', env, first), adv, true));
     }
   }
+  /* espace après le dernier paragraphe du bloc : jamais (il agrandirait la colonne) */
+  const lastEl = root.lastElementChild,
+    tail = lastEl && (lastEl.matches('ul, ol') ? lastEl.lastElementChild : lastEl);
+  if (tail && tail.dataset.after != null && !(adv && adv.after > 0)) tail.style.marginBottom = '';
   if (own) notes.forEach((body, i) => root.append(h('p', { class: 'p-note rich-note', innerHTML: inline(`^^${i + 1}^^ ${body}`, env) })));
   return root;
 }
@@ -284,6 +343,7 @@ function renderCol(col, w, path, env) {
     wrap.classList.add('ts-off');
   }
   applyFg(wrap, col);
+  env = fgEnv(env, col);
   const al = { top: 'start', center: 'center', bottom: 'end' }[col.valign] || 'start';
   if (isBox(col) && col.type !== 'card') {
     strokeStyle(wrap)(col);
@@ -386,9 +446,10 @@ function renderSub(sub, si, bi, env, W) {
   if (bi > 0) el.append(h('div', { class: 'sub-rule' })); // filet entre sous-sections (vrai élément : l'export PDF le lit)
   strokeStyle(el)(sub);
   applyFg(el, sub);
+  env = fgEnv(env, sub);
   if (isBox(sub)) W = insetW(W, sub);
   if (sub.title && sub.title.trim() && sub.showTitle !== false)
-    el.append(h('h3', { class: 'sub-title', innerHTML: inline(sub.title, env) }));
+    el.append(titleLook(h('h3', { class: 'sub-title', innerHTML: inline(sub.title, env) }), 'subsection', env));
   const custom = sub.layout === 'custom' && Array.isArray(sub.widths) && sub.widths.length === sub.cols.length;
   const cols = h('div', {
     class: 'cols',
@@ -434,8 +495,11 @@ export function columnWidth(doc, si, bi, ci) {
 }
 
 /** Couleur du texte d'une section, sous-section ou colonne (`fg`, absent ou `none` = celle du niveau au-dessus) : `color` et `--c-text`, pour que cartes, contours et dataviz la suivent */
+const hasFg = (o) => !!(o && o.fg && o.fg !== 'none');
+/** environnement d'un élément dont la couleur du texte est choisie : la couleur d'un style de paragraphe lui cède (`styleLook`) */
+const fgEnv = (env, o) => (hasFg(o) && !env.fgOn ? { ...env, fgOn: true } : env);
 function applyFg(el, o) {
-  if (!o || !o.fg || o.fg === 'none') return;
+  if (!hasFg(o)) return;
   el.style.color = `var(--c-${o.fg})`;
   el.style.setProperty('--c-text', `var(--c-${o.fg})`);
 }
@@ -482,6 +546,7 @@ function renderSection(sec, si, env, pos) {
   const el = h('section', { class: cls, style, dataset: { sel: `sec:${si}`, ...(sec.bottomFit === 'fit' ? { bottomFit: '1' } : {}) } });
   el.style.setProperty('--rule', `var(--c-${sec.ruleColor || defaultRuleColor(sec)})`);
   applyFg(el, sec);
+  env = fgEnv(env, sec);
   /* filet entre sections (vrai élément : l'export PDF le lit) : à `sectionRuleBelow` au-dessus du titre entre deux sections sur fond blanc, ou à la jonction de deux bandes de couleur ;
      entre un fond blanc et une bande, le changement de fond sert déjà de séparation */
   if (ruled)
@@ -495,7 +560,7 @@ function renderSection(sec, si, env, pos) {
     W = insetW(W, sec);
   }
   if (sec.title && sec.title.trim() && sec.showTitle !== false)
-    host.append(h('h2', { class: 'sec-title', innerHTML: inline(sec.title, env) }));
+    host.append(titleLook(h('h2', { class: 'sec-title', innerHTML: inline(sec.title, env) }), 'section', env));
   sec.subs.forEach((sub, bi) => host.append(renderSub(sub, si, bi, env, W)));
   return el;
 }
