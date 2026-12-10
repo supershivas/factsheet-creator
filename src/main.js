@@ -31,6 +31,7 @@ import { createHome, homeAtLaunch } from './editor/home.js';
 import { claimWriter, isReadOnly, blocked, setBlockedNotifier } from './writer.js';
 import { createReadOnlyUi } from './editor/readonly-ui.js';
 import { createTour } from './editor/tour.js';
+import { createHelp } from './editor/helpsearch.js';
 import { vizUnsaved, vizSettled } from './vizsolo.js';
 
 installErrorLog(); // journal des erreurs non rattrapées (réglages › Diagnostic)
@@ -289,6 +290,8 @@ window.FS_READY = (async () => {
   const tour = createTour({ ctx, ws, home });
   ctx.tour = tour;
   declareMenus({ ctx, history, historyUi, preview, spacing, hand, project, exporter, langSel, ws, home, tour });
+  ctx.help = createHelp({ ctx, ws, home }); // recherche (Cmd/Ctrl + K) et centre d'aide : index construit ici, d'après les menus déclarés
+  window.FS_HELP = ctx.help; // lecture par les tests (tests/helpsearch.spec.js : index complet, lieux des réglages)
   /* mise à jour automatique (js/app-update.js) : jamais de rechargement tant que des modifications ne sont pas écrites */
   window.FS_UI.unsaved = () => ws.unsaved() || vizUnsaved();
   setBlockedNotifier((msg) => ctx.note(msg));

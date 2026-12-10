@@ -194,7 +194,6 @@ const EN = {
   'Sous-sections': 'Subsections',
   Serré: 'Tight',
   Large: 'Wide',
-  'Titre de section (vide = masqué)': 'Section title (empty = hidden)',
   'Glisser la section (ou la page)': 'Drag the section (to reorder or change page)',
   'Afficher le titre': 'Show title',
   'affichage du titre': 'title visibility',
@@ -579,8 +578,6 @@ const EN = {
   Surtitre: 'Overline',
   'Titre (taille fixe)': 'Title (fixed size)',
   'Couleur de fond': 'Background colour',
-  'Afficher l’image': 'Show image',
-  'Afficher le logo': 'Show logo',
   Logo: 'Logo',
   'Les 4 versions ont la même taille (138 × 42 px). PNG transparent ou SVG.':
     'The 4 versions share the same size (138 × 42 px). Transparent PNG or SVG.',
@@ -630,12 +627,10 @@ const EN = {
   /* section / sous-section / colonne */
   Section: 'Section',
   'Titre de section': 'Section title',
-  'Fond de la section': 'Section background',
   Page: 'Page',
   Supprimer: 'Delete',
   'Sous-section': 'Subsection',
   'Titre de sous-section': 'Subsection title',
-  'Titre de sous-section (vide = masqué)': 'Subsection title (empty = hidden)',
   Colonnes: 'Columns',
   Dupliquer: 'Duplicate',
   /* copier-coller de structure (editor/clip.js) */
@@ -1073,22 +1068,12 @@ const EN = {
     'Small line in capitals above the title, followed by a rule. Enter = line break.',
   'Le titre du header a une taille fixe (30 px). Un avertissement apparaît si le texte déborde du bandeau.':
     'The header title has a fixed size (30 px). A warning appears if the text overflows the banner.',
-  'Image de 132 px de haut à gauche du header, choisie dans la bibliothèque.':
-    '132 px high image on the left of the header, picked from the library.',
-  'Logo à droite du header ; quatre versions de même taille sont disponibles.':
-    'Logo on the right of the header; four versions of the same size are available.',
-  'Titre de la section. Entrée = retour à la ligne ; vide ou interrupteur éteint = titre masqué (la section se déplace alors par son fond).':
-    'Section title. Enter = line break; empty or switched off = title hidden (the section is then dragged by its background).',
-  'Titre de la sous-section, sous le titre de section. Vide = masqué.': 'Subsection title, below the section title. Empty = hidden.',
   'Masque le titre sans le perdre : il reste saisi, mais n’apparaît ni à l’écran ni à l’export.':
     'Hides the title without losing it: it stays typed in but appears neither on screen nor in the export.',
   'Trait de 0,5 pt sur toute la largeur de la page entre deux sous-sections de cette section.':
     '0.5 pt line across the full page width between two subsections of this section.',
   'Par défaut : blanc sur un fond de section, bleu léger (teinte 20 %) sur fond blanc.':
     'Default: white on a section background, light blue (20 % tint) on white.',
-  'Bande de couleur sur toute la largeur de la page, derrière la section.': 'Colour band across the full page width, behind the section.',
-  'Contour de 0,5 pt et fond facultatif autour de la section, aligné sur les marges.':
-    '0.5 pt outline and optional background around the section, aligned with the margins.',
   'Trait de 0,5 pt aux coins arrondis ; le contenu est alors en retrait de 12 px.':
     '0.5 pt line with rounded corners; the content is then inset by 12 px.',
   'Place le contenu en haut, au centre ou en bas quand la colonne est moins haute que sa voisine.':
@@ -1104,8 +1089,6 @@ const EN = {
     'Automatic: natural height. Proportion: fraction of the width. Fixed: in pixels. Fill: takes the remaining space on the page.',
   'En mode « Remplir », la dataviz ne sera jamais plus basse.': 'In “Fill” mode the dataviz will never be shorter.',
   'En mode « Remplir », la dataviz ne sera jamais plus haute.': 'In “Fill” mode the dataviz will never be taller.',
-  'Simule l’espace libre de la page pour voir l’effet du mode « Remplir » (non enregistré).':
-    'Simulates the free space on the page to preview “Fill” mode (not saved).',
   'Texte facultatif au-dessus (titre) et sous (source) de la dataviz.': 'Optional text above (title) and below (source) the dataviz.',
   'Collez un tableau depuis Excel ou Sheets, importez un fichier CSV, TSV ou JSON, ou saisissez directement dans les cellules. Entrée passe à la ligne suivante.':
     'Paste a table from Excel or Sheets, import a CSV, TSV or JSON file, or type straight into the cells. Enter moves to the next row.',
@@ -2143,6 +2126,268 @@ const EN = {
   'pas encore de sauvegarde': 'no backup yet',
   'Télécharger une sauvegarde': 'Download a backup',
   'Plus tard': 'Later',
+  /* aide qu'on interroge : recherche rapide, centre d'aide, guides (helpsearch.js, helpcenter.js, helpjump.js, helpguides.js) */
+  'Rechercher…': 'Search…',
+  'Rechercher dans l’aide': 'Search help',
+  'Centre d’aide': 'Help centre',
+  'Une action, un réglage, un guide…': 'An action, a setting, a guide…',
+  Résultats: 'Results',
+  résultats: 'results',
+  'Aucun résultat': 'No results',
+  'Aucun résultat pour': 'No results for',
+  '↑ ↓ pour choisir, Entrée pour ouvrir, Échap pour fermer': '↑ ↓ to choose, Enter to open, Esc to close',
+  'Tapez quelques lettres : actions des menus, réglages, guides et raccourcis.':
+    'Type a few letters: menu actions, settings, guides and shortcuts.',
+  Raccourcis: 'Shortcuts',
+  'Cette fenêtre est en lecture seule : une autre fenêtre modifie vos projets.':
+    'This window is read-only: another window is editing your projects.',
+  'Fermez d’abord l’éditeur ouvert (dataviz, tableau ou aperçu 3D).': 'Close the open editor first (dataviz, table or 3D preview).',
+  'Aucune factsheet ouverte : créez-en une ou ouvrez-en une d’abord.': 'No factsheet open: create or open one first.',
+  'Indisponible pour l’instant.': 'Not available right now.',
+  'Fermez d’abord l’accueil : cette action agit sur la factsheet ouverte.':
+    'Close the home screen first: this action works on the open factsheet.',
+  'Indisponible pour l’instant (rien à annuler, rien de sélectionné…).': 'Not available right now (nothing to undo, nothing selected…).',
+  'Ce réglage n’apparaît qu’après un autre choix : cherchez-le dans le panneau de l’élément concerné.':
+    'This setting only appears after another choice: look for it in the panel of the element concerned.',
+  'Ajoutez d’abord une colonne de ce type (carte Contenu) :': 'First add a column of this type (Content card):',
+  'Ajoutez d’abord une dataviz :': 'First add a dataviz:',
+  'Ajoutez d’abord une section à la page.': 'First add a section to the page.',
+  'Ouvrez d’abord une factsheet : ces bulles montrent l’éditeur.': 'Open a factsheet first: these bubbles point at the editor.',
+  'Tous les guides': 'All guides',
+  'Ce champ est masqué pour l’instant : il dépend d’un autre réglage de cette carte.':
+    'This field is hidden for now: it depends on another setting of this card.',
+  'Me montrer': 'Show me',
+  Démarrer: 'Getting started',
+  'Mise en page': 'Layout',
+  'Données et sauvegarde': 'Data and backup',
+  'Se repérer dans l’éditeur': 'Find your way around the editor',
+  'La structure à gauche, la page au centre, les réglages de l’élément sélectionné à droite.':
+    'The structure on the left, the page in the middle, the settings of the selected element on the right.',
+  'À gauche, l’arborescence liste le header, les sections, les sous-sections et les colonnes du recto et du verso.':
+    'On the left, the tree lists the header, sections, subsections and columns of the front and back.',
+  'Au centre, l’aperçu montre la page telle qu’elle sera exportée : cliquez un élément pour le sélectionner.':
+    'In the middle, the preview shows the page as it will be exported: click an element to select it.',
+  'À droite, le panneau règle l’élément sélectionné ; sa recherche retrouve un réglage par son nom.':
+    'On the right, the panel adjusts the selected element; its search finds a setting by name.',
+  'Rien de sélectionné : le panneau montre les réglages de tout le document.':
+    'With nothing selected, the panel shows the settings of the whole document.',
+  'Cliquez pour sélectionner, glissez pour réorganiser.': 'Click to select, drag to reorder.',
+  'Cliquez un élément de la page pour le modifier.': 'Click an element on the page to edit it.',
+  'Les réglages de l’élément sélectionné, rangés en cartes.': 'The settings of the selected element, arranged in cards.',
+  'Tapez un mot : seuls les réglages qui correspondent restent.': 'Type a word: only the matching settings remain.',
+  'Créer une factsheet et la nommer': 'Create a factsheet and name it',
+  'Nouvelle factsheet depuis l’accueil ou le menu Fichier, puis son nom dans la carte Document.':
+    'New factsheet from the home screen or the File menu, then its name in the Document card.',
+  'Fichier › Nouvelle factsheet (ou ⌥/Alt + N) ouvre une factsheet vierge dans un nouvel onglet.':
+    'File › New factsheet (or ⌥/Alt + N) opens a blank factsheet in a new tab.',
+  'Elle s’appelle d’abord AAMMJJ_factsheet (la date du jour).': 'It is first called YYMMDD_factsheet (today’s date).',
+  'Cliquez dans le vide autour de la page : la carte Document s’affiche ; changez le nom du fichier.':
+    'Click the empty space around the page: the Document card appears; change the file name.',
+  'Ce nom sert à tous les fichiers enregistrés et exportés (nom_AAMMJJ_HHMM).':
+    'This name is used for every saved and exported file (name_YYMMDD_HHMM).',
+  'Menu Fichier': 'File menu',
+  'Nouvelle factsheet, ouvrir un fichier, enregistrer, exporter.': 'New factsheet, open a file, save, export.',
+  Onglets: 'Tabs',
+  'Chaque document ouvert a son onglet ; l’icône grille ramène à l’accueil.':
+    'Each open document has its own tab; the grid icon takes you back to the home screen.',
+  'Carte Document': 'Document card',
+  'Le nom du fichier et les réglages de tout le document.': 'The file name and the settings of the whole document.',
+  'Annuler et revenir à une version précédente': 'Undo and go back to an earlier version',
+  'Cmd/Ctrl + Z annule ; l’historique des modifications ramène à n’importe quel état.':
+    'Cmd/Ctrl + Z undoes; the edit history takes you back to any state.',
+  '⌘/Ctrl + Z annule la dernière action, ⇧⌘Z ou Ctrl + Y la rétablit.': '⌘/Ctrl + Z undoes the last action, ⇧⌘Z or Ctrl + Y redoes it.',
+  'Les flèches au centre de l’en-tête font de même ; le bouton à leur droite ouvre l’historique des modifications.':
+    'The arrows in the middle of the header do the same; the button to their right opens the edit history.',
+  'Cliquez une ligne de l’historique pour revenir à cet état ; rien n’est perdu, on peut y revenir.':
+    'Click a line of the history to go back to that state; nothing is lost, you can come back.',
+  'Déplacements et suppressions s’annulent aussi.': 'Moves and deletions can be undone too.',
+  Historique: 'History',
+  'Annuler, rétablir et l’historique des modifications.': 'Undo, redo and the edit history.',
+  'Ajouter une section, une sous-section ou des colonnes': 'Add a section, a subsection or columns',
+  'Les boutons + de l’arborescence, puis le gabarit de la sous-section pour le nombre de colonnes.':
+    'The + buttons of the tree, then the subsection layout for the number of columns.',
+  'Dans l’arborescence, « + Section » sous le recto ou le verso ajoute une section (une bande de la page).':
+    'In the tree, “+ Section” under the front or the back adds a section (a band of the page).',
+  '« + Sous-section » dans une section y ajoute une rangée de colonnes.': '“+ Subsection” in a section adds a row of columns to it.',
+  'Sélectionnez la sous-section : la carte Sous-section choisit son gabarit, de 1 à 5 colonnes, ou des largeurs personnalisées.':
+    'Select the subsection: the Subsection card chooses its layout, from 1 to 5 columns, or custom widths.',
+  'Réduire le nombre de colonnes retire les dernières : un avertissement le dit si elles ont du contenu.':
+    'Reducing the number of columns removes the last ones: a warning tells you if they have content.',
+  'Les boutons + ajoutent une section ou une sous-section.': 'The + buttons add a section or a subsection.',
+  'Le nombre et la largeur des colonnes de la sous-section.': 'The number and width of the subsection’s columns.',
+  'Déplacer, échanger ou supprimer un élément': 'Move, swap or delete an element',
+  'Glisser dans l’arborescence ou l’aperçu ; déposer un contenu sur une colonne échange les deux.':
+    'Drag in the tree or the preview; dropping a content on a column swaps the two.',
+  'Saisissez un élément par sa poignée dans l’arborescence, ou directement dans l’aperçu, et glissez-le.':
+    'Grab an element by its handle in the tree, or directly in the preview, and drag it.',
+  'Le reste se réarrange en direct ; l’arrivée est en pointillés ; Échap annule le geste.':
+    'The rest rearranges live; the drop place is dotted; Esc cancels the gesture.',
+  'Déposer le contenu d’une colonne sur une autre colonne échange les deux contenus.':
+    'Dropping a column’s content on another column swaps the two contents.',
+  'Suppr (⌫ sur Mac) supprime l’élément sélectionné ; ⌘/Ctrl + Z le rétablit.':
+    'Del (⌫ on Mac) deletes the selected element; ⌘/Ctrl + Z brings it back.',
+  'Glisser pour réorganiser': 'Drag to reorder',
+  'Les poignées à gauche des lignes déplacent sections, sous-sections et contenus.':
+    'The handles on the left of the lines move sections, subsections and contents.',
+  'Faire tenir un contenu qui déborde': 'Make overflowing content fit',
+  'Un avertissement signale ce qui sort de la page ; plusieurs réglages le font tenir.':
+    'A warning flags what goes off the page; several settings make it fit.',
+  'Ce qui sort de la page est signalé au-dessus de l’aperçu et dans l’arborescence.':
+    'What goes off the page is flagged above the preview and in the tree.',
+  'Texte › Ajuster pour tenir réduit le texte de tout le document juste ce qu’il faut.':
+    'Text › Fit to page shrinks the text of the whole document just as much as needed.',
+  'Ou réduisez l’espacement (carte Document › Espacement : serré) ou la hauteur d’une dataviz.':
+    'Or reduce the spacing (Document card › Spacing: tight) or the height of a dataviz.',
+  'L’export prévient aussi avant de produire un PDF qui déborde.': 'The export also warns you before producing a PDF that overflows.',
+  'Menu Texte': 'Text menu',
+  'Ajuster pour tenir, réduire ou agrandir le texte.': 'Fit to page, smaller or larger text.',
+  'Serré, actuel ou large : les écarts entre sections et colonnes.': 'Tight, current or loose: the gaps between sections and columns.',
+  'Mettre en forme un texte': 'Format a text',
+  'Paragraphes, retours à la ligne, gras, styles de paragraphe et listes.': 'Paragraphs, line breaks, bold, paragraph styles and lists.',
+  'Entrée crée un nouveau paragraphe ; Maj + Entrée passe à la ligne dans le même paragraphe.':
+    'Enter creates a new paragraph; Shift + Enter breaks the line within the same paragraph.',
+  'La barre du champ donne gras, italique, souligné, exposant et indice ; « … » ajoute couleur, surlignage, lien, note.':
+    'The field’s toolbar gives bold, italic, underline, superscript and subscript; “…” adds colour, highlight, link, note.',
+  'Le menu « Style de paragraphe » donne titres, chapeau, citation, source…':
+    'The “Paragraph style” menu gives headings, lead, quote, source…',
+  'Double-cliquez un texte dans l’aperçu pour placer le curseur dans son champ.':
+    'Double-click a text in the preview to place the cursor in its field.',
+  'Le type de la colonne et ses textes, avec leur barre de mise en forme.':
+    'The column’s type and its texts, with their formatting toolbar.',
+  'Changer la taille du texte de tout le document': 'Change the text size of the whole document',
+  'Le menu Texte agit sur tout le document, header excepté.': 'The Text menu acts on the whole document, except the header.',
+  'Texte › Réduire le texte ou Agrandir le texte change la taille par pas de 5 %.':
+    'Text › Smaller text or Larger text changes the size in 5% steps.',
+  'Texte › Styles de paragraphe… règle la taille, l’interlignage et la graisse de chaque style.':
+    'Text › Paragraph styles… sets the size, line spacing and weight of each style.',
+  'Texte › Césure automatique partout coupe les mots en fin de ligne.':
+    'Text › Automatic hyphenation everywhere splits words at line ends.',
+  'Le header n’est jamais touché ; Réinitialiser le texte revient aux valeurs d’origine.':
+    'The header is never affected; Reset text settings goes back to the original values.',
+  'Taille, styles de paragraphe, césure et réinitialisation.': 'Size, paragraph styles, hyphenation and reset.',
+  'Ajouter une dataviz': 'Add a dataviz',
+  'Une colonne devient une dataviz : on choisit le type, puis on saisit les données.':
+    'A column becomes a dataviz: choose the type, then enter the data.',
+  'Sélectionnez une colonne ; dans la carte Contenu, choisissez le type Dataviz.':
+    'Select a column; in the Content card, choose the Dataviz type.',
+  'La fenêtre de choix du type s’ouvre : barres, anneau, courbes, carte de chaleur, pictogrammes…':
+    'The type picker opens: bars, donut, lines, heatmap, pictograms…',
+  'L’éditeur de dataviz s’ouvre sur l’onglet Données ; Annuler ne crée rien.':
+    'The dataviz editor opens on the Data tab; Cancel creates nothing.',
+  'Plus tard, double-cliquez la dataviz dans l’aperçu pour la modifier.': 'Later, double-click the dataviz in the preview to edit it.',
+  'Choisissez Dataviz pour transformer la colonne.': 'Choose Dataviz to turn the column into one.',
+  'Coller ses données depuis Excel ou Sheets': 'Paste your data from Excel or Sheets',
+  'L’onglet Données est une grille de tableur : copier-coller, import de fichier ou saisie.':
+    'The Data tab is a spreadsheet grid: copy-paste, file import or typing.',
+  'Dans Excel ou Sheets, copiez le tableau, en-têtes compris.': 'In Excel or Sheets, copy the table, headers included.',
+  'Dans l’onglet Données de l’éditeur, cliquez la première case puis collez (⌘/Ctrl + V) : un aperçu propose l’import.':
+    'In the editor’s Data tab, click the first cell then paste (⌘/Ctrl + V): a preview offers the import.',
+  'Vous pouvez aussi importer un fichier CSV, TSV ou JSON, ou saisir dans les cases.':
+    'You can also import a CSV, TSV or JSON file, or type in the cells.',
+  'Chaque colonne de la grille est une colonne de données de la dataviz ; Terminer garde les modifications.':
+    'Each column of the grid is a data column of the dataviz; Done keeps the changes.',
+  'Régler l’apparence d’une dataviz': 'Adjust the look of a dataviz',
+  'Onglet Visualisation pour la structure et les axes, aperçu pour les libellés et les couleurs.':
+    'Visualisation tab for structure and axes, preview for labels and colours.',
+  'Dans l’éditeur, l’onglet Visualisation range les réglages en cartes : Structure, Dimensions, Axes et grille, Étiquettes, Couleurs.':
+    'In the editor, the Visualisation tab arranges the settings in cards: Structure, Dimensions, Axes and grid, Labels, Colours.',
+  'Cliquez un libellé dans l’aperçu : une barre règle son style, pour ce libellé ou pour tous.':
+    'Click a label in the preview: a toolbar sets its style, for this label or for all of them.',
+  'Cliquez une forme pour changer sa couleur.': 'Click a shape to change its colour.',
+  'Le ↺ d’une carte la ramène à ses valeurs d’origine.': 'A card’s ↺ resets it to its original values.',
+  'Faire des dataviz sans factsheet': 'Make dataviz without a factsheet',
+  'Un projet dataviz regroupe des graphiques nommés, à exporter en image.': 'A dataviz project groups named charts, to export as images.',
+  'Fichier › Nouveau projet dataviz… : choisissez le type de la première dataviz.':
+    'File › New dataviz project…: choose the type of the first dataviz.',
+  'Le projet garde plusieurs dataviz et leurs réglages communs ; il se retrouve sur l’accueil.':
+    'The project keeps several dataviz and their shared settings; you find it on the home screen.',
+  'Le bouton Exporter de l’éditeur produit un PNG (transparent ou non), un JPG ou un SVG.':
+    'The editor’s Export button produces a PNG (transparent or not), a JPG or an SVG.',
+  'Nouveau projet dataviz… est dans ce menu.': 'New dataviz project… is in this menu.',
+  'Créer et remplir un tableau': 'Create and fill a table',
+  'Une colonne de type Tableau, remplie dans l’éditeur de tableau.': 'A column of the Table type, filled in the table editor.',
+  'Sélectionnez une colonne ; dans la carte Contenu, choisissez le type Tableau.':
+    'Select a column; in the Content card, choose the Table type.',
+  'Double-cliquez le tableau dans l’aperçu (ou le bouton Tableau… au survol) pour ouvrir son éditeur.':
+    'Double-click the table in the preview (or the Table… button on hover) to open its editor.',
+  'Collez un tableau copié depuis Excel ou Word : les fusions, le gras et l’italique sont repris.':
+    'Paste a table copied from Excel or Word: merges, bold and italic are kept.',
+  'Les cartes de l’éditeur règlent texte, fonds et traits ; les nombres suivent le format du document.':
+    'The editor’s cards set text, fills and lines; numbers follow the document’s number format.',
+  'Choisissez Tableau pour transformer la colonne.': 'Choose Table to turn the column into one.',
+  'Glisser un fichier sur l’aperçu, coller, ou passer par la colonne Image.':
+    'Drag a file onto the preview, paste, or use an Image column.',
+  'Glissez un fichier image sur l’aperçu : il va à l’endroit survolé (colonne image, carte, header).':
+    'Drag an image file onto the preview: it goes where you hover (image column, card, header).',
+  'Ou copiez une image et collez-la (⌘/Ctrl + V) avec une colonne sélectionnée.':
+    'Or copy an image and paste it (⌘/Ctrl + V) with a column selected.',
+  'Formats : PNG, JPEG, WebP, GIF, AVIF et SVG ; une image trop grande est réduite à 300 ppp.':
+    'Formats: PNG, JPEG, WebP, GIF, AVIF and SVG; an oversized image is reduced to 300 ppi.',
+  'Sous 300 ppp à sa taille réelle, l’aperçu le signale ; sous 150 ppp, l’import demande confirmation.':
+    'Below 300 ppi at its actual size, the preview flags it; below 150 ppi, the import asks for confirmation.',
+  'Déposer une image': 'Drop an image',
+  'Glissez un fichier sur la place voulue de la page.': 'Drag a file onto the place you want on the page.',
+  'Personnaliser le header': 'Customise the header',
+  'Textes, image, logo et image de fond du bandeau du haut.': 'Texts, image, logo and background image of the top banner.',
+  'Cliquez le header dans l’aperçu ou dans l’arborescence.': 'Click the header in the preview or in the tree.',
+  'Carte Texte : surtitre, titre et sous-titre.': 'Text card: overline, title and subtitle.',
+  'Carte Image : une image de la bibliothèque ; carte Logo : quatre versions selon le fond.':
+    'Image card: an image from the library; Logo card: four versions depending on the background.',
+  'Carte Image de fond : une photo derrière le texte, cadrée sur tout le bandeau.':
+    'Background image card: a photo behind the text, framed across the whole banner.',
+  'Texte du header': 'Header text',
+  'Surtitre, titre et sous-titre.': 'Overline, title and subtitle.',
+  'Choisissez ou importez l’image du bandeau.': 'Choose or import the banner image.',
+  'Exporter un PDF pour l’imprimeur': 'Export a PDF for the printer',
+  'Fichier › Exporter en PDF…, usage Impression : PDF/X-4 en CMJN FOGRA39.': 'File › Export as PDF…, Print use: PDF/X-4 in CMYK FOGRA39.',
+  'Fichier › Exporter en PDF… ou ⌘/Ctrl + P ouvre la fenêtre d’export.': 'File › Export as PDF… or ⌘/Ctrl + P opens the export window.',
+  'Choisissez Impression : CMJN FOGRA39, images à 300 dpi, avec ou sans fond perdu et traits de coupe.':
+    'Choose Print: CMYK FOGRA39, images at 300 dpi, with or without bleed and crop marks.',
+  'Écran donne un PDF RVB léger pour l’envoi par courriel ; Personnalisé règle profil et résolution.':
+    'Screen gives a light RGB PDF to send by email; Custom sets the profile and resolution.',
+  'Avant d’envoyer, corrigez les avertissements : débordement, images sous 300 ppp.':
+    'Before sending, fix the warnings: overflow, images below 300 ppi.',
+  'Fichier › Exporter en PDF… (ou ⌘/Ctrl + P).': 'File › Export as PDF… (or ⌘/Ctrl + P).',
+  'Exporter un seul élément en image': 'Export a single element as an image',
+  'La carte Exporter d’une section, d’une colonne ou du header.': 'The Export card of a section, a column or the header.',
+  'Sélectionnez l’élément (section, sous-section, colonne ou header).': 'Select the element (section, subsection, column or header).',
+  'Dans la carte Exporter, en fin de panneau, choisissez PNG, JPG, SVG, PDF ou JSON.':
+    'In the Export card, at the end of the panel, choose PNG, JPG, SVG, PDF or JSON.',
+  'Le PNG peut avoir un fond transparent ; « Cadre » le place dans un format 16:9, 4:3, carré…':
+    'The PNG can have a transparent background; “Frame” places it in a 16:9, 4:3, square… format.',
+  'Une dataviz s’exporte aussi depuis son éditeur, en SVG modifiable.':
+    'A dataviz can also be exported from its editor, as an editable SVG.',
+  'Carte Exporter': 'Export card',
+  'Format, résolution et cadre de l’image.': 'Format, resolution and frame of the image.',
+  'Où sont gardés mes projets ?': 'Where are my projects kept?',
+  'Dans ce navigateur ; un fichier .json pour les partager ou les déplacer.': 'In this browser; a .json file to share or move them.',
+  'Vos documents sont gardés dans ce navigateur, sur cet ordinateur, à chaque modification.':
+    'Your documents are kept in this browser, on this computer, at every change.',
+  '⌘/Ctrl + S garde une copie sur l’accueil, même après la fermeture de l’onglet.':
+    '⌘/Ctrl + S keeps a copy on the home screen, even after the tab is closed.',
+  'Fichier › Télécharger le fichier (.json) crée un fichier à envoyer ou à rouvrir ailleurs par Ouvrir un fichier….':
+    'File › Download the file (.json) creates a file to send or to reopen elsewhere with Open a file….',
+  'Effacer les données du site dans le navigateur efface aussi vos projets : faites des sauvegardes.':
+    'Clearing the site’s data in the browser also erases your projects: make backups.',
+  'Enregistrer, Télécharger le fichier (.json), Ouvrir un fichier….': 'Save, Download the file (.json), Open a file….',
+  'Sauvegarder et restaurer toutes ses données': 'Back up and restore all your data',
+  'Un seul fichier emporte onglets, factsheets gardées et projets dataviz.':
+    'A single file carries tabs, kept factsheets and dataviz projects.',
+  'Réglages (roue crantée) › Exporter mes données (JSON), ou « Télécharger une sauvegarde » sur l’accueil.':
+    'Settings (gear) › Export my data (JSON), or “Download a backup” on the home screen.',
+  'Le fichier contient les onglets, les factsheets gardées et les projets dataviz (pas la corbeille).':
+    'The file contains the tabs, the kept factsheets and the dataviz projects (not the trash).',
+  'Réglages › Importer mes données (JSON) les restaure sans rien écraser : un projet déjà présent arrive en copie « (importé) ».':
+    'Settings › Import my data (JSON) restores them without overwriting anything: a project already there arrives as an “(imported)” copy.',
+  'L’accueil rappelle de sauvegarder après 90 jours.': 'The home screen reminds you to back up after 90 days.',
+  'Exporter et importer mes données sont dans les réglages.': 'Export and import my data are in the settings.',
+  'Supprimer un projet et le récupérer': 'Delete a project and get it back',
+  'Les projets supprimés passent 30 jours dans la corbeille de l’accueil.': 'Deleted projects spend 30 days in the home screen’s trash.',
+  'Sur l’accueil, cliquez un projet puis Supprimer dans le panneau de droite.':
+    'On the home screen, click a project then Delete in the right panel.',
+  'Il va dans la catégorie Corbeille, où il reste 30 jours.': 'It goes to the Trash category, where it stays for 30 days.',
+  'Sélectionnez-le dans la corbeille puis Restaurer pour le récupérer.': 'Select it in the trash then Restore to get it back.',
+  '« Vider la corbeille » supprime définitivement.': '“Empty trash” deletes permanently.',
 };
 export const DICT = { en: EN }; // exporté pour scripts/check-i18n.mjs
 

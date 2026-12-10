@@ -245,7 +245,10 @@ raccourcis, rappel des données) fait ; modèles de départ et mode simple / ava
 
 ---
 
-## Session 11 — Aide avec recherche (Opus)
+## Session 11 — Aide avec recherche (Opus) — faite en 1.17.0
+
+Livrée le 2026-12-10 : `src/helpindex.js`, `src/helpguides.js`, `src/editor/helpsearch.js`, `helpcenter.js`, `helpjump.js`, `bubbles.js` ;
+tests `tests/helpsearch.spec.js`. Détail : `docs/architecture/interface.md` (« Aide qu'on interroge »).
 
 Décision du propriétaire (2026-12-10) : dans le menu Aide, une **recherche rapide** (Cmd/Ctrl + K) et un **centre
 d'aide** (guides par thème) ; **toutes les bulles « ? » restent**. La recherche trouve les actions des menus, les

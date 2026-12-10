@@ -20,8 +20,15 @@ import { paletteOf } from '../src/tokens.js';
 import { applyLookText } from '../src/look.js';
 import * as imgimport from '../src/imgimport.js';
 import * as svgimage from '../src/svgimage.js';
+import { HELP, CARD_HELP } from '../src/help.js';
+import { SHORTCUTS } from '../src/editor/shortcut-list.js';
+import { GUIDES } from '../src/helpguides.js';
 
 window.FSTEST = {
+  HELP,
+  CARD_HELP,
+  SHORTCUTS,
+  GUIDES,
   imgimport,
   svgimage,
   defaultDoc,

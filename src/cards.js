@@ -2,7 +2,10 @@
    shut = Set des cartes repliées (gardé par l'appelant), refresh() = redessin du panneau, toggle = nœud de l'interrupteur, live = false replie le corps. */
 import { h, ico } from './render.js';
 import { t } from './i18n.js';
-import { cardHelpBtn } from './help.js';
+import { cardHelpBtn, cardKey } from './help.js';
+
+/* Toutes les cartes ouvertes, sans filtrer (repérage des réglages par la recherche de l'aide, helpjump.js) : jamais à l'écran */
+export const reveal = { on: false };
 
 /* Recherche de réglage : `st` = { q, focus } gardé par le panneau ; les cartes s'ouvrent toutes quand une recherche est en cours, puis `applyFilter` masque ce qui ne correspond pas */
 export function searchBox(st, refresh) {
@@ -92,8 +95,8 @@ export function cardEl(
   nodes,
   { shut, refresh, toggle = null, live = true, acc = null, sum = '', q = '', headExtra = null },
 ) {
-  const open = q ? true : acc ? (acc.cur ?? acc.first) === id || !!(acc.extra && acc.extra.has(id)) : !shut.has(id),
-    show = open && (live || !!q),
+  const open = q || reveal.on ? true : acc ? (acc.cur ?? acc.first) === id || !!(acc.extra && acc.extra.has(id)) : !shut.has(id),
+    show = open && (live || !!q || reveal.on),
     bodyId = 'pp-body-' + ++cardSeq;
   /* Maj + clic : ouvre ou ferme une carte sans toucher aux autres (l'accordéon ne s'applique qu'au clic simple) */
   const flip = (e) => {
@@ -114,7 +117,8 @@ export function cardEl(
   };
   return h(
     'section',
-    { class: 'pp-card' },
+    /* `data-card-id` / `data-card` : la recherche de l'aide ouvre la carte et y conduit (helpjump.js) */
+    { class: 'pp-card', 'data-card-id': id, 'data-card': cardKey(name) },
     /* tout l'en-tête replie ou déplie la carte (sauf ses boutons : interrupteur, aide) */
     h(
       'div',
