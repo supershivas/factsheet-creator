@@ -240,6 +240,21 @@ Pas de changement de version sauf effet visible.
 | R8 | P2 | Avertissement au-delà de 80 % du quota et « Vider la corbeille » faits (session 1). Reste : compresser les images importées (data URL dans chaque document). |
 | R11 | P3 | Structure gardée par le test. Reste (propriétaire) : passer une fois le PDF produit par `tests/pdf-reference.spec.js` dans le contrôle en amont d'Acrobat (PDF/X-4), puis à chaque changement de l'export. |
 
+### Point au 2026-12-10 (après la session 11, v1.17.0)
+
+État : 56 fichiers de tests ; aucun `catch` vide ; 0 vulnérabilité (`npm audit`) ; sur les 30 derniers workflows de
+`main`, 26 réussis, 1 test instable (8 déc., corrigé en session 6), **3 échecs de `deploy-pages`** (9 déc., incident
+GitHub, relancés à la main). Nouveaux points :
+
+| # | Prio | Constat | Proposition |
+|---|------|---------|-------------|
+| N1 | P2 | `deploy-pages` échoue encore de temps en temps (3 fois sur 30) et demande une relance à la main. | Nouvelle tentative automatique du job `deploy` (une ou deux, avec attente) ; garder la relance par `workflow_dispatch` en dernier recours. |
+| N2 | P2 | Recherche de l'aide : un réglage sans rapport remonte (« imprimeur » → « Link address ») ; double cadre autour du champ du centre d'aide. | Seuil de pertinence par groupe (n'afficher un réglage que s'il correspond au mot, pas au synonyme seul) ; un seul cadre. |
+| N3 | P3 | `app.js` pèse 907 Ko (minifié, chargé au démarrage) ; `i18n.js` (2 545 lignes) et les maquettes du Labo grossissent. | Charger à la demande ce qui n'est pas utile au démarrage (éditeur de tableau, centre d'aide, guides) ; traiter D7 (Labo). |
+| N4 | P3 | `CLAUDE.md` refait 28 Ko : chaque session y ajoute un paragraphe. | Le ramener aux règles ; le détail va dans `docs/architecture/`. |
+| N5 | P3 | Dépendances de build en retard (Playwright 1.63 → 1.65, three 0.170 → 0.187, esbuild 0.25 → 0.28, Prettier 3.9 → 3.10). | Mise à jour groupée, captures vérifiées (Playwright préinstallé dans les sessions cloud : garder la même version). |
+| N6 | P3 | 2 clés de traduction mortes signalées par le check (« Image du dépôt », « Choisir… »). | Les retirer. |
+
 Fermés : D1, D2 (`pdf/pdf.js`, `editor.js` et `viz/donut.js` découpés à leur tour le 2026-12-09, même jour, sans version ; voir `docs/architecture.md`, « Découpage du code »), D4, D5, D6, D8, U1 à U8, R1 à R7, R9, R10 ; onboarding retenu (visite guidée, accueil vide, aide et
 raccourcis, rappel des données) fait ; modèles de départ et mode simple / avancé écartés par le propriétaire.
 
