@@ -30,6 +30,9 @@
   --handle-soft: color-mix(in srgb, var(--handle) 8%, transparent);
   --handle-mid: color-mix(in srgb, var(--handle) 33%, transparent);
   --danger: #b91c1c; /* dépassement, suppression */
+  --warn-soft: #fff4e5; /* alerte sans dépassement (image peu définie) : fond, trait, texte */
+  --warn-line: #f2b56b;
+  --warn-ink: #92400e;
   --sel-faint: #f3f8ff; /* fond d'une cible ou d'un choix actif, du plus léger au plus marqué */
   --sel-soft: #eef2ff;
   --sel-strong: #e3ecff;
