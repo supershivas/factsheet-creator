@@ -95,21 +95,32 @@ body {
   display: inline-flex;
   align-items: center;
   gap: 4px;
-  color: var(--ui-mute);
+  font-weight: 600;
   font-variant-numeric: tabular-nums;
+  border-radius: var(--radius-pill);
+}
+/* bien visible : rouge plein pour un dépassement ou le stockage plein, orange clair pour le reste (image peu définie) */
+.bar .alert-badge,
+.bar .alert-badge:hover {
+  border-color: var(--warn-line);
+  background: var(--warn-soft);
+  color: var(--warn-ink);
+}
+.bar .alert-badge.over,
+.bar .alert-badge.over:hover {
+  border-color: var(--danger);
+  background: var(--danger);
+  color: var(--accent-fg);
+}
+.bar .alert-badge[aria-expanded='true'] {
+  outline: 2px solid var(--shade-strong);
+  outline-offset: 1px;
 }
 .bar .alert-badge {
   font-size: var(--fs-sm);
 } /* même corps que « Marges et espacement » : la pastille n'est pas plus haute que les autres boutons, la barre (donc #stage) garde sa hauteur */
 .alert-badge.none {
   visibility: hidden;
-}
-.alert-badge.over {
-  color: var(--danger);
-  font-weight: 600;
-}
-.alert-badge[aria-expanded='true'] {
-  background: var(--sel-soft);
 }
 .warnings {
   position: absolute;
@@ -130,8 +141,8 @@ body {
   margin-top: 8px;
   padding: 6px 10px;
   border-radius: var(--radius-sm);
-  background: #fff4e5;
-  color: #92400e;
+  background: var(--warn-soft);
+  color: var(--warn-ink);
   font-size: var(--fs-sm);
 }
 .stage {

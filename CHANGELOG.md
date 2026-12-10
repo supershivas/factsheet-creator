@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.19.2 — 2026-12-10
+- La pastille des alertes est plus visible : rouge plein quand le contenu dépasse de la page, orange clair pour une image peu définie
+
 ## 1.19.1 — 2026-12-10
 - Les alertes (dépassement, images peu définies, stockage plein) passent dans une pastille à côté des jauges Recto / Verso : un clic ouvre leur liste par-dessus l’aperçu, et la page ne se décale plus quand une alerte apparaît, même pendant un glisser-déposer
 
