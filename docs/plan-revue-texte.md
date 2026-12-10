@@ -71,7 +71,7 @@ Le Labo montre une variante à la fois ; « A » est l'actuelle.
 
 | # | Thème | Points | Modèle | Version prévue | Dépend de |
 |---|-------|--------|--------|----------------|-----------|
-| T1 | Fiabilité : langue, collage, PDF de tous les styles | F1, F2, F3, F4 | **Opus** | mineure (collage riche) — **faite en 1.17.0** | — |
+| T1 | Fiabilité : langue, collage, PDF de tous les styles | F1, F2, F3, F4 | **Opus** | mineure (collage riche) — **faite en 1.18.0** | — |
 | T2 | Carte « Styles de paragraphe » et modale par style | M3 | **Opus** | mineure | — |
 | T3 | Mise en forme d'une sélection : taille, graisse, police, interlettrage | M4 | **Opus** | mineure | — |
 | T4 | Un réglage = un endroit ; ménage du Labo texte ; couleur des filets | U1, U2, U3, F5 | **Sonnet** | correctif | L1, L2, L4, L5 |
@@ -89,7 +89,7 @@ Chaque prompt ci-dessous se colle tel quel dans une nouvelle session sur `supers
 
 ---
 
-### T1 — Fiabilité du texte (Opus) — faite en 1.17.0
+### T1 — Fiabilité du texte (Opus) — faite en 1.18.0
 
 Bilan : F1 et F2 corrigés (`docLang`, `fieldLang`) ; F3 livré (`src/fields/paste.js`) ; F4 : PDF identique à l'écran pour tous les styles, rien à corriger dans l'export, gardé par `tests/textpdf.spec.js`. F5 (couleur des filets) reste en T4.
 

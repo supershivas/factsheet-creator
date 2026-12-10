@@ -31,6 +31,7 @@ export const SHORTCUTS = [
       { id: 'hand', keys: ['Espace', 'H'], label: 'Outil main (déplacer l’aperçu)' },
       { keys: ['Échap'], label: 'Fermer une fenêtre, annuler un glissement' },
       { id: 'help', keys: ['?'], label: 'Raccourcis clavier' },
+      { id: 'search', keys: [MOD + 'K'], label: 'Rechercher dans l’aide' },
     ],
   },
   {

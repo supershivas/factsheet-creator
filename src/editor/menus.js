@@ -117,16 +117,21 @@ export function declareMenus({ ctx, history, historyUi, preview, spacing, hand, 
       { label: 'Tous les projets…', icon: 'layout-grid', run: () => home && home.show() },
     ];
   };
-  /* menus qui agissent sur la factsheet : sans document ouvert, une ligne le dit et propose d'en créer une */
-  const docOnly = (items) => () =>
-    noDoc()
-      ? [
-          { label: 'Aucune factsheet ouverte', icon: 'info-circle', disabled: () => true },
-          { label: 'Nouvelle factsheet', icon: 'file-plus', hint: keyOf('tabAdd'), run: project.newBlank },
-        ]
-      : typeof items === 'function'
-        ? items()
-        : items;
+  /* menus qui agissent sur la factsheet : sans document ouvert, une ligne le dit et propose d'en créer une ; `all` garde la liste
+     complète pour l'index de l'aide (helpindex.js), qui la montre grisée sur l'accueil */
+  const docOnly = (items) => {
+    const fn = () =>
+      noDoc()
+        ? [
+            { label: 'Aucune factsheet ouverte', icon: 'info-circle', disabled: () => true },
+            { label: 'Nouvelle factsheet', icon: 'file-plus', hint: keyOf('tabAdd'), run: project.newBlank },
+          ]
+        : typeof items === 'function'
+          ? items()
+          : items;
+    fn.all = items;
+    return fn;
+  };
   const zoomItem = (label, v) => ({
     label,
     checked: () => preview.getZoom() === v,
@@ -225,17 +230,21 @@ export function declareMenus({ ctx, history, historyUi, preview, spacing, hand, 
           { label: 'Aperçu 3D', icon: '3d-cube-sphere', run: () => exporter.open3d() },
         ]),
       },
-      /* aide : présente sur l'accueil comme dans l'éditeur (la touche ? ouvre la même fenêtre) */
+      /* aide : présente sur l'accueil comme dans l'éditeur (la touche ? ouvre la même fenêtre) ; recherche et centre d'aide :
+         editor/helpsearch.js, editor/helpcenter.js (`ctx.help`, posé après la déclaration des menus) */
       {
         label: 'Aide',
         items: [
-          { label: 'Raccourcis clavier', icon: 'keyboard', hint: keyOf('help'), run: openShortcuts },
+          { label: 'Rechercher…', icon: 'search', hint: keyOf('search'), run: () => ctx.help && ctx.help.openSearch() },
+          { label: 'Centre d’aide', icon: 'lifebuoy', run: () => ctx.help && ctx.help.openCenter() },
+          '-',
+          { label: 'Raccourcis clavier', icon: 'keyboard', hint: keyOf('help'), run: () => openShortcuts() },
           /* la visite guidée parle de l'éditeur : sans document ouvert (accueil) ou en lecture seule, elle est grisée */
           {
             label: 'Visite guidée',
             icon: 'route',
             run: () => tour.start(),
-            disabled: () => noDoc() || isReadOnly() || (home && home.isOpen()),
+            disabled: () => noDoc() || isReadOnly() || (home && home.isOpen()) || !!document.querySelector('.ve, .v3d'),
           },
         ],
       },

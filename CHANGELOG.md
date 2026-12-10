@@ -1,8 +1,12 @@
 # Changelog
 
-## 1.17.0 — 2026-12-10
+## 1.18.0 — 2026-12-10
 - Coller depuis Word, Google Docs ou une page web garde la structure : titres, gras, italique, souligné, listes et liens (jamais les couleurs, polices ni tailles)
 - Césure d’un bloc et correcteur d’orthographe dans la langue du document (un document anglais ne coupe plus ses mots à la française)
+
+## 1.17.0 — 2026-12-10
+- Aide › Rechercher… (⌘/Ctrl + K) : retrouve une action des menus, un réglage, un guide ou un raccourci, même avec une faute ou sans accent, et y mène directement
+- Aide › Centre d’aide : 20 guides « comment faire » par thème, avec « Me montrer » qui pointe les endroits de l’interface pas à pas
 
 ## 1.16.1 — 2026-12-09
 - Importer ou coller une section en visant une colonne : la question dit qu’on se place par rapport à la section qui la contient, et « Remplacer » n’est plus proposé (il effaçait toute cette section)

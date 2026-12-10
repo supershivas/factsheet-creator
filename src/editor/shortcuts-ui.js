@@ -6,7 +6,8 @@ import { SHORTCUTS } from './shortcut-list.js';
 
 export const SHORTCUTS_DIALOG = 'dialog.fs-keys';
 
-export function openShortcuts() {
+/** `highlight` : libellé français d'un raccourci à surligner (recherche de l'aide, helpsearch.js) */
+export function openShortcuts({ highlight } = {}) {
   const open = document.querySelector(SHORTCUTS_DIALOG);
   if (open) return open.close();
   const back = document.activeElement;
@@ -32,7 +33,10 @@ export function openShortcuts() {
           h(
             'dl',
             { class: 'fs-keys-list' },
-            ...g.items.flatMap((it) => [h('dt', { textContent: t(it.label) }), h('dd', {}, ...keys(it).filter(Boolean))]),
+            ...g.items.flatMap((it) => {
+              const hl = highlight && it.label === highlight ? 'fs-keys-hl' : null;
+              return [h('dt', { class: hl, textContent: t(it.label) }), h('dd', { class: hl }, ...keys(it).filter(Boolean))];
+            }),
           ),
         ),
       ),
@@ -46,4 +50,6 @@ export function openShortcuts() {
   document.body.append(dlg);
   dlg.showModal();
   close.focus();
+  const hl = dlg.querySelector('dt.fs-keys-hl');
+  if (hl) hl.scrollIntoView({ block: 'center' });
 }

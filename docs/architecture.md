@@ -13,7 +13,7 @@ décision durable est prise (une décision nouvelle va dans le fichier de sa fon
 | [`tableau.md`](architecture/tableau.md) | Type de colonne `table` (`src/table/`) : modèle, rendu, priorité des fonds, éditeur, collage / copie, fonds et contours, texte et fichiers, confort. |
 | [`pdf.md`](architecture/pdf.md) | Export PDF (un seul chemin, `src/pdf/pdf.js`), profils et usages (Impression CMJN / Écran RVB / Personnalisé), export d'un élément ou dans un cadre, polices, noms de fichiers ; aperçu 3D, caractères interdits en XML, SVG importés. |
 | [`espace-de-travail.md`](architecture/espace-de-travail.md) | Espace de travail et sauvegarde : onglets, brouillons IndexedDB, miroir `localStorage`, fichiers, factsheets gardées, corbeille, export des réglages ; une seule fenêtre écrit ; enregistrer dans le navigateur ; export, import et stockage. |
-| [`interface.md`](architecture/interface.md) | Interface et onboarding : panneaux, aides « ? », choix riches, Labo, harmonisation des panneaux ; menus de l'en-tête ; écran d'accueil ; raccourcis clavier et visite guidée ; Atelier et langue ; modules de `src/editor/`. |
+| [`interface.md`](architecture/interface.md) | Interface et onboarding : panneaux, aides « ? », choix riches, Labo, harmonisation des panneaux ; menus de l'en-tête ; écran d'accueil ; raccourcis clavier et visite guidée ; aide qu'on interroge (recherche Cmd/Ctrl + K, centre d'aide, guides) ; Atelier et langue ; modules de `src/editor/`. |
 | [`production.md`](architecture/production.md) | Build et déploiement (bundles hors du dépôt, un seul workflow, dossier `dist/`), Content-Security-Policy, écran de chargement et journal des erreurs. |
 
 ## Où est passée une ancienne section ?

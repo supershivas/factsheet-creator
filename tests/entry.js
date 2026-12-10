@@ -22,8 +22,15 @@ import * as imgimport from '../src/imgimport.js';
 import * as svgimage from '../src/svgimage.js';
 import * as textPaste from '../src/fields/paste.js';
 import { htmlToMk, mkToHtml } from '../src/fields/rich.js';
+import { HELP, CARD_HELP } from '../src/help.js';
+import { SHORTCUTS } from '../src/editor/shortcut-list.js';
+import { GUIDES } from '../src/helpguides.js';
 
 window.FSTEST = {
+  HELP,
+  CARD_HELP,
+  SHORTCUTS,
+  GUIDES,
   imgimport,
   svgimage,
   defaultDoc,

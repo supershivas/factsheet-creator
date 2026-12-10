@@ -203,6 +203,9 @@ test('raccourcis clavier : touche ?, menu Aide, une seule liste, jamais pendant 
   const helpBtn = page.locator('#app-header .menu-btn', { hasText: 'Help' });
   await helpBtn.focus();
   await page.keyboard.press('ArrowDown');
+  await expect(page.locator('.menu-pop:not([hidden]) .menu-item', { hasText: 'Search…' })).toBeFocused();
+  await page.keyboard.press('ArrowDown'); // Rechercher…, Centre d'aide, puis Raccourcis clavier
+  await page.keyboard.press('ArrowDown');
   await expect(page.locator('.menu-pop:not([hidden]) .menu-item', { hasText: 'Keyboard shortcuts' })).toBeFocused();
   await page.keyboard.press('Enter');
   await expect(dlg).toBeVisible();

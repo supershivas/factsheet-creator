@@ -6417,3 +6417,331 @@ dialog.fs-keys {
     display: none !important;
   }
 }
+
+/* Aide qu'on interroge (editor/helpsearch.js, editor/helpcenter.js) : recherche rapide (fenêtre) et centre d'aide (panneau latéral,
+   pas une fenêtre modale : l'éditeur reste utilisable). Ligne active et surlignage en neutre (le rouge ne marque que l'action). */
+dialog.fs-search {
+  --modal-max-width: 620px;
+  max-height: min(560px, 80vh);
+  margin-top: 12vh;
+}
+.fs-search-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 6px 6px 14px;
+  border-bottom: 1px solid var(--ui-line);
+  color: var(--ui-mute);
+}
+.fs-search-q {
+  flex: 1;
+  min-width: 0;
+  min-height: 44px;
+  border: 0;
+  background: none;
+  color: var(--ui-ink);
+  font: inherit;
+  font-size: var(--fs-lg);
+  outline: none;
+}
+.fs-search-list {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  padding: 6px;
+}
+.fs-search-hint {
+  margin: 12px;
+  color: var(--ui-mute);
+  font-size: var(--fs-md);
+}
+.fs-search-live {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+.fs-search-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 4px 6px 4px 14px;
+  border-top: 1px solid var(--ui-line);
+  color: var(--ui-mute);
+  font-size: var(--fs-sm);
+}
+.fs-search-center {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  background: none;
+  border-color: transparent;
+}
+.fs-sr-group + .fs-sr-group {
+  margin-top: 6px;
+}
+.fs-sr-h {
+  padding: 6px 8px 4px;
+  font-size: var(--fs-xs);
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ui-mute);
+}
+.fs-sr {
+  display: grid;
+  grid-template-columns: 20px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  padding: 4px 8px;
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+}
+.fs-sr > .ti {
+  color: var(--ui-mute);
+  font-size: var(--fs-lg);
+}
+.fs-sr[aria-selected='true'],
+.fs-sr:focus-visible {
+  background: var(--sel-soft);
+  outline: none;
+}
+@media (hover: hover) {
+  .fs-helpc .fs-sr:hover {
+    background: var(--sel-faint);
+  }
+}
+.fs-sr.off {
+  cursor: default;
+}
+.fs-sr.off .fs-sr-lab {
+  color: var(--ui-mute);
+}
+.fs-sr-main {
+  display: grid;
+  min-width: 0;
+}
+.fs-sr-lab {
+  overflow-wrap: anywhere;
+}
+.fs-sr-sub,
+.fs-sr-why {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  color: var(--ui-mute);
+  font-size: var(--fs-sm);
+}
+.fs-sr-why {
+  white-space: normal;
+  font-style: italic;
+}
+.fs-sr-keys {
+  display: flex;
+  gap: 4px;
+}
+.fs-sr-keys kbd,
+.fs-keys-list .fs-keys-hl kbd {
+  display: inline-block;
+  min-width: 24px;
+  padding: 2px 6px;
+  border: 1px solid var(--ui-line);
+  border-radius: var(--radius-xs);
+  background: var(--ui-bg);
+  font-family: var(--font-mono);
+  font-size: var(--fs-sm);
+  text-align: center;
+}
+.fs-keys-list .fs-keys-hl {
+  background: var(--sel-soft);
+  border-radius: var(--radius-xs);
+}
+
+.fs-helpc {
+  position: fixed;
+  top: var(--header-h);
+  right: 0;
+  bottom: 0;
+  z-index: 55; /* au-dessus de l'accueil et des éditeurs, sous les bulles (60-61) et le voile de lecture seule */
+  box-sizing: border-box;
+  width: min(380px, 100vw);
+  display: flex;
+  flex-direction: column;
+  background: var(--ui-panel);
+  color: var(--ui-ink);
+  border-left: 1px solid var(--ui-line);
+  box-shadow: var(--shadow-pop);
+  font-size: var(--fs-md);
+}
+.fs-helpc.is-hidden {
+  visibility: hidden;
+}
+.fs-helpc:focus {
+  outline: none;
+}
+.fs-helpc-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 6px 6px 14px;
+  border-bottom: 1px solid var(--ui-line);
+}
+.fs-helpc-head h2 {
+  flex: 1;
+  margin: 0;
+  font-size: var(--fs-lg);
+}
+.fs-helpc-search {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 12px 12px 4px;
+  padding: 0 10px;
+  border: 1px solid var(--ui-line);
+  border-radius: var(--radius-md);
+  color: var(--ui-mute);
+}
+.fs-helpc-search:focus-within {
+  border-color: var(--ui-ink);
+}
+.fs-helpc-q {
+  flex: 1;
+  min-width: 0;
+  min-height: 40px;
+  border: 0;
+  background: none;
+  color: var(--ui-ink);
+  font: inherit;
+  outline: none;
+}
+.fs-helpc-body {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  padding: 8px 12px 16px;
+}
+.fs-helpc-theme h3 {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 12px 0 4px;
+  font-size: var(--fs-xs);
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ui-mute);
+}
+.fs-helpc-theme ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.fs-helpc-guide {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  width: 100%;
+  min-height: 44px;
+  padding: 4px 8px;
+  border: 0;
+  background: none;
+  color: var(--ui-ink);
+  text-align: left;
+  font: inherit;
+}
+.fs-helpc-guide span {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.fs-helpc-guide .ti {
+  color: var(--ui-mute);
+}
+@media (hover: hover) {
+  .fs-helpc-guide:hover {
+    background: var(--sel-faint);
+  }
+}
+.fs-helpc-back {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  background: none;
+  border-color: transparent;
+}
+.fs-guide h3 {
+  margin: 4px 0 6px;
+  font-size: var(--fs-xl);
+}
+.fs-guide-theme {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 8px 0 0;
+  color: var(--ui-mute);
+  font-size: var(--fs-sm);
+}
+.fs-guide-sum {
+  margin: 0 0 8px;
+  color: var(--ui-mute);
+}
+.fs-guide-steps {
+  margin: 0;
+  padding-left: 20px;
+  display: grid;
+  gap: 8px;
+  line-height: 1.45;
+}
+.fs-guide-acts {
+  margin-top: 16px;
+}
+.fs-helpc-show {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+}
+.fs-helpc-show[aria-disabled='true'] {
+  opacity: 0.5;
+}
+.fs-guide-why {
+  margin: 6px 0 0;
+  color: var(--ui-mute);
+  font-size: var(--fs-sm);
+}
+.fs-guide-why:empty {
+  display: none;
+}
+/* surlignage d'un réglage atteint par la recherche (helpjump.js) */
+.fs-flash {
+  animation: fs-flash 1.8s ease-out;
+  border-radius: var(--radius-sm);
+}
+@keyframes fs-flash {
+  0%,
+  40% {
+    background: var(--sel-soft);
+    box-shadow: 0 0 0 3px var(--ui-ink);
+  }
+  100% {
+    background: transparent;
+    box-shadow: 0 0 0 3px transparent;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .fs-flash {
+    animation: none;
+    box-shadow: 0 0 0 3px var(--ui-ink);
+  }
+}
+@media print {
+  .fs-helpc,
+  dialog.fs-search {
+    display: none !important;
+  }
+}

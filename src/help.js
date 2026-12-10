@@ -16,19 +16,12 @@ export const HELP = {
     '0 = automatique : la hauteur suit le contenu. Se règle aussi avec la poignée sous la colonne dans l’aperçu.',
   'Nom du fichier': 'Nom utilisé pour les fichiers enregistrés et exportés (titre_AAMMJJ.extension).',
   Espacement: 'Écarts entre sections, sous-sections et colonnes : serré (75 %), actuel, large (125 %).',
-  'Afficher l’image': 'Image de 132 px de haut à gauche du header, choisie dans la bibliothèque.',
-  'Afficher le logo': 'Logo à droite du header ; quatre versions de même taille sont disponibles.',
   /* section et sous-section */
-  'Titre de section (vide = masqué)':
-    'Titre de la section. Entrée = retour à la ligne ; vide ou interrupteur éteint = titre masqué (la section se déplace alors par son fond).',
-  'Titre de sous-section (vide = masqué)': 'Titre de la sous-section, sous le titre de section. Vide = masqué.',
   'Afficher le titre': 'Masque le titre sans le perdre : il reste saisi, mais n’apparaît ni à l’écran ni à l’export.',
   'Filet au-dessus de la section':
     'Trait de 0,5 pt sur toute la largeur de la page entre cette section et la précédente (sections sur fond blanc, ou deux bandes de couleur côte à côte).',
   'Filet entre les sous-sections': 'Trait de 0,5 pt sur toute la largeur de la page entre deux sous-sections de cette section.',
   'Couleur du filet': 'Par défaut : blanc sur un fond de section, bleu léger (teinte 20 %) sur fond blanc.',
-  'Fond de la section': 'Bande de couleur sur toute la largeur de la page, derrière la section.',
-  Cadre: 'Contour de 0,5 pt et fond facultatif autour de la section, aligné sur les marges.',
   Contour: 'Trait de 0,5 pt aux coins arrondis ; le contenu est alors en retrait de 12 px.',
   'Alignement vertical dans la colonne': 'Place le contenu en haut, au centre ou en bas quand la colonne est moins haute que sa voisine.',
   'Échanger le contenu avec…': 'Échange de place le contenu de cette colonne avec celui d’une autre (alignements inclus). Annulable.',
@@ -42,7 +35,6 @@ export const HELP = {
     'Automatique : hauteur naturelle. Proportion : fraction de la largeur. Fixe : en pixels. Remplir : occupe la place restante de la page.',
   'Hauteur minimale (px)': 'En mode « Remplir », la dataviz ne sera jamais plus basse.',
   'Hauteur maximale (px)': 'En mode « Remplir », la dataviz ne sera jamais plus haute.',
-  'Place disponible pour cet aperçu (px)': 'Simule l’espace libre de la page pour voir l’effet du mode « Remplir » (non enregistré).',
   'Titre et source': 'Texte facultatif au-dessus (titre) et sous (source) de la dataviz.',
   Données:
     'Collez un tableau depuis Excel ou Sheets, importez un fichier CSV, TSV ou JSON, ou saisissez directement dans les cellules. Entrée passe à la ligne suivante.',
@@ -169,6 +161,9 @@ export function helpBtn(label, text, demo) {
   const msg = text || HELP[label] || HELP[frOf(label)]; // en anglais, le libellé est déjà traduit : on retrouve son français
   if (!msg) return null;
   const b = h('button', { type: 'button', class: 'hlp', 'aria-label': t('Aide'), tabindex: 0 }, ico('help-circle'));
+  /* repère de la recherche de l'aide (helpjump.js) : l'entrée de HELP que ce « ? » affiche, quand il y en a une */
+  const key = HELP[label] ? label : HELP[frOf(label)] ? frOf(label) : null;
+  if (key) b.dataset.helpKey = key;
   b.addEventListener('pointerenter', () => show(b, msg, demo));
   b.addEventListener('pointerleave', hide);
   b.addEventListener('focus', () => show(b, msg, demo));
@@ -180,6 +175,9 @@ export function helpBtn(label, text, demo) {
   });
   return b;
 }
+
+/** Clé de CARD_HELP d'un titre de carte (affiché en français ou déjà traduit) ; null s'il n'y en a pas */
+export const cardKey = (name) => (CARD_HELP[name] ? name : CARD_HELP[frOf(name)] ? frOf(name) : null);
 
 /** « ? » de l'en-tête d'une carte : son texte propre (CARD_HELP), sinon celui du même libellé dans HELP */
 export const cardHelpBtn = (name) =>

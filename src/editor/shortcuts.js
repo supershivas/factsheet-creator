@@ -11,7 +11,8 @@
 import { openShortcuts, SHORTCUTS_DIALOG } from './shortcuts-ui.js';
 /** Lettre de la touche selon la disposition du clavier (AZERTY, QWERTY…) : le caractère produit s'il s'agit d'une lettre ;
     sinon (Mac : ⌥ + lettre donne un autre caractère) la touche physique */
-const letterOf = (e) => (/^[a-z]$/i.test(e.key) ? e.key.toLowerCase() : /^Key[A-Z]$/.test(e.code) ? e.code.slice(3).toLowerCase() : '');
+export const letterOf = (e) =>
+  /^[a-z]$/i.test(e.key) ? e.key.toLowerCase() : /^Key[A-Z]$/.test(e.code) ? e.code.slice(3).toLowerCase() : '';
 export function initShortcuts(ctx, history, exporter, ws, spacing) {
   /* ? (Maj + / selon la disposition : on lit le caractère produit) : fenêtre « Raccourcis clavier », hors saisie ; la même touche la referme */
   window.addEventListener('keydown', (e) => {
