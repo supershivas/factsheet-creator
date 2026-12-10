@@ -242,3 +242,50 @@ Pas de changement de version sauf effet visible.
 
 Fermés : D1, D2 (`pdf/pdf.js`, `editor.js` et `viz/donut.js` découpés à leur tour le 2026-12-09, même jour, sans version ; voir `docs/architecture.md`, « Découpage du code »), D4, D5, D6, D8, U1 à U8, R1 à R7, R9, R10 ; onboarding retenu (visite guidée, accueil vide, aide et
 raccourcis, rappel des données) fait ; modèles de départ et mode simple / avancé écartés par le propriétaire.
+
+---
+
+## Session 11 — Aide avec recherche (Opus)
+
+Décision du propriétaire (2026-12-10) : dans le menu Aide, une **recherche rapide** (Cmd/Ctrl + K) et un **centre
+d'aide** (guides par thème) ; **toutes les bulles « ? » restent**. La recherche trouve les actions des menus, les
+réglages (entrées de `HELP` / `CARD_HELP`), les guides pratiques et les raccourcis (`shortcut-list.js`). Chaque guide a
+un bouton « Me montrer » qui pointe les éléments concernés avec le moteur de bulles de la visite guidée (`tour.js`).
+
+```
+Lis CLAUDE.md, docs/architecture.md (index) et docs/architecture/interface.md, src/help.js, src/editor/menus.js,
+src/editor/shortcut-list.js, src/editor/shortcuts-ui.js, src/editor/tour.js, src/i18n.js et
+docs/plan-ameliorations.md (session 11).
+
+Objectif : une aide qu'on interroge. Toutes les bulles « ? » existantes restent telles quelles.
+1. Index unique (src/helpindex.js) construit au lancement, jamais en double : actions des menus (lues dans FS_UI,
+   sous-menus compris), réglages (HELP et CARD_HELP de help.js), raccourcis (shortcut-list.js), guides (point 3).
+   Recherche dans la langue affichée, insensible aux accents et à la casse, tolérante aux petites fautes, avec quelques
+   synonymes (ex. imprimeur → PDF CMJN ; supprimer → corbeille ; graphique → dataviz), sans dépendance.
+2. Recherche rapide : Aide › « Rechercher… » et Cmd/Ctrl + K (déclaré dans shortcut-list.js ; hors saisie). Fenêtre
+   avec champ et résultats groupés (Actions, Réglages, Guides, Raccourcis), flèches + Entrée, Échap ferme.
+   - Action : la lance (grisée et expliquée si impossible : sans document, lecture seule, éditeur ouvert).
+   - Réglage : sélectionne l'élément concerné s'il y en a un (sinon le document), ouvre sa carte, fait défiler jusqu'au
+     champ et le surligne un instant ; si l'élément n'existe pas dans le document, dit quoi sélectionner d'abord.
+   - Guide : l'ouvre dans le centre d'aide. Raccourci : l'affiche.
+3. Centre d'aide : Aide › « Centre d'aide » ; panneau latéral (pas une modale bloquante, l'éditeur reste utilisable),
+   même champ de recherche en haut, guides par thème : Démarrer, Mise en page, Texte, Dataviz, Tableaux, Images, Export
+   PDF, Données et sauvegarde. Écrire 15 à 20 guides courts « comment faire » (FR, traduits dans i18n.js), fondés sur
+   le comportement réel de l'app (lire docs/architecture/ avant chaque guide). Chaque guide qui désigne des endroits
+   de l'interface a « Me montrer » : bulles pas à pas avec le moteur de tour.js (factoriser si besoin), jamais en
+   lecture seule, s'arrête si une fenêtre s'ouvre.
+4. Disponible sur l'accueil comme dans l'éditeur ; les actions qui demandent un document le disent sur l'accueil.
+Tests Playwright : index complet (toute entrée de HELP, CARD_HELP, shortcut-list et des menus y est — un test refuse
+l'oubli), recherche avec faute et sans accent, saut vers un réglage, action lancée, « Me montrer » pas à pas, i18n.
+Documenter dans docs/architecture/interface.md et CLAUDE.md (règle : toute nouvelle action, réglage avec « ? » ou
+raccourci est trouvé par la recherche sans rien ajouter ; un guide s'ajoute dans un seul fichier). Version mineure.
+
+Depuis les sessions 1 à 10 : bundles non commités (npm run build, dist/ déployé après les tests, tout nouveau fichier
+servi dans scripts/dist.mjs) ; une seule fenêtre écrit (isReadOnly) ; CSP par empreintes (scripts/csp.mjs) ; Prettier
+sur src, js, css, tests ; coque traduite ; menus au clavier.
+npm run check && npm test avant de pousser. Après le push, vérifie que le workflow « Tests et déploiement » réussit
+(si deploy-pages échoue seul, relance par workflow_dispatch ; si un test échoue, ne relance pas sans comprendre
+pourquoi) et que la page en ligne se charge sans erreur. À la fin, donne un court guide de test manuel.
+
+Pose toutes tes questions avec AskUserQuestion.
+```
