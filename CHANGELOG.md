@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.19.2 — 2026-12-10
+- À la toute première ouverture, plus de factsheet d’exemple : l’accueil propose directement de créer une factsheet, un projet dataviz ou d’ouvrir un fichier
+- La visite guidée commence désormais par le menu principal (Fichier, Édition, Texte, Affichage, Aide)
+
 ## 1.19.1 — 2026-12-10
 - Les alertes (dépassement, images peu définies, stockage plein) passent dans une pastille à côté des jauges Recto / Verso : un clic ouvre leur liste par-dessus l’aperçu, et la page ne se décale plus quand une alerte apparaît, même pendant un glisser-déposer
 

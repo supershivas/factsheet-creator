@@ -2,7 +2,7 @@ import { quiet } from '../../js/errlog.js';
 import { runBubbles } from './bubbles.js';
 import { isReadOnly } from '../writer.js';
 
-/* Visite guidée : 4 bulles ancrées (arborescence, aperçu, panneau de droite, Fichier › Exporter en PDF), sans dépendance.
+/* Visite guidée : 5 bulles ancrées (menu principal, arborescence, aperçu, panneau de droite, Fichier › Exporter en PDF), sans dépendance.
    - Montrée une seule fois : préférence `localStorage` `factsheet-creator-tour` = '1' posée au départ (tests : `seed`) ;
      relançable par le menu Aide › « Visite guidée » (`start`).
    - `maybeStart` ne démarre que quand un document est ouvert et visible : pas sur l'accueil, pas pendant une fenêtre ou
@@ -26,8 +26,14 @@ const markSeen = () => {
   }
 };
 
-/* Les 4 étapes : cible (sélecteur), côté préféré de la bulle, texte (clés françaises du dictionnaire) */
+/* Les 5 étapes : cible (sélecteur), côté préféré de la bulle, texte (clés françaises du dictionnaire) */
 const STEPS = [
+  {
+    sel: '.app-menus',
+    side: 'below',
+    title: 'Menu principal',
+    text: 'Fichier pour créer, ouvrir, enregistrer et exporter ; Édition, Texte et Affichage pour le document ; Aide pour chercher une action (⌘/Ctrl + K) ou relancer cette visite.',
+  },
   {
     sel: '#tree',
     side: 'right',

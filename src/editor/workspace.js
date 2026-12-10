@@ -62,22 +62,27 @@ export async function loadWorkspace() {
       }
       return { persistent: true, records: tabs, active: active.id, views: meta.views || {}, write: [] };
     }
-    /* première ouverture avec les onglets : l'ancien document devient le premier onglet (la clé reste en place) */
+    /* première ouverture avec les onglets : l'ancien document devient le premier onglet (la clé reste en place) ;
+       sans ancien document, aucun onglet : l'accueil vide montre ses cartes de départ (pas de factsheet d'exemple) */
+    const legacy = parseDoc(mirrorText);
+    if (!legacy) return { persistent: true, records: [], active: null, views: {}, write: [] };
     const id = uid('t');
     return {
       persistent: true,
-      records: [{ id, doc: parseDoc(mirrorText) || newDefaultDoc(), dirty: false }],
+      records: [{ id, doc: legacy, dirty: false }],
       active: id,
       views: {},
       write: [id],
     };
   } catch (e) {
     quiet(e, 'workspace:indexeddb');
-    /* IndexedDB indisponible : comportement d'avant (un document, dans le localStorage) */
+    /* IndexedDB indisponible : comportement d'avant (un document, dans le localStorage) ; sans document, l'accueil vide */
+    const legacy = parseDoc(mirrorText);
+    if (!legacy) return { persistent: false, records: [], active: null, views: {}, write: [] };
     const id = uid('t');
     return {
       persistent: false,
-      records: [{ id, doc: parseDoc(mirrorText) || newDefaultDoc(), dirty: false }],
+      records: [{ id, doc: legacy, dirty: false }],
       active: id,
       views: {},
       write: [],

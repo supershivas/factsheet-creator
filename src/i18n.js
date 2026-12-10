@@ -2109,6 +2109,9 @@ const EN = {
   Passer: 'Skip',
   Précédent: 'Previous',
   Suivant: 'Next',
+  'Menu principal': 'Main menu',
+  'Fichier pour créer, ouvrir, enregistrer et exporter ; Édition, Texte et Affichage pour le document ; Aide pour chercher une action (⌘/Ctrl + K) ou relancer cette visite.':
+    'File to create, open, save and export; Edit, Text and View for the document; Help to search for an action (⌘/Ctrl + K) or replay this tour.',
   'Structure de la page': 'Page structure',
   'L’arborescence liste les sections, sous-sections et colonnes de la page : cliquez pour sélectionner, glissez pour réorganiser.':
     'The tree lists the sections, sub-sections and columns of the page: click to select, drag to reorder.',

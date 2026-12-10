@@ -118,7 +118,7 @@ test('export complet → base vidée → import : tout revient ; double import =
   await clearWorkspace(page);
   await page.evaluate((k) => localStorage.removeItem(k), DOC_KEY);
   await page.reload();
-  await page.waitForSelector('#stage .page');
+  await expect(page.locator('.fs-home .fh-start')).toHaveCount(3); // première ouverture : aucune factsheet, l'accueil vide
   expect((await readDb(page)).recents).toHaveLength(0);
 
   // import : factsheets et projet reviennent, identiques
@@ -143,11 +143,9 @@ test('export complet → base vidée → import : tout revient ; double import =
   expect(twice.projects.filter((p) => / \(imported\)$/.test(p.name))).toHaveLength(1);
   expect(twice.projects.find((p) => p.id === before.projects[0].id).name).toBe(before.projects[0].name);
 
-  // l'accueil les montre
-  await page.locator('.fs-tab-home').click();
+  // l'accueil (resté ouvert : aucun document) les montre
   await page.locator('.fh-cat[data-cat=saved]').click();
   await expect(page.locator('.fs-home .fh-card')).toHaveCount(4);
-  await page.keyboard.press('Escape');
 
   // fichier d'une autre app : refusé, rien n'est importé
   const other = dir + '/other.json';

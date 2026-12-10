@@ -10,22 +10,22 @@ const unseen = async (page) => {
   await page.waitForSelector('#stage .page');
 };
 
-test('premier lancement : 4 étapes, flèches, Terminer ; ne revient pas', async ({ page }) => {
+test('premier lancement : 5 étapes, flèches, Terminer ; ne revient pas', async ({ page }) => {
   const errors = watchErrors(page);
   await openApp(page, 'default');
   await expect(bubble(page)).toHaveCount(0); // seed : déjà vue
   await unseen(page);
   await expect(bubble(page)).toBeVisible();
-  await expect(bubble(page).locator('.tour-count')).toHaveText('1 / 4');
+  await expect(bubble(page).locator('.tour-count')).toHaveText('1 / 5');
   await page.keyboard.press('ArrowRight');
-  await expect(bubble(page).locator('.tour-count')).toHaveText('2 / 4');
+  await expect(bubble(page).locator('.tour-count')).toHaveText('2 / 5');
   await page.keyboard.press('ArrowLeft');
-  await expect(bubble(page).locator('.tour-count')).toHaveText('1 / 4');
+  await expect(bubble(page).locator('.tour-count')).toHaveText('1 / 5');
   await expect(bubble(page).locator('.tour-prev')).toBeHidden();
   const vp = page.viewportSize();
-  for (let n = 2; n <= 4; n++) {
+  for (let n = 2; n <= 5; n++) {
     await bubble(page).locator('.tour-next').click();
-    await expect(bubble(page).locator('.tour-count')).toHaveText(`${n} / 4`);
+    await expect(bubble(page).locator('.tour-count')).toHaveText(`${n} / 5`);
     const b = await bubble(page).boundingBox();
     expect(b.x).toBeGreaterThanOrEqual(0);
     expect(b.y).toBeGreaterThanOrEqual(0);
@@ -60,7 +60,7 @@ test('relance depuis Aide › Visite guidée', async ({ page }) => {
   await page.locator('.app-menus .menu-btn', { hasText: 'Help' }).click();
   await page.locator('.menu-item', { hasText: 'Guided tour' }).click();
   await expect(bubble(page)).toBeVisible();
-  await expect(bubble(page).locator('.tour-count')).toHaveText('1 / 4');
+  await expect(bubble(page).locator('.tour-count')).toHaveText('1 / 5');
 });
 
 test('pas de visite sur l’accueil', async ({ page }) => {

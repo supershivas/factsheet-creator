@@ -1,6 +1,6 @@
 const fs = require('fs');
 const { test, expect } = require('@playwright/test');
-const { openApp, watchErrors, stubExternal, settle, docNameInput } = require('./helpers');
+const { openApp, seed, watchErrors, stubExternal, settle, docNameInput } = require('./helpers');
 
 /* Onboarding (session 7) : accueil vide utile, rappel des données, fenêtre « Raccourcis clavier » et « ? » de chaque carte. */
 
@@ -21,6 +21,30 @@ async function showHome(page) {
   await page.reload();
   await expect(home(page)).toBeVisible();
 }
+
+test('première ouverture : aucune factsheet, l’accueil vide ; la visite commence par le menu principal', async ({ page }) => {
+  const errors = watchErrors(page);
+  await stubExternal(page);
+  await seed(page, null); // aucun document ni ancienne clé : un tout premier lancement
+  await page.evaluate(() => localStorage.removeItem('factsheet-creator-tour'));
+  await page.goto('/index.html');
+  await expect(home(page)).toBeVisible();
+  await expect(home(page).locator('.fh-start')).toHaveCount(3);
+  await expect(page.locator('#fsTabs .fs-tab')).toHaveCount(0); // pas d'onglet d'exemple
+  await page.waitForTimeout(900);
+  await expect(page.locator('.tour-bubble')).toHaveCount(0); // jamais sur l'accueil
+  // première factsheet créée : la visite démarre, menu principal en premier
+  await home(page).locator('.fh-start').nth(0).click();
+  await page.waitForSelector('#stage .page');
+  const bubble = page.locator('.tour-bubble');
+  await expect(bubble).toBeVisible();
+  await expect(bubble.locator('.tour-count')).toHaveText('1 / 5');
+  await expect(bubble.locator('.tour-title')).toHaveText('Main menu');
+  const menus = await page.locator('.app-menus').boundingBox(),
+    b = await bubble.boundingBox();
+  expect(b.y).toBeGreaterThanOrEqual(menus.y + menus.height); // sous la barre de menus
+  expect(errors).toEqual([]);
+});
 
 test('accueil vide : trois grandes cartes ; la corbeille ne compte pas comme un projet', async ({ page }) => {
   const errors = watchErrors(page);
