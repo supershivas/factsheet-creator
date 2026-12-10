@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.18.1 — 2026-12-10
+- Les alertes (dépassement, images peu définies, stockage plein) passent dans une pastille à côté des jauges Recto / Verso : un clic ouvre leur liste par-dessus l’aperçu, et la page ne se décale plus quand une alerte apparaît, même pendant un glisser-déposer
+
 ## 1.18.0 — 2026-12-10
 - Coller depuis Word, Google Docs ou une page web garde la structure : titres, gras, italique, souligné, listes et liens (jamais les couleurs, polices ni tailles)
 - Césure d’un bloc et correcteur d’orthographe dans la langue du document (un document anglais ne coupe plus ses mots à la française)

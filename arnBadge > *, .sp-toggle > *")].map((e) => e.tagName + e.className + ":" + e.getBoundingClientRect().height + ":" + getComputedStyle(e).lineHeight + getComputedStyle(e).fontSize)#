@@ -1,0 +1,1 @@
+    return { bar: r('.bar'), badge: r('#warnBadge'), stage: [st.clientWidth, st.clientHeight, st.scrollHeight], sp: r(".sp-toggle"), kids: [...document.querySelectorAll(" };

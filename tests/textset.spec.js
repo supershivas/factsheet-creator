@@ -223,7 +223,19 @@ test('gagner de la place et ajuster pour tenir', async ({ page }) => {
   const errors = watchErrors(page);
   await load(page, longText);
   expect(await overflowing(page)).toBe(true);
+  /* alertes : pastille dans la barre, liste en surimpression ; jamais de décalage de la zone d'aperçu */
+  const stageTop = async () => (await page.locator('#stage').boundingBox()).y;
+  const top0 = await stageTop();
+  await expect(page.locator('#warnBadge')).toBeVisible();
+  await expect(page.locator('#warnBadge')).toHaveClass(/over/);
+  await expect(page.locator('#warnings')).toBeHidden(); // ne s'ouvre jamais d'elle-même
+  await page.locator('#warnBadge').click();
+  await expect(page.locator('#warnings')).toBeVisible();
+  expect(await stageTop()).toBe(top0);
+  await page.keyboard.press('Escape');
+  await expect(page.locator('#warnings')).toBeHidden();
   const save = page.locator('#warnings .ovf-save button', { hasText: 'Save space' });
+  await page.locator('#warnBadge').click(); // la liste des alertes s'ouvre depuis la pastille de la barre
   await save.click();
   await page.waitForTimeout(400);
   let d = await page.evaluate(() => JSON.parse(localStorage.getItem('factsheet-creator-v1')));
@@ -239,12 +251,14 @@ test('gagner de la place et ajuster pour tenir', async ({ page }) => {
   await page.keyboard.press('Control+z');
   await page.waitForTimeout(400);
   expect(await overflowing(page)).toBe(true);
+  if (await page.locator('#warnings').isHidden()) await page.locator('#warnBadge').click();
   await page.locator('#warnings .ovf-save button', { hasText: 'Fit text to page' }).click();
   await page.waitForTimeout(500);
   d = await page.evaluate(() => JSON.parse(localStorage.getItem('factsheet-creator-v1')));
   expect(d.textSet.scale).toBeLessThan(1);
   expect(d.textSet.scale).toBeGreaterThanOrEqual(0.8);
   expect(await overflowing(page)).toBe(false);
+  expect(await stageTop()).toBe(top0); // les alertes disparues ne font pas remonter la page
   await expect(page.locator('.fs-toast')).toContainText('Text fitted at');
   /* la taille trouvée est la plus grande : un cran au-dessus dépasse */
   await pick(page, 'Larger text');

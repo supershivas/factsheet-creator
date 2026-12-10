@@ -102,6 +102,7 @@ const EN = {
   'Réduire le texte': 'Smaller text',
   'Agrandir le texte': 'Larger text',
   'Le contenu dépasse de la page.': 'The content overflows the page.',
+  Alertes: 'Alerts',
   'Gagner de la place': 'Save space',
   'Ajuster le texte pour tenir': 'Fit text to page',
   'Espacement serré': 'Tight spacing',

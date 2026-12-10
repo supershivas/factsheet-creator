@@ -562,6 +562,7 @@ test.describe('dépassement de page', () => {
   });
   test('déplacer la section sur l’autre page, annulable', async ({ page }) => {
     const before = await page.evaluate(() => JSON.parse(localStorage.getItem('factsheet-creator-v1')).sections.map((s) => s.page));
+    await page.locator('#warnBadge').click(); // la liste des alertes s'ouvre depuis la pastille de la barre
     await page.locator('.warnings .ovf-row button', { hasText: 'Move it to the back' }).first().click();
     await expect
       .poll(() => page.evaluate(() => JSON.parse(localStorage.getItem('factsheet-creator-v1')).sections.map((s) => s.page)))

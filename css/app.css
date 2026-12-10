@@ -34,6 +34,7 @@ body {
   padding: 14px 14px 40px;
 }
 .stage-wrap {
+  position: relative;
   display: flex;
   flex-direction: column;
   min-width: 0;
@@ -88,18 +89,42 @@ body {
   font-size: var(--fs-sm);
   color: var(--ui-mute);
 }
-.warnings {
-  padding: 0 22px;
+/* alertes : pastille dans la barre (hauteur fixe), liste en surimpression sous la barre ; jamais dans le flux de la zone d'aperçu */
+.alert-badge {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--ui-mute);
+  font-variant-numeric: tabular-nums;
 }
-.warnings .note {
-  display: block;
-  margin-top: 8px;
-  padding: 6px 10px;
-  border-radius: var(--radius-sm);
-  background: #eef1fb;
-  color: var(--ui-sel);
+.bar .alert-badge {
   font-size: var(--fs-sm);
-  text-decoration: none;
+} /* même corps que « Marges et espacement » : la pastille n'est pas plus haute que les autres boutons, la barre (donc #stage) garde sa hauteur */
+.alert-badge.none {
+  visibility: hidden;
+}
+.alert-badge.over {
+  color: var(--danger);
+  font-weight: 600;
+}
+.alert-badge[aria-expanded='true'] {
+  background: var(--sel-soft);
+}
+.warnings {
+  position: absolute;
+  left: 14px;
+  z-index: 20;
+  box-sizing: border-box;
+  width: 520px;
+  max-width: calc(100cqw - 28px);
+  max-height: 60cqh;
+  overflow: auto;
+  padding: 0 8px 8px;
+  border: 1px solid var(--ui-line);
+  border-radius: var(--radius-md);
+  background: var(--ui-panel);
+  box-shadow: var(--shadow-pop);
 }
 .warnings div {
   margin-top: 8px;
@@ -2052,13 +2077,6 @@ body.v3d-open {
 .grip-btn {
   cursor: grab;
   touch-action: none;
-}
-.warnings div.note {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  background: #eef1fb;
-  color: var(--ui-sel);
 }
 .seg {
   display: inline-flex;

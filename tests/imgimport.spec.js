@@ -111,7 +111,9 @@ test('une image trop petite demande confirmation, puis l’aperçu la signale', 
   await expect(page.locator('#props .img-quality')).toContainText('blurry');
   /* « Aller à l'image » sélectionne la colonne */
   await page.locator('#stage .page:not(.ovf-clone) .hd').click();
+  await page.locator('#warnBadge').click(); // la liste des alertes s'ouvre depuis la pastille de la barre
   await warn.getByRole('button', { name: 'Go to the image' }).click();
+  await expect(page.locator('#warnings')).toBeHidden(); // « Aller à… » referme la liste
   await expect(page.locator('#props .img-quality')).toBeVisible();
   expect(errors).toEqual([]);
 });
