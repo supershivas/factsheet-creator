@@ -1,7 +1,24 @@
 /* Pictogrammes : quatre variantes (barres, barres verticales, simple vertical, simple horizontal), un pictogramme au choix
    (bibliothèque ou SVG importé, stocké dans le JSON de la dataviz). */
 import { VIZ } from '../tokens.js';
-import { reorderHit, s, el, SW, colorRef, pxOf, fmt, SANS, drawLegend, fitText, mw, heightOf, round3, typeIn, withUnit } from './util.js';
+import {
+  reorderHit,
+  s,
+  el,
+  SW,
+  colorRef,
+  pxOf,
+  fmt,
+  SANS,
+  drawLegend,
+  fitText,
+  mw,
+  heightOf,
+  round3,
+  typeIn,
+  withUnit,
+  tagVal,
+} from './util.js';
 import { ICONS, customList, customChoices, ctxIcons } from './icons.js';
 import { iconSelect } from '../iconselect.js';
 import { t } from '../i18n.js';
@@ -364,11 +381,16 @@ function make(variant) {
         per = +o.perIcon > 0 ? +o.perIcon : 1,
         G = ICON_GAP[o.iconGap] ?? ICON_GAP.normal; // écart entre pictogrammes (def 3 px)
       const val = (v) => withUnit(o, fmt(v, env.locale, o.decimals)),
-        valTxt = (x, y, v, anchor = 'start') =>
-          s(
-            'text',
-            { x, y, 'text-anchor': anchor, 'font-size': numPx, 'font-weight': 700, style: { fontFamily: 'var(--t-captionNum-family)' } },
-            val(v),
+        /* valeur d'une ligne : cliquable dans l'éditeur (réécrite au clic, style de toutes les valeurs) */
+        valTxt = (x, y, r, anchor = 'start') =>
+          tagVal(
+            s(
+              'text',
+              { x, y, 'text-anchor': anchor, 'font-size': numPx, 'font-weight': 700, style: { fontFamily: 'var(--t-captionNum-family)' } },
+              val(r.value),
+            ),
+            env,
+            `rows.${r.ri}.value`,
           );
       const mk = (H) => s('svg', { width: W, height: H, viewBox: `0 0 ${W} ${H}`, style: { display: 'block', overflow: 'visible' } });
       if (!rows.length) {
@@ -434,7 +456,7 @@ function make(variant) {
                 cp(r),
               ),
             );
-          if (o.showValues) svg.append(valTxt(labW + Math.min(Math.ceil(n), perLine) * (sz + G) + 3, y + sz / 2 + 0.33 * numPx, r.value));
+          if (o.showValues) svg.append(valTxt(labW + Math.min(Math.ceil(n), perLine) * (sz + G) + 3, y + sz / 2 + 0.33 * numPx, r));
           svg.append(reorderHit(env, 'rows', rows.indexOf(r), 'y', 0, y - G, W, h + 2 * G));
           y += h + 9;
         }
@@ -455,7 +477,7 @@ function make(variant) {
             base = top + stackH;
           for (let k = 0; k < Math.ceil(n); k++)
             svg.append(partial(o, o.icon, cx - sz / 2, base - (k + 1) * sz - k * G, sz, sz, r.color, Math.min(1, n - k), 'v', env, cp(r)));
-          if (o.showValues) svg.append(valTxt(cx, base - Math.ceil(n) * (sz + G) + G - 3, r.value, 'middle'));
+          if (o.showValues) svg.append(valTxt(cx, base - Math.ceil(n) * (sz + G) + G - 3, r, 'middle'));
           svg.append(label(i, cx, base + 6 + capPx * 0.6, cw - 4, 'middle'));
           svg.append(reorderHit(env, 'rows', i, 'x', cw * i, 0, cw, H));
         });
@@ -473,7 +495,7 @@ function make(variant) {
           const cx = cw * (i + 0.5),
             y = top + (box - sz) / 2 + 0;
           svg.append(partial(o, o.icon, cx - sz / 2, y, sz, sz, r.color, r.value / per, 'v', env, cp(r)));
-          if (o.showValues) svg.append(valTxt(cx, numPx, r.value, 'middle'));
+          if (o.showValues) svg.append(valTxt(cx, numPx, r, 'middle'));
           svg.append(label(i, cx, top + box + 6 + capPx * 0.6, cw - 4, 'middle'));
           svg.append(reorderHit(env, 'rows', i, 'x', cw * i, 0, cw, H));
         });
@@ -492,7 +514,7 @@ function make(variant) {
         const y = i * (rh + 9) + (rh - sz) / 2;
         svg.append(label(i, 0, i * (rh + 9) + rh / 2, labW - VIZ.iconGap));
         svg.append(partial(o, o.icon, labW, y, sz, sz, r.color, r.value / per, 'h', env, cp(r)));
-        if (o.showValues) svg.append(valTxt(labW + sz + 6, i * (rh + 9) + rh / 2 + 0.33 * numPx, r.value));
+        if (o.showValues) svg.append(valTxt(labW + sz + 6, i * (rh + 9) + rh / 2 + 0.33 * numPx, r));
         svg.append(reorderHit(env, 'rows', i, 'y', 0, i * (rh + 9) - 4, W, rh + 8));
       });
       return { node: svg };

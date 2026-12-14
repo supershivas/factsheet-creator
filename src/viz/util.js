@@ -117,6 +117,25 @@ export const seriesLegend = (series, env, o) =>
     st: o ? styleOfLeg(o, sr) : null, // style du nom posé dans l'aperçu (canal `leg`)
     ...(env && env.ui ? { cpath: `series.${j}.color`, text: `series.${j}@leg` } : {}),
   }));
+/** Nom d'une colonne écrit dans le graphique (dans les barres, au bout des courbes, en-tête d'un panneau) : même texte et même style
+    que dans la légende (canal `leg`), cliquable dans l'éditeur ; `serPx` = corps à utiliser pour la mesure */
+export const serPx = (o, sr, basePx) => {
+  const st = styleOfLeg(o, sr);
+  return +st.size > 0 ? pxOf(+st.size) : basePx;
+};
+export function serName(node, env, o, sr, j) {
+  const st = styleOfLeg(o, sr);
+  if (+st.size > 0) node.setAttribute('font-size', pxOf(+st.size));
+  if (st.bold === true || st.bold === false) node.setAttribute('font-weight', st.bold ? 700 : 400);
+  if (st.italic) node.setAttribute('font-style', 'italic');
+  if (st.underline) node.setAttribute('text-decoration', 'underline');
+  if (st.color) node.setAttribute('fill', colorRef(st.color));
+  if (env && env.ui) {
+    node.setAttribute('data-text', `series.${j}@leg`);
+    node.style.cursor = 'text';
+  }
+  return node;
+}
 /* style d'un nom de colonne en légende : tous (`namesOf.leg`) puis la colonne (`stOf.leg`) — même règle que styleOf (labelstyle.js) */
 const styleOfLeg = (o, sr) => {
   const all = (o.namesOf || {}).leg || {},
@@ -278,24 +297,24 @@ function drawClassBar(svg, y, W, scale, T = TYPE) {
     const first = i === 0,
       last = i === L.n,
       f = fitText(L.lab[i], T.caption.weight, SANS, L.px, L.shown.length === 2 ? L.barW / 2 - 4 : L.cw - 4, 0.6);
-    g.append(
-      s(
-        'text',
-        {
-          x: first ? 0 : last ? L.barW : i * L.cw,
-          y: ty - L.px * 0.2,
-          'text-anchor': first ? 'start' : last ? 'end' : 'middle',
-          'font-size': f.size,
-          'font-weight': T.caption.weight,
-        },
-        f.text,
-      ),
+    const node = s(
+      'text',
+      {
+        x: first ? 0 : last ? L.barW : i * L.cw,
+        y: ty - L.px * 0.2,
+        'text-anchor': first ? 'start' : last ? 'end' : 'middle',
+        'font-size': f.size,
+        'font-weight': T.caption.weight,
+      },
+      f.text,
     );
+    g.append(scale.tagLab ? scale.tagLab(node) : node); // `tagLab` / `tagNote` : textes cliquables dans l'éditeur (heatmap)
   });
   const ny = y + L.barH + 3 + L.lh + 4;
   L.note.forEach((line, k) => {
     const f = fitText(line, 400, SANS, L.px, W, 0.6);
-    g.append(s('text', { x: 0, y: ny + k * L.lh + L.px, 'font-size': f.size, 'font-weight': 400 }, f.text));
+    const node = s('text', { x: 0, y: ny + k * L.lh + L.px, 'font-size': f.size, 'font-weight': 400 }, f.text);
+    g.append(scale.tagNote ? scale.tagNote(node) : node);
   });
   svg.append(g);
 }
@@ -464,11 +483,28 @@ export function tagOpt(node, env, key) {
   return node;
 }
 export function editVal(node, env, i, j) {
-  if (node && env && env.ui && j != null) {
-    node.setAttribute('data-text', `val:rows.${i}.v.${j}`);
+  return tagVal(node, env, i == null || j == null ? '*' : `rows.${i}.v.${j}`); // sans cellule (total d'une barre empilée) : style seulement
+}
+/** Valeur dessinée, cliquable dans l'éditeur (`data-text="val:<chemin du nombre>"`) : style de toutes les valeurs (`namesOf.val`) et,
+    si `path` mène à un nombre des données, réécriture au clic ; `path` = `*` pour une valeur calculée (total, somme) : style seulement */
+export function tagVal(node, env, path = '*') {
+  if (node && env && env.ui) {
+    node.setAttribute('data-text', `val:${path || '*'}`);
     node.style.cursor = 'text';
   }
   return node;
+}
+/** Graduations des axes : style réglé au clic sur l'une d'elles (`opts.namesOf['opt:ticks']`, « Toutes les graduations »),
+    pris en compte dès la mesure (la réserve de l'axe suit la taille) ; `text(attrs, txt)` dessine une graduation cliquable */
+export function tickStyle(o, env, capPx) {
+  const st = ((o && o.namesOf) || {})['opt:ticks'] || {},
+    px = +st.size > 0 ? pxOf(+st.size) : capPx,
+    wt = st.bold ? 700 : 400;
+  return {
+    px,
+    w: (txt) => mw(txt, wt, SANS, px),
+    text: (attrs, txt) => tagOpt(s('text', { ...attrs, 'font-size': px, 'font-weight': st.bold ? 700 : null }, txt), env, 'ticks'),
+  };
 }
 /** Rectangle invisible posé sur un élément réordonnable (éditeur seulement : `env.ui`) — voir vizreorder.js */
 export function reorderHit(env, key, i, axis, x, y, w, h) {

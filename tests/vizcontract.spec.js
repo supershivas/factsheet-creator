@@ -57,6 +57,61 @@ test('contrat des dataviz : grille, libellés et couleurs dans l’aperçu, pas 
   expect(gaps).toEqual(GAPS);
 });
 
+/* Lot 1 de l'audit des options (13 déc. 2026) : dans l'éditeur, tout texte dessiné a une prise (`data-text` ou `data-opt`) — libellé,
+   valeur, graduation, nom de colonne posé dans le graphique, texte d'un réglage ou texte calculé (style seulement). */
+test('contrat des dataviz : aucun texte dessiné sans prise dans l’éditeur', async ({ page }) => {
+  await page.goto('/tests/blank.html');
+  await page.addScriptTag({ url: '/tests/entry.bundle.js' });
+  const orphans = await page.evaluate(() => {
+    const { VIZ_TYPES, renderCtx, defaultDoc } = window.FSTEST;
+    const rc = renderCtx(defaultDoc()).forType('viz');
+    const ALL = {
+      showLabels: true,
+      legend: true,
+      showValues: true,
+      showTotal: true,
+      showPercent: true,
+      groupLabels: true,
+      axisValues: true,
+      xTitle: 'X',
+      yTitle: 'Y',
+      refLine: true,
+      refValue: 1,
+      refText: 'ref',
+    };
+    const VARIANTS = [
+      ...Object.keys(VIZ_TYPES).map((k) => [k, {}]),
+      ['bars', { legendPos: 'inside' }],
+      ['hbars', { legendPos: 'inside' }],
+      ['hbars', { style: 'panels' }],
+      ['bars', { style: 'stacked' }],
+      ['bars', { style: 'grouped', valuesIn: true }],
+      ['hbars', { style: 'stacked' }],
+      ['hbars', { style: 'stacked', labelIn: true }],
+      ['line', { legendPos: 'end' }],
+      ['donut', { layout: 'legend', segValues: 'value' }],
+      ['donut', { layout: 'around', segValues: 'pct' }],
+      ['hstack', { names: 'legend' }],
+      ['vstack', { names: 'legend' }],
+    ];
+    const out = {};
+    for (const [kind, extra] of VARIANTS) {
+      const ty = VIZ_TYPES[kind];
+      const res = ty.render({ ...ty.defaults(), ...ALL, ...extra }, 400, { locale: 'en-GB', ui: { sel: -1, drag: null }, rc });
+      const host = document.createElement('div');
+      if (res && res.node) host.append(res.node);
+      document.body.append(host);
+      const miss = [...host.querySelectorAll('svg text')]
+        .filter((n) => n.textContent.trim() && !n.closest('[data-text]') && !n.closest('[data-opt]'))
+        .map((n) => n.textContent.trim());
+      if (miss.length) out[`${kind} ${JSON.stringify(extra)}`] = [...new Set(miss)].slice(0, 6);
+      host.remove();
+    }
+    return out;
+  });
+  expect(orphans).toEqual({});
+});
+
 /* Cartes harmonisées (lot 1) : accolade « évolution » des barres horizontales, valeurs dans la légende de la gaufre */
 test('barres horizontales : accolade réservée à droite et texte dessiné ; absente en panneaux', async ({ page }) => {
   await page.goto('/tests/blank.html');

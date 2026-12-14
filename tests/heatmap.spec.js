@@ -145,7 +145,7 @@ test('rendu dans l’éditeur et export PDF', async ({ page }) => {
   await expect(stage.locator('g.lg text', { hasText: 'Full colour = largest gap' })).toHaveCount(1);
   // clic sur une case : la couleur de sa classe (baisse = « color »)
   const down = stage.locator('path.hm-cell[data-color="color"]').first();
-  await down.click({ force: true });
+  await down.click({ force: true, position: { x: 4, y: 4 } }); // bord de la case : le centre porte la valeur, cliquable elle aussi (barre du texte)
   await expect(page.locator('.cpop')).toBeVisible();
   await page.keyboard.press('Escape');
   await page.locator('.cpop').evaluateAll((n) => n.forEach((x) => x.remove()));

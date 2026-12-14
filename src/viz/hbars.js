@@ -45,6 +45,9 @@ import {
   lineInk,
   pickLine,
   withUnit,
+  tickStyle,
+  serName,
+  serPx,
 } from './util.js';
 import { styleOf, needsRich, styledLines, styledW, drawStyled, tagText } from './labelstyle.js';
 import { iconNode, iconImportPanel } from './picto.js';
@@ -368,7 +371,8 @@ export default {
       rad = (bh) => cornerRad(o, bh, env);
     const tk = grid || axV ? ticks(0, max, gridN(o, Math.max(3, Math.floor(span / 80)))) : null,
       tickTxt = (v) => withUnit(o, tickFmt(v, tk, env.locale, o.decimals)),
-      axH = axV ? Math.round(capPx * 1.4 + 3) : 0;
+      TK = tickStyle(o, env, capPx),
+      axH = axV ? Math.round(TK.px * 1.4 + 3) : 0;
     const GF = { none: 0, tight: 0.5, normal: 1, loose: 2 },
       rGap = VIZ.hRowGap * (GF[o.rowSpace] ?? 1),
       sGap = VIZ.barGap * (GF[o.serSpace] ?? 1);
@@ -410,15 +414,9 @@ export default {
         if (grid && !((base || both) && v === 0) && !(both && v >= max)) svg.append(gridLine(o, x, 0, x, bodyH, env));
         if (axV) {
           const txt = tickTxt(v),
-            w = mw(txt, 400, SANS, capPx),
+            w = TK.w(txt),
             anchor = x + w / 2 > W ? 'end' : x - w / 2 < 0 ? 'start' : 'middle';
-          svg.append(
-            s(
-              'text',
-              { x: anchor === 'end' ? W : anchor === 'start' ? 0 : x, y: bodyH + 3 + capPx, 'text-anchor': anchor, 'font-size': capPx },
-              txt,
-            ),
-          );
+          svg.append(TK.text({ x: anchor === 'end' ? W : anchor === 'start' ? 0 : x, y: bodyH + 3 + TK.px, 'text-anchor': anchor }, txt));
         }
       });
     if (base)
@@ -433,7 +431,8 @@ export default {
     const nSeg = Math.max(0, Math.min(20, Math.floor(+o.segments || 0)));
     /* graduations (traits de séparation des segments) et libellé dans la barre */
     const NUMF = { 'font-size': numPx, 'font-weight': 700, style: { fontFamily: 'var(--t-captionNum-family)' } };
-    const decor = (yy, w, lab, valTxt, vi = null, vj = null) => {
+    /* `tag` : rend le texte posé dans la barre cliquable (libellé de la ligne ou nom de la colonne) */
+    const decor = (yy, w, lab, valTxt, vi = null, vj = null, tag = null) => {
       for (let q = 1; q < nSeg; q++) {
         const xx = x0 + (span * q) / nSeg;
         if (xx < x0 + w - 0.5) svg.append(s('line', { x1: xx, y1: yy, x2: xx, y2: yy + bh, stroke: 'currentColor', 'stroke-width': SW }));
@@ -443,9 +442,12 @@ export default {
       const fitsVal = vw > 0 && w >= (lw ? lw + VIZ.iconGap : 0) + vw + VIZ.iconGap * 2; // la valeur rentre dans la barre, après le libellé
       if (lab) {
         const f = fitText(lab, T.caption.weight, SANS, capPx, Math.max(20, w - VIZ.iconGap * 2 - (fitsVal ? vw + VIZ.iconGap : 0)), 0.6);
-        svg.append(
-          s('text', { x: x0 + VIZ.iconGap, y: yy + bh / 2 + 0.33 * f.size, 'font-size': f.size, 'font-weight': T.caption.weight }, f.text),
+        const node = s(
+          'text',
+          { x: x0 + VIZ.iconGap, y: yy + bh / 2 + 0.33 * f.size, 'font-size': f.size, 'font-weight': T.caption.weight },
+          f.text,
         );
+        svg.append(tag ? tag(node) : node);
       }
       if (fitsVal)
         svg.append(
@@ -520,16 +522,22 @@ export default {
           }
           if ((legIn || (o.labelIn && !r.label)) && sr.name && w > mw(sr.name, T.caption.weight, SANS, capPx) + VIZ.iconGap * 2)
             svg.append(
-              s(
-                'text',
-                {
-                  x: xa + w / 2,
-                  y: y + bh / 2 + 0.33 * capPx,
-                  'text-anchor': 'middle',
-                  'font-size': capPx,
-                  'font-weight': T.caption.weight,
-                },
-                sr.name,
+              serName(
+                s(
+                  'text',
+                  {
+                    x: xa + w / 2,
+                    y: y + bh / 2 + 0.33 * capPx,
+                    'text-anchor': 'middle',
+                    'font-size': capPx,
+                    'font-weight': T.caption.weight,
+                  },
+                  sr.name,
+                ),
+                env,
+                o,
+                sr,
+                j,
               ),
             );
         });
@@ -538,6 +546,9 @@ export default {
           end - x0,
           o.labelIn ? stripMk(r.label) : '',
           o.showValues && !segVals ? withUnit(o, fmt(total(r), env.locale, o.decimals)) : '',
+          null,
+          null,
+          (n) => tagText(n, env, `rows.${i}`),
         );
       } else
         series.forEach((sr, j) => {
@@ -566,6 +577,7 @@ export default {
             o.showValues ? vTxt : '',
             i,
             j,
+            j === 0 && o.labelIn ? (n) => tagText(n, env, `rows.${i}`) : (n) => serName(n, env, o, sr, j),
           );
           rowEnd[i] = Math.max(rowEnd[i], o.showValues && !ins ? valRight(x0 + w, vTxt) : x0 + w);
           if (o.showValues && !ins)
@@ -592,16 +604,19 @@ export default {
         rowEnd[i] = o.showValues && !inside && !segVals ? valRight(end, withUnit(o, fmt(total(r), env.locale, o.decimals))) : end;
       if (stacked && o.showValues && !inside && !segVals)
         svg.append(
-          s(
-            'text',
-            {
-              x: end + VIZ.barGap * 1.5,
-              y: y + bh / 2 + 0.33 * numPx,
-              'font-size': numPx,
-              'font-weight': 700,
-              style: { fontFamily: 'var(--t-captionNum-family)' },
-            },
-            withUnit(o, fmt(total(r), env.locale, o.decimals)),
+          editVal(
+            s(
+              'text',
+              {
+                x: end + VIZ.barGap * 1.5,
+                y: y + bh / 2 + 0.33 * numPx,
+                'font-size': numPx,
+                'font-weight': 700,
+                style: { fontFamily: 'var(--t-captionNum-family)' },
+              },
+              withUnit(o, fmt(total(r), env.locale, o.decimals)),
+            ),
+            env,
           ),
         );
     });
@@ -718,8 +733,16 @@ function renderPanels(o, W, env) {
   /* en-têtes des panneaux (noms des colonnes) */
   if (headH)
     series.forEach((sr, j) => {
-      const f = fitText(sr.name || '', T.caption.weight, SANS, capPx, pw, 0.7);
-      svg.append(s('text', { x: px(j), y: headH - capPx * 0.55, 'font-size': f.size, 'font-weight': T.caption.weight }, f.text));
+      const f = fitText(sr.name || '', T.caption.weight, SANS, serPx(o, sr, capPx), pw, 0.7);
+      svg.append(
+        serName(
+          s('text', { x: px(j), y: headH - capPx * 0.55, 'font-size': f.size, 'font-weight': T.caption.weight }, f.text),
+          env,
+          o,
+          sr,
+          j,
+        ),
+      );
     });
   const NUMF = { 'font-size': numPx, 'font-weight': 700, style: { fontFamily: 'var(--t-captionNum-family)' } };
   /* piste : `trackBg` ('' = aucune), par défaut la teinte du gris (de l'EU Blue si la palette n'a plus de gris) */

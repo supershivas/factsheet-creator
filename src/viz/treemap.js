@@ -1,5 +1,5 @@
 /* Treemap : rectangles proportionnels aux valeurs, groupés par niveau 1 (étiquette de groupe en tête). */
-import { layoutLegend, drawLegendWrap, typeIn, radiusOf, withUnit } from './util.js';
+import { layoutLegend, drawLegendWrap, typeIn, radiusOf, withUnit, tagVal } from './util.js';
 import { treemap, treemapSquarify } from 'd3-hierarchy';
 import { VIZ } from '../tokens.js';
 import { s, SW, colorRef, pxOf, fmt, mw, SANS, drawLegend, fitText, heightOf, inkOn, round3 } from './util.js';
@@ -14,6 +14,7 @@ import {
   LINE_FIELD,
   TONE_FIELD,
   hierKey,
+  leafRow,
   topColorPath,
   topLegend,
   renameHierNode,
@@ -165,17 +166,21 @@ export default {
         );
         if (o.showValues && h > capPx * 2.7)
           labels.append(
-            s(
-              'text',
-              {
-                x: n.x0 + 4,
-                y: n.y0 + 3 + 0.9 * f.size + numPx * 1.1,
-                'font-size': Math.min(numPx, f.size),
-                'font-weight': 700,
-                fill: ink,
-                style: { fontFamily: 'var(--t-captionNum-family)' },
-              },
-              withUnit(o, fmt(n.value, env.locale, o.decimals)),
+            tagVal(
+              s(
+                'text',
+                {
+                  x: n.x0 + 4,
+                  y: n.y0 + 3 + 0.9 * f.size + numPx * 1.1,
+                  'font-size': Math.min(numPx, f.size),
+                  'font-weight': 700,
+                  fill: ink,
+                  style: { fontFamily: 'var(--t-captionNum-family)' },
+                },
+                withUnit(o, fmt(n.value, env.locale, o.decimals)),
+              ),
+              env,
+              leafRow(o.rows, hierKey(n)),
             ),
           );
       }

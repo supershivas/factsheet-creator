@@ -47,6 +47,9 @@ import {
   lineInk,
   pickLine,
   withUnit,
+  tickStyle,
+  serName,
+  serPx,
 } from './util.js';
 import { styleOf, needsRich, styledLines, drawStyled, tagText } from './labelstyle.js';
 import { axesFields, axisTitleFields, refFields } from './axes.js';
@@ -281,8 +284,9 @@ export default {
       both = o.corners === 'both', // arrondis aux deux bouts : pas de ligne de base sous le bout arrondi
       base = (o.baseline ?? ORIGIN.baseline) && !both;
     const tk = grid || axV ? ticks(0, max, gridN(o, 5)) : null,
-      tickTxt = (v) => withUnit(o, tickFmt(v, tk, env.locale, o.decimals));
-    const px0 = axV ? Math.max(0, ...tk.out.map((v) => mw(tickTxt(v), 400, SANS, capPx))) + 8 : 0;
+      tickTxt = (v) => withUnit(o, tickFmt(v, tk, env.locale, o.decimals)),
+      TK = tickStyle(o, env, capPx);
+    const px0 = axV ? Math.max(0, ...tk.out.map((v) => TK.w(tickTxt(v)))) + 8 : 0;
     const slot = (x1 - px0) / n;
     /* noms des catégories : sur plusieurs lignes s'il le faut (retours saisis, puis largeur de la case), jamais coupés ni réduits */
     /* style des libellés : tous (carte Textes) puis chacun (`rows[i].st`) ; un libellé stylé passe par le texte riche */
@@ -330,7 +334,7 @@ export default {
         const y = yOf(v);
         /* arrondis aux deux bouts : ni trait au départ ni au bout de l'échelle, qui dépasseraient des bouts arrondis */
         if (grid && !((base || both) && v === 0) && !(both && v >= max)) svg.append(gridLine(o, px0, y, x1, y, env));
-        if (axV) svg.append(s('text', { x: px0 - 6, y: y + 0.33 * capPx, 'text-anchor': 'end', 'font-size': capPx }, tickTxt(v)));
+        if (axV) svg.append(TK.text({ x: px0 - 6, y: y + 0.33 * TK.px, 'text-anchor': 'end' }, tickTxt(v)));
       });
     if (base)
       svg.append(
@@ -491,21 +495,28 @@ export default {
         }
       }
       if (legIn && !stacked && sr && sr.name) {
-        const tw = mw(sr.name, T.caption.weight, SANS, capPx);
+        const npx = serPx(o, sr, capPx),
+          tw = mw(sr.name, T.caption.weight, SANS, npx);
         if (bot - top >= tw + 6) {
           const cy = (top + bot) / 2;
           svg.append(
-            s(
-              'text',
-              {
-                x: cx,
-                y: cy + 0.33 * capPx,
-                'text-anchor': 'middle',
-                'font-size': capPx,
-                'font-weight': T.caption.weight,
-                transform: `rotate(-90 ${cx} ${cy})`,
-              },
-              sr.name,
+            serName(
+              s(
+                'text',
+                {
+                  x: cx,
+                  y: cy + 0.33 * npx,
+                  'text-anchor': 'middle',
+                  'font-size': npx,
+                  'font-weight': T.caption.weight,
+                  transform: `rotate(-90 ${cx} ${cy})`,
+                },
+                sr.name,
+              ),
+              env,
+              o,
+              sr,
+              j,
             ),
           );
         }

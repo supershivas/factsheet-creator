@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.20.0 — 2026-12-14
+- Dans l’éditeur de dataviz, tous les textes se règlent au clic : graduations des axes, valeurs (heatmap, bulles, treemap, pictogrammes), total du sunburst, écarts et notes de la heatmap, noms des colonnes écrits dans les barres ou au bout des courbes, légende du nuage de points
+- Une valeur se modifie au clic dans tous les types : directement sur le chiffre, ou dans un champ « Valeur » quand on clique un libellé (anneau, gaufre, enquête, sunburst, bulles, treemap)
+
 ## 1.19.3 — 2026-12-10
 - À la toute première ouverture, plus de factsheet d’exemple : l’accueil propose directement de créer une factsheet, un projet dataviz ou d’ouvrir un fichier
 - La visite guidée commence désormais par le menu principal (Fichier, Édition, Texte, Affichage, Aide)

@@ -27,10 +27,11 @@ import {
   lineInk,
   pickLine,
   withUnit,
+  tickStyle,
 } from './util.js';
 import { axesFields, axisTitleFields, refFieldsXY } from './axes.js';
 import { t } from '../i18n.js';
-import { labelNode, itemTexts } from './labelstyle.js';
+import { labelNode, itemTexts, styleOf, nodeKey } from './labelstyle.js';
 
 /** Aspect d'origine de la carte « Axes et grille » (nuage d'avant la carte : lignes horizontales en pointillé, valeurs et axes affichés) */
 const ORIGIN = { grid: 'h', gridStyle: 'dotted', gridTone: 'normal', axisValues: true, baseline: true };
@@ -41,6 +42,10 @@ const sized = (o) => (o.rows || []).some((r) => +r.size > 0);
 
 export default {
   label: 'Nuage de points',
+  /** nom d'un groupe réécrit dans l'aperçu (légende) : toutes les lignes du groupe suivent */
+  renameNode(o, key, name) {
+    for (const r of o.rows || []) if (String(r.group || '').trim() === key) r.group = name;
+  },
   icon: 'chart-dots',
   family: 'compare',
   defaults: () => ({
@@ -153,7 +158,14 @@ export default {
     const legend = o.legend && groups.filter(Boolean).length > 1,
       LG = legend
         ? layoutLegend(
-            groups.filter(Boolean).map((g) => ({ name: g, color: gColor(g), cpath: gPath(g) })),
+            /* nom du groupe : renommé au clic (`renameNode`, toutes ses lignes), style sous son nom (`opts.nodeSt`, chemin `node:<groupe>`) */
+            groups.filter(Boolean).map((g) => ({
+              name: g,
+              color: gColor(g),
+              cpath: gPath(g),
+              st: styleOf(o, { st: (o.nodeSt || {})[g] }),
+              text: env.ui ? nodeKey(g) : null,
+            })),
             W,
             T,
           )
@@ -199,8 +211,9 @@ export default {
     const X = ticks(xl, xh, gridN(o, Math.max(3, Math.floor(W / 80)))),
       Y = ticks(yl, yh, gridN(o, 5));
     const f = (v, tk) => withUnit(o, tickFmt(v, tk, env.locale, o.decimals));
-    const valsH = axV ? capPx * 1.4 : 0; // ligne des valeurs sous l'axe horizontal
-    const ml = axV ? Math.max(...Y.out.map((v) => mw(f(v, Y), 400, SANS, capPx))) + 8 : 6,
+    const TK = tickStyle(o, env, capPx),
+      valsH = axV ? TK.px * 1.4 : 0; // ligne des valeurs sous l'axe horizontal
+    const ml = axV ? Math.max(...Y.out.map((v) => TK.w(f(v, Y)))) + 8 : 6,
       mb = valsH + (o.xTitle ? capPx * 1.5 : 0) + 6,
       mt = (o.yTitle ? capPx * 1.7 : 6) + (refTextX ? capPx * 1.4 : 0); // le texte du repère vertical se pose au-dessus du cadre, sous le titre de l'axe
     const x0 = ml,
@@ -217,7 +230,7 @@ export default {
       const y = sy(v);
       gridG.append(
         hLines ? gridLine(gO, x0, y, x1, y, env) : null,
-        axV ? s('text', { x: x0 - 6, y: y + 0.33 * capPx, 'text-anchor': 'end', 'font-size': capPx }, f(v, Y)) : null,
+        axV ? TK.text({ x: x0 - 6, y: y + 0.33 * TK.px, 'text-anchor': 'end' }, f(v, Y)) : null,
       );
     });
     X.out.forEach((v) => {
@@ -225,7 +238,7 @@ export default {
       gridG.append(
         vLines ? gridLine(gO, x, y0, x, y1, env) : null,
         axV ? s('line', { x1: x, x2: x, y1: y1, y2: y1 + 4, stroke: lineInk(o, 'axis'), 'stroke-width': SW }) : null,
-        axV ? s('text', { x, y: y1 + 6 + capPx, 'text-anchor': 'middle', 'font-size': capPx }, f(v, X)) : null,
+        axV ? TK.text({ x, y: y1 + 6 + TK.px, 'text-anchor': 'middle' }, f(v, X)) : null,
       );
     });
     if (base)

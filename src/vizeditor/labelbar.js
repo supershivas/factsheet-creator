@@ -11,6 +11,15 @@ import { t } from '../i18n.js';
 import { styleOf, splitText, allOf, ownOf } from '../viz/labelstyle.js';
 import { S, STYLE_PRESETS, openColorPop, getPath, setPath } from './shared.js';
 
+/** portée affichée pour les textes de réglage qui sont une famille de textes (style commun) */
+const OPT_SCOPE = {
+  ticks: 'Toutes les graduations',
+  legendScale: 'Tous les libellés de la légende',
+  deltas: 'Tous les écarts',
+  total: 'Total',
+  legendNoteText: 'Note de la légende',
+};
+
 export function makeLabelBar(E) {
   const { col, doc, root, holder, stage, fctx } = E;
   let textSel = null; // libellé choisi dans l'aperçu (chemin `data-text`), barre de mise en forme ouverte
@@ -209,6 +218,7 @@ export function makeLabelBar(E) {
     const { path, chan } = textPart(),
       o = col.viz.opts;
     if (!path || path === '*') return [];
+    if (path === 'val:*') return []; // valeur calculée (total, somme d'un groupe) : son style seulement
     if (path.startsWith('val:')) {
       const p = path.slice(4).split('.');
       return [
@@ -229,8 +239,9 @@ export function makeLabelBar(E) {
     /* texte d'un réglage dessiné dans le graphique (titre d'axe, repère, accolade, centre de l'anneau…) : libellé et aide du champ */
     if (path.startsWith('opt:')) {
       const key = path.slice(4),
-        f = ((VIZ_TYPES[col.viz.kind] || {}).fields || []).find((x) => x.k === key) || {},
-        ph = typeof f.placeholder === 'function' ? f.placeholder(o) : f.placeholder;
+        f = ((VIZ_TYPES[col.viz.kind] || {}).fields || []).find((x) => x.k === key);
+      if (!f) return []; // texte dessiné sans réglage (graduations, libellés de la légende de la heatmap, total) : son style seulement
+      const ph = typeof f.placeholder === 'function' ? f.placeholder(o) : f.placeholder;
       return [
         {
           label: f.label || key,
@@ -252,10 +263,22 @@ export function makeLabelBar(E) {
     }
     const it = textItem();
     if (!it) return [];
-    if (it.node !== undefined)
-      return (VIZ_TYPES[col.viz.kind] || {}).renameNode
+    if (it.node !== undefined) {
+      const out = (VIZ_TYPES[col.viz.kind] || {}).renameNode
         ? [{ label: 'Nom', get: () => it.node.split(' / ').pop(), onCommit: (v) => renameNodeTo(it.node, v) }]
         : [];
+      /* feuille d'un type hiérarchique portée par une seule ligne : sa valeur se réécrit aussi */
+      const leaf = (o.rows || []).filter(
+        (r) =>
+          'l1' in r &&
+          [r.l1, r.l2, r.l3]
+            .map((x) => String(x || '').trim())
+            .filter(Boolean)
+            .join(' / ') === it.node,
+      );
+      if (leaf.length === 1) out.push(numField(leaf[0], 'value'));
+      return out;
+    }
     let keys;
     if (path === 'head') keys = [chan];
     else if (chan === 'head' || chan === 'leg') keys = ['name'];
@@ -264,12 +287,31 @@ export function makeLabelBar(E) {
     else if ('answer' in it) keys = ['answer'];
     else keys = ['title', 'text'].filter((k) => k in it); // frise (titre et texte), liste d'icônes (texte)
     if (!keys.length && 'name' in it) keys = ['name'];
-    return keys.map((k) => ({
-      label: KEY_LABEL[k] || k,
-      multi: k !== 'name' && k !== 'date' && k !== 'answer',
-      get: () => String(it[k] ?? ''),
-      set: (v) => (it[k] = v),
-    }));
+    return [
+      ...keys.map((k) => ({
+        label: KEY_LABEL[k] || k,
+        multi: k !== 'name' && k !== 'date' && k !== 'answer',
+        get: () => String(it[k] ?? ''),
+        set: (v) => (it[k] = v),
+      })),
+      /* valeur de l'élément (segment, case, pictogramme, réponse) : réécrite au clic sur son libellé */
+      ...['value', 'count']
+        .filter((k) => typeof it[k] === 'number' && !path.startsWith('series.'))
+        .slice(0, 1)
+        .map((k) => numField(it, k)),
+    ];
+  }
+  /** champ d'un nombre des données (séparateur décimal du document) */
+  function numField(obj, k) {
+    return {
+      label: 'Valeur',
+      num: true,
+      get: () => (obj[k] == null ? '' : String(obj[k]).replace('.', decOf())),
+      set: (v) => {
+        const n = num(v, decOf());
+        if (n !== null) obj[k] = n;
+      },
+    };
   }
   function buildEditRow() {
     edFor = textSel;
@@ -465,7 +507,7 @@ export function makeLabelBar(E) {
     const scope = path.startsWith('val:')
       ? h('span', { class: 'vt-scope on', textContent: t('Toutes les valeurs') })
       : path.startsWith('opt:') || path === 'side'
-        ? h('span', { class: 'vt-scope on', textContent: t(path === 'side' ? 'Chiffre à côté' : 'Ce texte') })
+        ? h('span', { class: 'vt-scope on', textContent: t(path === 'side' ? 'Chiffre à côté' : OPT_SCOPE[path.slice(4)] || 'Ce texte') })
         : textPart().path === '*'
           ? h('span', { class: 'vt-scope on', textContent: t('Tous les libellés') })
           : h(

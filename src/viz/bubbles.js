@@ -1,5 +1,5 @@
 /* Bulles hiérarchiques (pack) : un cercle par feuille, proportionnel à sa valeur, regroupé dans le cercle de son parent. */
-import { layoutLegend, drawLegendWrap, typeIn, withUnit } from './util.js';
+import { layoutLegend, drawLegendWrap, typeIn, withUnit, tagVal } from './util.js';
 import { pack } from 'd3-hierarchy';
 import { VIZ } from '../tokens.js';
 import { s, SW, colorRef, pxOf, fmt, mw, SANS, drawLegend, fitText, heightOf, inkOn } from './util.js';
@@ -14,6 +14,7 @@ import {
   LINE_FIELD,
   TONE_FIELD,
   hierKey,
+  leafRow,
   topColorPath,
   topLegend,
   renameHierNode,
@@ -139,18 +140,22 @@ export default {
         );
         if (withV)
           labels.append(
-            s(
-              'text',
-              {
-                x: n.x,
-                y: n.y + dy + numPx * 1.05,
-                'text-anchor': 'middle',
-                'font-size': Math.min(numPx, f.size),
-                'font-weight': 700,
-                fill: ink,
-                style: { fontFamily: 'var(--t-captionNum-family)' },
-              },
-              withUnit(o, fmt(n.value, env.locale, o.decimals)),
+            tagVal(
+              s(
+                'text',
+                {
+                  x: n.x,
+                  y: n.y + dy + numPx * 1.05,
+                  'text-anchor': 'middle',
+                  'font-size': Math.min(numPx, f.size),
+                  'font-weight': 700,
+                  fill: ink,
+                  style: { fontFamily: 'var(--t-captionNum-family)' },
+                },
+                withUnit(o, fmt(n.value, env.locale, o.decimals)),
+              ),
+              env,
+              leafRow(o.rows, hierKey(n)),
             ),
           );
       }

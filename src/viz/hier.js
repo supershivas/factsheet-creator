@@ -64,6 +64,21 @@ export const hierKey = (n) =>
     .slice(1)
     .map((a) => a.data.name)
     .join(' / ');
+/** Chemin de la valeur d'une feuille dans les données (`rows.<k>.value`), pour la réécrire au clic ; `*` (style seulement) si
+    plusieurs lignes portent le même chemin (leur somme est dessinée) ou si aucune ne le porte */
+export function leafRow(rows, key) {
+  const ks = [];
+  (rows || []).forEach((r, k) => {
+    if (
+      [r.l1, r.l2, r.l3]
+        .map((x) => String(x || '').trim())
+        .filter(Boolean)
+        .join(' / ') === key
+    )
+      ks.push(k);
+  });
+  return ks.length === 1 ? `rows.${ks[0]}.value` : '*';
+}
 /** Chemin de la couleur d'un nœud du niveau 1 : la 1re ligne de ce nom (celle qui donne la couleur une fois choisie) */
 export const topColorPath = (rows, name) => {
   const k = (rows || []).findIndex((r) => String(r.l1 || '').trim() === name);

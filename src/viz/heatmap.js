@@ -27,6 +27,8 @@ import {
   radiusOf,
   stripMk,
   withUnit,
+  tagOpt,
+  tagVal,
 } from './util.js';
 
 const NEUTRAL = 'grey'; // couleur neutre de la palette : cases de référence et écart nul
@@ -768,18 +770,21 @@ export default {
     });
 
     /* lignes de texte d'une case : valeur (chiffre des graphiques), puis écarts plus petits */
-    const linesOf = (c) => {
-      if (c.kind === 'pending') return [{ txt: o.pendingText ?? t('en attente'), small: true }];
-      const out = [{ txt: withUnit(o, fmt(c.v, loc, dec)), num: true }];
+    /* chaque ligne est cliquable dans l'éditeur (`tag`) : valeur (réécrite au clic, style de toutes les valeurs), écarts (style commun),
+       textes « référence » / « en attente » (réglages `refText` / `pendingText`) */
+    const linesOf = (c, i, j) => {
+      if (c.kind === 'pending') return [{ txt: o.pendingText ?? t('en attente'), small: true, tag: (n) => tagOpt(n, env, 'pendingText') }];
+      const out = [{ txt: withUnit(o, fmt(c.v, loc, dec)), num: true, tag: (n) => tagVal(n, env, `rows.${i}.v.${j}`) }];
       if (c.kind === 'ref') {
         const rt = String(o.refText ?? t('référence')).trim();
-        if (rt) out.push({ txt: rt, small: true });
+        if (rt) out.push({ txt: rt, small: true, tag: (n) => tagOpt(n, env, 'refText') });
         return out;
       }
+      const delta = (n) => tagOpt(n, env, 'deltas');
       if (ref >= 0 && o.showPct !== false && c.pct != null)
-        out.push({ txt: signed(c.pct, fmt(Math.abs(c.pct), loc, dec) + pctSign(loc)), small: true });
+        out.push({ txt: signed(c.pct, fmt(Math.abs(c.pct), loc, dec) + pctSign(loc)), small: true, tag: delta });
       if (ref >= 0 && o.showDelta !== false && c.delta != null)
-        out.push({ txt: signed(c.delta, withUnit(o, fmt(Math.abs(c.delta), loc, dec))), small: true });
+        out.push({ txt: signed(c.delta, withUnit(o, fmt(Math.abs(c.delta), loc, dec))), small: true, tag: delta });
       return out;
     };
     const sizeK = SIZE_K[o.valueSize] ?? 1;
@@ -798,20 +803,19 @@ export default {
           f = l.num
             ? fitText(l.txt, 700, SERIF, px, maxW, 0.5)
             : fitText(l.txt, l.small && !l.num ? 400 : T.caption.weight, SANS, px, maxW, 0.6);
-        g.append(
-          s(
-            'text',
-            {
-              x: cx,
-              y: y + px * 1.25 * 0.5 + 0.33 * f.size,
-              'text-anchor': 'middle',
-              'font-size': f.size,
-              'font-weight': l.num ? 700 : 400,
-              style: l.num ? { fontFamily: 'var(--t-captionNum-family)' } : null,
-            },
-            f.text,
-          ),
+        const node = s(
+          'text',
+          {
+            x: cx,
+            y: y + px * 1.25 * 0.5 + 0.33 * f.size,
+            'text-anchor': 'middle',
+            'font-size': f.size,
+            'font-weight': l.num ? 700 : 400,
+            style: l.num ? { fontFamily: 'var(--t-captionNum-family)' } : null,
+          },
+          f.text,
         );
+        g.append(l.tag ? l.tag(node) : node);
         y += px * 1.25;
       });
       return g;
@@ -910,10 +914,15 @@ export default {
           );
           ink = inkOn(env, key, alpha);
         }
-        svg.append(textBlock(linesOf(c), x + cw / 2, y + ch / 2, cw - 6, ch - 4, ink, rk));
+        svg.append(textBlock(linesOf(c, ri[i], cj[j]), x + cw / 2, y + ch / 2, cw - 6, ch - 4, ink, rk));
       });
     });
-    if (lg) drawLegend(svg, [], H - lgH + VIZ.legendGap, W, null, lg, T);
+    if (lg) {
+      /* libellés de la barre de classes (style commun) et note (réglage `legendNoteText`) : cliquables dans l'éditeur */
+      lg.tagLab = (n) => tagOpt(n, env, 'legendScale');
+      lg.tagNote = (n) => tagOpt(n, env, 'legendNoteText');
+      drawLegend(svg, [], H - lgH + VIZ.legendGap, W, null, lg, T);
+    }
     rows.forEach((_, i) => svg.append(reorderHit(env, 'rows', ri[i], 'y', 0, ys[i] - gap / 2, W, chs[i] + gap)));
     /* éditeur : glisser un nom vers la droite ou la gauche change son niveau (au-dessus de la zone de réordonnancement) */
     if (env.ui && rowNames)

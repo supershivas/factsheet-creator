@@ -33,6 +33,9 @@ import {
   lineInk,
   pickLine,
   withUnit,
+  tickStyle,
+  serName,
+  serPx,
 } from './util.js';
 import { axesFields, axisTitleFields, refFields } from './axes.js';
 import { t } from '../i18n.js';
@@ -266,8 +269,9 @@ export default {
       grid = gridOn(o),
       base = o.baseline ?? ORIGIN.baseline;
     const tk = grid || axV ? ticks(lo, hi, gridN(o, 5)) : null,
-      tickTxt = (v) => withUnit(o, tickFmt(v, tk, env.locale, o.decimals));
-    const px0 = axV ? Math.max(0, ...tk.out.map((v) => mw(tickTxt(v), 400, SANS, capPx))) + 8 : 0;
+      tickTxt = (v) => withUnit(o, tickFmt(v, tk, env.locale, o.decimals)),
+      TK = tickStyle(o, env, capPx);
+    const px0 = axV ? Math.max(0, ...tk.out.map((v) => TK.w(tickTxt(v)))) + 8 : 0;
     /* réserve à droite pour les noms : le dernier point est déjà à une demi-case du bord, la réserve ne compte que ce qui dépasse */
     let endR = 0;
     if (atEnd && series.length) {
@@ -283,7 +287,7 @@ export default {
       tk.out.forEach((v) => {
         const y = yOf(v);
         if (grid && !(base && v <= lo)) svg.append(gridLine(o, px0, y, PW, y, env)); // la ligne de base remplace celle du bas de l'échelle
-        if (axV) svg.append(s('text', { x: px0 - 6, y: y + 0.33 * capPx, 'text-anchor': 'end', 'font-size': capPx }, tickTxt(v)));
+        if (axV) svg.append(TK.text({ x: px0 - 6, y: y + 0.33 * TK.px, 'text-anchor': 'end' }, tickTxt(v)));
       });
     if (base)
       svg.append(
@@ -432,7 +436,7 @@ export default {
         x = xOf(rows.length - 1) + R + 4,
         room = Math.max(10, PW - x),
         last = rows[rows.length - 1] || {};
-      const lab = series.map((sr, j) => ({ sr, y: yOf(numVal(last, j)) })).sort((a, b) => a.y - b.y);
+      const lab = series.map((sr, j) => ({ sr, j, y: yOf(numVal(last, j)) })).sort((a, b) => a.y - b.y);
       lab.forEach((l, i) => {
         if (i) l.y = Math.max(l.y, lab[i - 1].y + gap);
       });
@@ -442,10 +446,16 @@ export default {
       }
       lab.forEach((l) =>
         svg.append(
-          s(
-            'text',
-            { x, y: l.y + 0.33 * capPx, 'font-size': capPx, 'font-weight': 400 },
-            fitText(l.sr.name || '', 400, SANS, capPx, room, 0.7).text,
+          serName(
+            s(
+              'text',
+              { x, y: l.y + 0.33 * capPx, 'font-size': capPx, 'font-weight': 400 },
+              fitText(l.sr.name || '', 400, SANS, capPx, room, 0.7).text,
+            ),
+            env,
+            o,
+            l.sr,
+            l.j,
           ),
         ),
       );
