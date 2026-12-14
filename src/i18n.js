@@ -513,6 +513,23 @@ const EN = {
   Position: 'Position',
   'En dessous': 'Below',
   'Position de la légende': 'Legend position',
+  'Activez « Afficher le total au centre » ou « Afficher les valeurs » pour régler ce format.':
+    'Turn on “Show the total in the centre” or “Show values” to set this format.',
+  'Activez « Afficher les noms sur les arcs » pour sortir ceux qui ne tiennent pas.':
+    'Turn on “Show names on the arcs” to move out the ones that don’t fit.',
+  'Afficher les valeurs (sous les noms, quand la place suffit)': 'Show values (under the names, when there is room)',
+  'Choisissez « Tous » ou « Dernier seulement » pour régler la forme des points.': 'Choose “All” or “Last only” to set the point shape.',
+  'Contour des points': 'Point outline',
+  'Creux (contour seul)': 'Hollow (outline only)',
+  'Désactivez « Barres de même longueur » : à 100 %, chaque barre a sa propre échelle.':
+    'Turn off “Bars of equal length”: at 100%, each bar has its own scale.',
+  'Espace entre les événements': 'Space between events',
+  'Forme des points': 'Point shape',
+  Losange: 'Diamond',
+  'Noms des petites parts à l’extérieur, reliés par un trait': 'Names of small slices outside, joined by a line',
+  'Sans contour': 'No outline',
+  'Trait fin': 'Thin line',
+  Triangle: 'Triangle',
   'Position horizontale du sunburst (−100 = à gauche, 0 = centré, 100 = à droite ; se règle aussi en tirant la poignée du centre)':
     'Horizontal position of the sunburst (−100 = left, 0 = centred, 100 = right; also set by pulling the centre handle)',
   'Position horizontale des bulles (−100 = à gauche, 0 = centrées, 100 = à droite ; se règle aussi en tirant la poignée du centre)':

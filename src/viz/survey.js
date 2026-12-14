@@ -1,5 +1,6 @@
 /* Résultats d'enquête : un point par répondant (ou par lot de répondants), rangés en nuage hexagonal ; les réponses forment des anneaux
    concentriques (la 1re au centre). Sans groupe : un seul nuage ; avec des groupes (Femmes / Hommes…) : un nuage par groupe, à la même échelle. */
+import { pointFields, pointMark } from './marks.js';
 import { VIZ } from '../tokens.js';
 import { s, colorRef, pxOf, fmt, SANS, layoutLegend, drawLegendWrap, fitText, autoColor, round3, typeIn } from './util.js';
 import { t } from '../i18n.js';
@@ -83,6 +84,7 @@ export default {
       options: { small: 'Petits', normal: 'Normaux', large: 'Grands' },
       def: 'normal',
     },
+    ...pointFields('none'),
     { k: 'groupLabels', g: 'labels', t: 'bool', label: 'Afficher le nom des groupes' },
     { k: 'legend', g: 'labels', t: 'bool', label: 'Afficher la légende' },
     {
@@ -211,7 +213,7 @@ export default {
         const c = colorRef(colorOf(a)),
           cp = env.ui ? `rows.${srcOf(a)}.color` : null; // couleur de la réponse, cliquable dans l'aperçu
         for (let k = 0; k < counts[gi][ai] && i < pts.length; k++, i++)
-          gEl.append(s('circle', { cx: cx + pts[i][0], cy: cy + pts[i][1], r: dotR, fill: c, 'data-color': cp }));
+          gEl.append(pointMark(o, cx + pts[i][0], cy + pts[i][1], dotR, c, { 'data-color': cp }, 'none'));
       });
       svg.append(gEl);
     });

@@ -1,6 +1,8 @@
 /* Barres horizontales : libellés à gauche, valeur au bout de la barre. Groupées, empilées, ou en panneaux (une colonne par panneau). */
 import { VIZ } from '../tokens.js';
 import {
+  tagOpt,
+  round3,
   reorderHit,
   heightOf,
   s,
@@ -51,7 +53,7 @@ import {
 } from './util.js';
 import { styleOf, needsRich, styledLines, styledW, drawStyled, tagText } from './labelstyle.js';
 import { iconNode, iconImportPanel } from './picto.js';
-import { axesFields, refFields } from './axes.js';
+import { axesFields, refFields, axisTitleFields } from './axes.js';
 import { t } from '../i18n.js';
 import { LEGEND_SIDES, legendPlaceFields } from './legendplace.js';
 import { biggestFirst, rowValue } from './placement.js';
@@ -224,6 +226,7 @@ export default {
       },
     }),
     ...refFields(),
+    ...axisTitleFields(), // lot 5 : comme les barres (vertical = catégories, au-dessus ; horizontal = valeurs, dessous à droite)
     { k: 'segments', g: 'axes', t: 'number', label: 'Graduations dans les barres', min: 0, max: 20, def: 0 },
     { k: 'legend', g: 'labels', t: 'bool', label: 'Afficher la légende' },
     {
@@ -301,6 +304,63 @@ export default {
     },
   },
   render(o, W, env) {
+    return withAxisTitles(renderBars, o, W, env);
+  },
+};
+
+/** Titres d'axes (lot 5) : titre de l'axe vertical (les catégories) au-dessus, titre de l'axe horizontal (les valeurs) dessous, à droite,
+    au bout de l'axe des valeurs, avant la légende. Hauteur fixe ou « remplir » : les barres laissent la place aux titres. */
+function withAxisTitles(draw, o, W, env) {
+  const capPx = pxOf(typeIn(env).caption.size),
+    tT = o.yTitle ? round3(capPx * 1.7) : 0,
+    bT = o.xTitle ? round3(capPx * 1.5) : 0;
+  if (!tT && !bT) return draw(o, W, env);
+  const sized = o.hmode === 'fixed' || o.hmode === 'fill' || o.hmode === 'match';
+  const r = draw(sized ? { ...o, hmode: 'fixed', hfixed: Math.max(60, heightOf(o, W, env, 0) - tT - bT) } : o, W, env),
+    svg = r.node;
+  if (!svg || svg.tagName.toLowerCase() !== 'svg') return r;
+  const H = +svg.getAttribute('height') || 0,
+    lg = [...svg.children].find((c) => c.classList && c.classList.contains('lg')),
+    lgY = lg ? +lg.dataset.y : H,
+    body = s('g', tT ? { transform: `translate(0 ${tT})` } : {});
+  [...svg.childNodes].forEach((c) => {
+    if (c !== lg) body.append(c);
+  });
+  svg.append(body);
+  if (o.yTitle)
+    svg.append(
+      tagOpt(
+        s('text', { x: 0, y: capPx, 'font-size': capPx, 'font-weight': 700 }, fitText(o.yTitle, 700, SANS, capPx, W, 0.7).text),
+        env,
+        'yTitle',
+      ),
+    );
+  if (o.xTitle)
+    svg.append(
+      tagOpt(
+        s(
+          'text',
+          { x: W, y: tT + lgY - (lg ? VIZ.legendGap : 0) + capPx * 1.2, 'text-anchor': 'end', 'font-size': capPx, 'font-weight': 700 },
+          fitText(o.xTitle, 700, SANS, capPx, W, 0.7).text,
+        ),
+        env,
+        'xTitle',
+      ),
+    );
+  if (lg) {
+    /* la légende reste en bas (placement commun, legendplace.js) : elle descend sous les titres (`data-dy`, ses coordonnées gardent `data-y`) */
+    lg.dataset.dy = tT + bT;
+    lg.setAttribute('transform', `translate(0 ${tT + bT})`);
+    svg.append(lg);
+  }
+  const H2 = H + tT + bT;
+  svg.setAttribute('height', H2);
+  svg.setAttribute('viewBox', `0 0 ${W} ${H2}`);
+  return r;
+}
+
+function renderBars(o, W, env) {
+  {
     /* libellés masqués : rendu d'une copie aux libellés vides (la barre part du bord gauche) ; l'icône de la ligne reste */
     if (o.hideLabels) o = { ...o, labelIn: false, nameWidth: 'auto', rows: (o.rows || []).map((r) => ({ ...r, label: '' })) };
     if (o.style === 'panels') return renderPanels(o, W, env);
@@ -671,8 +731,8 @@ export default {
         ),
       );
     return { node: root, meta: { W, labW } };
-  },
-};
+  }
+}
 
 /** « En panneaux » : un panneau par colonne de données, côte à côte, nom de la colonne au-dessus ; libellés des lignes à gauche
     (une seule fois) ; chaque barre sur une piste pleine largeur (`trackBg`, 100 % de l'échelle) ; valeur dans la barre si elle

@@ -1,4 +1,5 @@
 /* Courbes : trait 0,5 pt (design system), points remplis de la couleur de la série et cerclés 0,5 pt. */
+import { pointFields, pointMark } from './marks.js';
 import { VIZ } from '../tokens.js';
 import {
   reorderHit,
@@ -200,6 +201,11 @@ export default {
       options: { small: 'Petit', medium: 'Moyen', large: 'Grand' },
       def: LOOK.pointSize,
     },
+    ...pointFields(
+      'ink',
+      (o) => (o.points ?? LOOK.points) !== 'none',
+      'Choisissez « Tous » ou « Dernier seulement » pour régler la forme des points.',
+    ),
     { k: 'zero', g: 'axes', t: 'bool', label: 'Axe vertical démarrant à zéro' },
     { k: 'hideLabels', g: 'labels', t: 'bool', label: 'Masquer les libellés de l’axe horizontal' },
     { k: 'legend', g: 'labels', t: 'bool', label: 'Afficher la légende' },
@@ -389,15 +395,9 @@ export default {
       rows.forEach((r, i) => {
         if (pointsMode === 'all' || (pointsMode === 'last' && i === rows.length - 1))
           svg.append(
-            s('circle', {
+            pointMark(o, xOf(i), yOf(numVal(r, j)), R, colorRef(elColor(r, j, sr)), {
               'data-color': env.ui ? `rows.${i}.colors.${j}` : null,
               'data-color-base': env.ui ? `series.${j}.color` : null,
-              cx: xOf(i),
-              cy: yOf(numVal(r, j)),
-              r: R,
-              fill: colorRef(elColor(r, j, sr)),
-              stroke: 'currentColor',
-              'stroke-width': SW,
             }),
           );
         if (o.showValues) {

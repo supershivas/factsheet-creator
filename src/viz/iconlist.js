@@ -26,6 +26,7 @@ export default {
   textItems: itemTexts('items', 'text', 'Texte'),
   fields: [
     { k: 'circle', g: 'struct', t: 'bool', label: 'Cercle autour de l’icône' },
+    { k: 'listCols', g: 'struct', t: 'select', label: 'Colonnes', options: { 1: '1', 2: '2', 3: '3' }, def: '1' },
     {
       k: 'rowGap',
       g: 'dims',
@@ -108,7 +109,15 @@ export default {
       if (st.color) out.color = colorRef(st.color);
       return Object.keys(out).length ? out : null;
     };
-    const list = el('div', { class: 'viz-icons', style: o.rowGap === 'tight' ? { gap: '3px' } : o.rowGap === 'none' ? { gap: '0' } : {} });
+    /* en grille (2 ou 3 colonnes) : les éléments se suivent ligne par ligne ; réordonner les glisse vers la case la plus proche */
+    const nc = Math.min(3, Math.max(1, Math.round(+o.listCols || 1)));
+    const list = el('div', {
+      class: 'viz-icons' + (nc > 1 ? ' vi-grid' : ''),
+      style: {
+        ...(o.rowGap === 'tight' ? { rowGap: '3px' } : o.rowGap === 'none' ? { rowGap: '0' } : {}),
+        ...(nc > 1 ? { gridTemplateColumns: `repeat(${nc}, minmax(0, 1fr))` } : {}),
+      },
+    });
     (o.items || []).forEach((it, idx) => {
       const k = G / 24,
         isCustom = String(it.icon || '').startsWith('custom:');
@@ -142,7 +151,7 @@ export default {
           {
             class: 'vi-row',
             style: { ...(sc !== 1 ? { minHeight: C + 'px' } : {}), ...(env && env.ui ? { cursor: 'grab' } : {}) },
-            ...(env && env.ui ? { 'data-reorder': `items:${idx}`, 'data-axis': 'y' } : {}),
+            ...(env && env.ui ? { 'data-reorder': `items:${idx}`, 'data-axis': nc > 1 ? 'xy' : 'y' } : {}),
           },
           svg,
           tagText(

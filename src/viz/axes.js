@@ -1,4 +1,4 @@
-/* Champs de la carte « Axes et grille » (barres, barres horizontales, courbes, nuage de points).
+/* Champs de la carte « Axes et grille » (barres, barres horizontales, barres empilées hors 100 %, courbes, nuage de points).
    Chaque `def` est l'aspect d'avant la carte : une fiche existante ne change pas, et ↺ y revient toujours. */
 import { gridOn, numVal } from './util.js';
 import { t } from '../i18n.js';
@@ -78,6 +78,11 @@ export function seriesAverage(o) {
   if (o.style === 'stacked') return mean(rows.map((r) => Array.from({ length: k }, (_, j) => numVal(r, j)).reduce((a, b) => a + b, 0)));
   return mean(rows.flatMap((r) => Array.from({ length: Math.max(1, k) }, (_, j) => numVal(r, j))));
 }
+/** Moyenne des totaux par ligne (barres empilées) */
+export const totalsAverage = (o) => {
+  const k = (o.series || []).length;
+  return mean((o.rows || []).map((r) => Array.from({ length: k }, (_, j) => numVal(r, j)).reduce((a, b) => a + b, 0)));
+};
 /** Moyenne des X ou des Y d'un nuage de points (points valides seulement) */
 export function pointsAverage(o, axis) {
   return mean((o.rows || []).map((r) => +r[axis]).filter((v) => isFinite(v)));
@@ -104,13 +109,13 @@ const avgButton = (k, valueKey, label, avg, when, why) => ({
 });
 
 /** Sous-section « Repère » : une ligne de référence (objectif, moyenne…), interrupteur + valeur + texte + moyenne des données */
-export const refFields = () => {
+export const refFields = (avg = seriesAverage) => {
   const on = (o) => !!o.refLine;
   return [
     { k: 'refLine', g: 'axes', t: 'bool', label: 'Ligne de repère', def: false },
     { k: 'refValue', g: 'axes', t: 'number', step: 'any', label: 'Valeur du repère', def: 0, when: on, why: REF_WHY },
     { k: 'refText', g: 'axes', s: 'ref', t: 'text', fmt: 'plain', label: 'Texte du repère (Objectif, Moyenne…)', when: on, why: REF_WHY },
-    avgButton('refAvg', 'refValue', 'Moyenne des données', seriesAverage, on, REF_WHY),
+    avgButton('refAvg', 'refValue', 'Moyenne des données', avg, on, REF_WHY),
   ];
 };
 /** Nuage de points : un repère par axe, mêmes réglages (X = ligne verticale, Y = ligne horizontale) */

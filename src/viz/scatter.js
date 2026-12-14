@@ -1,4 +1,5 @@
 /* Nuage de points / bulles : x, y, taille facultative, groupe facultatif (une couleur par groupe). */
+import { pointFields, pointMark } from './marks.js';
 import { VIZ } from '../tokens.js';
 import {
   s,
@@ -119,6 +120,7 @@ export default {
       options: { opaque: 'Opaque', semi: 'Semi-transparent' },
       def: 'opaque',
     },
+    ...pointFields('ink'),
     { k: 'showLabels', g: 'labels', t: 'bool', label: 'Afficher le nom des points' },
     { k: 'legend', g: 'labels', t: 'bool', label: 'Afficher la légende (groupes)' },
     {
@@ -286,15 +288,9 @@ export default {
           cx = sx(p.x),
           cy = sy(p.y);
         dots.append(
-          s('circle', {
-            cx,
-            cy,
-            r,
-            fill: c,
+          pointMark(o, cx, cy, r, c, {
             'data-color': gPath(p.group),
             'fill-opacity': o.pointOpacity === 'semi' ? 0.5 : hasSize ? 0.8 : 1,
-            stroke: 'currentColor',
-            'stroke-width': SW,
           }),
         );
         if (o.showLabels && p.label) {

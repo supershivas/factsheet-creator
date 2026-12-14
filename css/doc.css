@@ -339,6 +339,10 @@
   flex-direction: column;
   gap: var(--viz-iconRowGap);
 }
+.viz-icons.vi-grid {
+  display: grid;
+  column-gap: calc(var(--viz-iconGap) * 2);
+}
 .vi-row {
   display: flex;
   align-items: center;

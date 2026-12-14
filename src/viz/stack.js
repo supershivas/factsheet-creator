@@ -28,7 +28,21 @@ import {
   CORNER_R_FIELD,
   withUnit,
   heightOf,
+  ticks,
+  tickFmt,
+  tickStyle,
+  gridOn,
+  gridN,
+  gridLine,
+  scaleTop,
+  refVal,
+  refTxt,
+  refH,
+  refV,
+  refRoom,
+  lineInk,
 } from './util.js';
+import { axesFields, refFields, totalsAverage } from './axes.js';
 import { styleOf, styledLines, drawStyled, tagText } from './labelstyle.js';
 import { leaderFields, leaderGeom, leaderDrag, leaderEndNode, leaderHandleNode, clearLeader } from './leader.js';
 import { t } from '../i18n.js';
@@ -67,6 +81,8 @@ function stackFields(dir) {
   const h = dir === 'h';
   return [
     { k: 'full', g: 'struct', t: 'bool', label: 'Barres de même longueur (parts de 100 %)' },
+    /* lot 5 : axes et repère, seulement sur une échelle commune (chaque barre à 100 % n'a pas d'échelle) */
+    ...[...axesFields(ORIGIN).filter((f) => f.k !== 'baseline'), ...refFields(totalsAverage)].map(onScale),
     {
       k: 'barSize',
       g: 'dims',
@@ -357,15 +373,47 @@ function rowLabel(o, r, T, maxW) {
 /** Échelle : la plus grande barre (ou chaque barre à 100 % : `full`) */
 const scaleOf = (o, rows, series) => {
   const total = (r) => series.reduce((a, _, j) => a + Math.max(0, numVal(r, j)), 0);
-  const max = Math.max(0, ...rows.map(total));
-  return { total, of: (r) => (o.full ? total(r) || 1 : max || 1) };
+  let max = Math.max(0, ...rows.map(total));
+  if (!o.full) {
+    max = scaleTop(o, max); // maximum de l'échelle choisi (jamais sous les données)
+    const ref = refVal(o);
+    if (ref != null && ref > max) max = ref; // le repère reste dans l'échelle
+  }
+  return { total, max, of: (r) => (o.full ? total(r) || 1 : max || 1) };
 };
 
+/* ----- Axes et repère (lot 5 ; échelle commune seulement) ----- */
+/** aspect d'origine de la carte : ni grille ni valeurs d'axe */
+const ORIGIN = { grid: false, gridStyle: 'solid', gridTone: 'light', axisValues: false, baseline: false };
+const FULL_WHY = 'Désactivez « Barres de même longueur » : à 100 %, chaque barre a sa propre échelle.';
+const onScale = (f) => ({ ...f, when: (o) => !o.full && (!f.when || f.when(o)), why: f.why || FULL_WHY });
+/** graduations à dessiner (null : rien) — `M` = maximum de l'échelle */
+function axesOf(o, M, env, T) {
+  if (o.full || !(M > 0)) return null;
+  const grid = gridOn(o),
+    axV = !!o.axisValues,
+    ref = refVal(o);
+  if (!grid && !axV && ref == null) return null;
+  const tk = ticks(0, M, gridN(o, 4)),
+    capPx = pxOf(T.caption.size),
+    TK = tickStyle(o, env, capPx);
+  return {
+    grid,
+    axV,
+    ref,
+    refText: refTxt(o),
+    capPx,
+    TK,
+    vals: tk.out.filter((v) => v <= M + 1e-9),
+    txt: (v) => tickFmt(v, tk, env.locale, o.decimals),
+  };
+}
+
 /** Fin de la dataviz : légende, translation sous le libellé le plus haut, hauteur ajustée à tout ce qui est posé */
-function finish(svg, content, o, env, T, W, minY, maxY, series) {
+function finish(svg, content, o, env, T, W, minY, maxY, series, dx = 0) {
   const LG = o.names === 'legend' ? layoutLegend(seriesLegend(series, env, o), W, T) : null;
   let H = maxY - minY;
-  content.setAttribute('transform', `translate(0 ${-minY})`);
+  content.setAttribute('transform', `translate(${dx} ${-minY})`); // dx : place des valeurs de l'axe, à gauche (colonnes)
   if (LG) {
     H += VIZ.legendGap + LG.h;
     if (LG.lines.length > 1) drawLegendWrap(svg, LG, H - LG.h);
@@ -415,7 +463,9 @@ function renderH(o, W, env) {
   const numPx = pxOf(T.captionNum.size),
     capPx = pxOf(T.caption.size);
   const below = o.valuesOut === 'below';
-  const { total, of } = scaleOf(o, rows, series);
+  const { total, of, max } = scaleOf(o, rows, series),
+    AX = axesOf(o, max, env, T),
+    bands = []; // [haut, bas] de chaque barre : la grille et le repère les traversent
   const bh = o._bh || natBh(o, numPx),
     rGap = VIZ.hRowGap * 2 * (GF[o.rowSpace] ?? 1),
     rad = cornerRad(o, bh, env),
@@ -497,6 +547,7 @@ function renderH(o, W, env) {
     const zone = levels.length ? levels.length * (lvH + LV_GAP) - LV_GAP + REACH : 0;
     const labH = RL.h ? RL.h + 4 : 0;
     const barTop = rowTop + labH + (below ? 0 : zone);
+    bands.push([barTop, barTop + bh]);
     const namesH = Math.max(0, ...segs.map((g) => g.B.inLines.reduce((a, l) => a + l.lh, 0)));
     const namesTop = barTop + bh + 3,
       underEnd = barTop + bh + (namesH ? 3 + namesH : 0);
@@ -576,6 +627,32 @@ function renderH(o, W, env) {
     y = rowEnd + rGap;
   });
   /* réordonner les barres (éditeur) : sous les zones des libellés reportés */
+  /* grille (verticale), valeurs sous la dernière barre, repère : de la 1re à la dernière barre, sous les barres */
+  if (AX && bands.length) {
+    const top = bands[0][0],
+      bot = bands[bands.length - 1][1],
+      xOf = (v) => (v / max) * W,
+      under = s('g');
+    if (AX.grid) AX.vals.forEach((v) => under.append(gridLine(o, xOf(v), top, xOf(v), bot, env)));
+    content.prepend(under);
+    if (AX.axV) {
+      const y = maxY + 3 + AX.TK.px;
+      AX.vals.forEach((v, k) => {
+        const t = AX.txt(v),
+          w = AX.TK.w(t),
+          x = xOf(v),
+          anchor = x - w / 2 < 0 ? 'start' : x + w / 2 > W ? 'end' : 'middle';
+        content.append(
+          AX.TK.text({ x: anchor === 'start' ? Math.max(0, x) : anchor === 'end' ? Math.min(W, x) : x, y, 'text-anchor': anchor }, t),
+        );
+      });
+      maxY = y + AX.TK.px * 0.3;
+    }
+    if (AX.ref != null) {
+      refV(content, xOf(AX.ref), top, bot, AX.refText, AX.capPx, W, env, 'refText', lineInk(o, 'ref'));
+      if (AX.refText) minY = Math.min(minY, top - 4 - AX.capPx * 1.1);
+    }
+  }
   rowBands.forEach(([a, b], i) => content.append(reorderHit(env, 'rows', i, 'y', 0, a - rGap / 2, W, b - a + rGap)));
   drawLabels(content, labels, o, env, T);
   const H = finish(svg, content, o, env, T, W, minY, maxY, series);
@@ -583,14 +660,19 @@ function renderH(o, W, env) {
 }
 
 /* ---------------------------------------------------------------- verticales */
-function renderV(o, W, env) {
+function renderV(o, Wfull, env) {
   o = withDefs(o);
   const T = typeIn(env),
     series = o.series || [],
     rows = o.rows || [];
   const numPx = pxOf(T.captionNum.size),
     capPx = pxOf(T.caption.size);
-  const { total, of } = scaleOf(o, rows, series);
+  const { total, max, of } = scaleOf(o, rows, series);
+  /* axe (hors 100 %) : valeurs à gauche, texte du repère à droite ; les colonnes prennent le reste */
+  const AX = axesOf(o, max, env, T),
+    axW = AX && AX.axV ? Math.ceil(Math.max(0, ...AX.vals.map((v) => AX.TK.w(AX.txt(v))))) + 6 : 0,
+    refW = AX && AX.ref != null ? refRoom(AX.refText, AX.capPx, Wfull) : 0,
+    W = Math.max(40, Wfull - axW - refW);
   const n = Math.max(1, rows.length),
     gapK = GF[o.rowSpace] ?? 1;
   /* chaque colonne a sa bande : la barre à gauche, la place des libellés reportés à droite */
@@ -722,9 +804,27 @@ function renderV(o, W, env) {
     if (RLs[i].h) content.append(tagText(drawStyled(RLs[i].lines, x0, barBottom + 4 + RLs[i].h / 2), env, `rows.${i}`));
     content.append(reorderHit(env, 'rows', i, 'x', x0, 0, slot, maxY));
   });
+  /* grille (horizontale) et valeurs de l'axe à gauche, repère : sous les colonnes */
+  if (AX) {
+    const yOf = (v) => barBottom - (v / max) * H0,
+      under = s('g');
+    if (AX.grid) AX.vals.forEach((v) => under.append(gridLine(o, 0, yOf(v), W, yOf(v), env)));
+    if (AX.ref != null) refH(under, yOf(AX.ref), 0, W, AX.refText, AX.capPx, refW, env, 'refText', lineInk(o, 'ref'));
+    content.prepend(under);
+    if (AX.axV)
+      AX.vals.forEach((v) => {
+        content.append(AX.TK.text({ x: -6, y: yOf(v) + 0.33 * AX.TK.px, 'text-anchor': 'end' }, AX.txt(v)));
+        minY = Math.min(minY, yOf(v) - AX.TK.px);
+      });
+  }
   drawLabels(content, labels, o, env, T);
-  const H = finish(svg, content, o, env, T, W, minY, maxY, series);
-  return { node: svg, meta: { W, H, labels: labels.map(({ i, j, dx, dy, geo, P, E }) => ({ i, j, dx, dy, geo, P, E })) } };
+  const H = finish(svg, content, o, env, T, Wfull, minY, maxY, series, axW);
+  svg.setAttribute('width', Wfull);
+  return {
+    node: svg,
+    off: axW ? { x: axW, y: 0 } : undefined,
+    meta: { W: Wfull, H, labels: labels.map(({ i, j, dx, dy, geo, P, E }) => ({ i, j, dx, dy, geo, P, E })) },
+  };
 }
 
 const textItems = (o) => (o.rows || []).map((r, i) => ({ obj: r, k: 'label', label: `${t('Libellé')} ${i + 1}` }));

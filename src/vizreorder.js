@@ -14,13 +14,15 @@ export function startReorder(e, target, { opts, root, redraw, done, click }) {
     n = arr0.length;
   if (n < 2) return false;
   const rootEl = () => (typeof root === 'function' ? root() : root);
-  const centers = new Array(n);
+  const centers = new Array(n),
+    slots = new Array(n); // grille (`data-axis="xy"`) : centre de chaque case, l'élément va à la case la plus proche du pointeur
   rootEl()
     .querySelectorAll(`[data-reorder^="${key}:"]`)
     .forEach((nd) => {
       const j = +nd.getAttribute('data-reorder').split(':')[1],
         r = nd.getBoundingClientRect();
       centers[j] = axis === 'x' ? (r.left + r.right) / 2 : (r.top + r.bottom) / 2;
+      if (axis === 'xy') slots[j] = [(r.left + r.right) / 2, (r.top + r.bottom) / 2];
     });
   const others = centers.map((c, j) => [c, j]).filter(([c, j]) => j !== i0 && c != null);
   let cur = i0,
@@ -77,11 +79,17 @@ export function startReorder(e, target, { opts, root, redraw, done, click }) {
       moved = true;
       makeGhost();
     }
-    if (ghost) ghost.el.style.transform = `translate(${axis === 'x' ? ev.clientX - x0 : 0}px, ${axis === 'y' ? ev.clientY - y0 : 0}px)`;
+    if (ghost) ghost.el.style.transform = `translate(${axis !== 'y' ? ev.clientX - x0 : 0}px, ${axis !== 'x' ? ev.clientY - y0 : 0}px)`;
     const p = axis === 'x' ? ev.clientX : ev.clientY,
       fwd = p > centers[i0];
     let t = 0;
-    for (const [c] of others) if (fwd ? c <= p : c < p) t++; // jusqu'au centre d'un voisin : on échange avec lui
+    if (axis === 'xy') {
+      let best = Infinity;
+      slots.forEach((c, j) => {
+        const d = c ? Math.hypot(c[0] - ev.clientX, c[1] - ev.clientY) : Infinity;
+        if (d < best) [best, t] = [d, j];
+      });
+    } else for (const [c] of others) if (fwd ? c <= p : c < p) t++; // jusqu'au centre d'un voisin : on échange avec lui
     if (t === cur) return;
     cur = t;
     const a = arr0.slice(),

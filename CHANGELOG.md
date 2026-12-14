@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.24.0 — 2026-12-14
+- Sunburst : valeurs sous les noms, et noms des petites parts à l’extérieur reliés par un trait
+- Barres horizontales : titres d’axes ; barres empilées : grille, valeurs d’axe et ligne de référence (hors 100 %)
+- Points des courbes, du nuage et de l’enquête : forme (rond, carré, losange, triangle) et contour ; écart réglable dans la frise et les pictogrammes simples ; liste à icônes sur 2 ou 3 colonnes
+
 ## 1.23.0 — 2026-12-14
 - Placement : le sunburst et les bulles se déplacent à gauche ou à droite quand ils sont moins larges que la dataviz (réglage ou poignée du centre) ; les pictogrammes simples horizontaux aussi
 - « Plus grand en premier » range les lignes des barres, barres empilées, pictogrammes et gaufre ; sunburst, treemap et bulles peuvent garder l’ordre des données

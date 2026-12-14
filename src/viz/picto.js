@@ -276,6 +276,9 @@ export function iconImportPanel(o, ctx) {
 
 /** écart entre pictogrammes en px ; « Normal » = 3, l'écart d'avant (les barres gardent 9 px entre deux lignes) */
 const ICON_GAP = { tight: 1, normal: 3, wide: 6 };
+/** Pictogrammes simples : écart entre pictogrammes (12 px entre colonnes, 9 px entre lignes d'origine), multiplié */
+const SINGLE_GAP_K = { tight: 0.35, normal: 1, wide: 2.2 };
+const gapKey = (o) => (SINGLE_GAP_K[o.iconGap] ? o.iconGap : 'normal');
 
 const VARIANTS = {
   rows: { label: 'Pictogrammes · barres', icon: 'layout-list' },
@@ -333,18 +336,18 @@ function make(variant) {
       { k: 'decimals', g: 'labels', t: 'number', label: 'Décimales des valeurs', min: 0, max: 4 },
       { k: 'prefix', g: 'labels', t: 'text', label: 'Unité avant la valeur (€, $…)' },
       { k: 'suffix', g: 'labels', t: 'text', label: 'Unité après la valeur (%, M€…)' },
+      /* même clé pour les pictogrammes simples : écart entre les pictogrammes de chaque ligne (horizontal) ou colonne (vertical) */
+      {
+        k: 'iconGap',
+        g: 'dims',
+        t: 'select',
+        label: 'Espace entre les pictogrammes',
+        options: { tight: 'Serré', normal: 'Normal', wide: 'Large' },
+        def: 'normal',
+      },
     ].concat(
       multi
-        ? [
-            {
-              k: 'iconGap',
-              g: 'dims',
-              t: 'select',
-              label: 'Espace entre les pictogrammes',
-              options: { tight: 'Serré', normal: 'Normal', wide: 'Large' },
-              def: 'normal',
-            },
-          ]
+        ? []
         : [
             {
               k: 'ratio',
@@ -495,7 +498,7 @@ function make(variant) {
           labH = noLab ? 0 : capPx * 2.2;
         const H = heightOf(o, W, env, null, '3:2'),
           box = Math.max(24, H - top - labH - 6),
-          sz = Math.min(box, cw - 12),
+          sz = Math.max(8, Math.min(box, cw - 12 * SINGLE_GAP_K[gapKey(o)])),
           svg = mk(H);
         rows.forEach((r, i) => {
           const cx = cw * (i + 0.5),
@@ -513,7 +516,8 @@ function make(variant) {
           : Math.min(W * 0.32, Math.max(0, ...rows.map((r) => mw(r.label, T.caption.weight, SANS, capPx))) + VIZ.iconGap),
         valW = o.showValues ? mw(val(1000), 700, '"Source Serif 4", serif', numPx) + 6 : 0;
       const H = heightOf(o, W, env, null, '3:2'),
-        rh = Math.max(24, (H - (rows.length - 1) * 9) / rows.length),
+        RG = 9 * SINGLE_GAP_K[gapKey(o)], // écart entre les lignes
+        rh = Math.max(24, (H - (rows.length - 1) * RG) / rows.length),
         sz = Math.min(rh, 96),
         svg = mk(H),
         room = Math.max(0, W - (labW + sz + valW)) / 2, // course de part et d'autre du centre du bloc
@@ -521,11 +525,11 @@ function make(variant) {
         blk = s('g', dx > 0.01 ? { transform: `translate(${round3(dx)} 0)` } : {});
       svg.append(blk);
       rows.forEach((r, i) => {
-        const y = i * (rh + 9) + (rh - sz) / 2;
-        blk.append(label(i, 0, i * (rh + 9) + rh / 2, labW - VIZ.iconGap));
+        const y = i * (rh + RG) + (rh - sz) / 2;
+        blk.append(label(i, 0, i * (rh + RG) + rh / 2, labW - VIZ.iconGap));
         blk.append(partial(o, o.icon, labW, y, sz, sz, r.color, r.value / per, 'h', env, cp(r)));
-        if (o.showValues) blk.append(valTxt(labW + sz + 6, i * (rh + 9) + rh / 2 + 0.33 * numPx, r));
-        svg.append(reorderHit(env, 'rows', i, 'y', 0, i * (rh + 9) - 4, W, rh + 8));
+        if (o.showValues) blk.append(valTxt(labW + sz + 6, i * (rh + RG) + rh / 2 + 0.33 * numPx, r));
+        svg.append(reorderHit(env, 'rows', i, 'y', 0, i * (rh + RG) - RG / 2, W, rh + RG));
       });
       return { node: svg };
     },

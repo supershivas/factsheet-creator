@@ -7,6 +7,7 @@ import { itemTexts, styleOf, tagText, applyText } from './labelstyle.js';
 
 /** Valeurs d'origine : trait 0,5 pt, repères de 5 px de rayon */
 const LOOK = { lineWidth: 'thin', markSize: 'medium' };
+const GAP_K = { none: 0, tight: 0.5, normal: 1, loose: 2 }; // écart entre les événements (`rowGap`, même clé que la liste à icônes)
 const WIDTH_K = { thin: 1, medium: 2, thick: 3, xthick: 5 }; // mêmes crans que les courbes, en multiples de 0,5 pt
 const MARK_R = { small: 3.5, medium: 5, large: 7 };
 
@@ -61,6 +62,14 @@ export default {
       label: 'Taille des repères',
       options: { small: 'Petit', medium: 'Moyen', large: 'Grand' },
       def: LOOK.markSize,
+    },
+    {
+      k: 'rowGap',
+      g: 'dims',
+      t: 'select',
+      label: 'Espace entre les événements',
+      options: { none: 'Aucun', tight: 'Réduit', normal: 'Normal', loose: 'Large' },
+      def: 'normal',
     },
   ],
   data: {
@@ -156,6 +165,7 @@ export default {
       line(svg, xm, ym, xb, yb, '3 3');
     };
 
+    const gapK = GAP_K[o.rowGap] ?? 1; // écart entre les événements (12 px en vertical, 10 px entre textes en horizontal)
     if (!horizontal) {
       const alt = o.alternate && W >= 240,
         lineX = alt ? W / 2 : R + 1,
@@ -170,7 +180,7 @@ export default {
           h = b.h,
           k = left ? 'l' : 'r';
         const y = Math.max(end[k], prevY + lh * 1.6);
-        end[k] = y + h + 12;
+        end[k] = y + h + 12 * gapK;
         prevY = y;
         laid.push({ it, b, left, y, h });
       });
@@ -207,7 +217,7 @@ export default {
     const xs = items.map((_, i) => (none ? R + 1 + (i * (W - 2 * R - 2)) / (n - 1) : (W / n) * (i + 0.5))); // sans extrémités : le 1er cercle est au début de la ligne
     const pitch = none ? (W - 2 * R - 2) / (n - 1) : W / n,
       alt = o.alternate && n > 1,
-      tw = Math.max(36, (alt ? 2 * pitch : pitch) - 10); // en alternance, deux colonnes voisines d'un même côté sont à 2 pas
+      tw = Math.max(36, (alt ? 2 * pitch : pitch) - 10 * gapK); // en alternance, deux colonnes voisines d'un même côté sont à 2 pas
     const anchorAt = (i) => (none && i === 0 ? 'start' : none && i === n - 1 ? 'end' : 'middle'),
       tx = (i, a) => (a === 'start' ? 0 : a === 'end' ? W : xs[i]);
     /* un texte centré sur sa colonne ne doit jamais sortir de la dataviz : largeur limitée par la distance au bord le plus proche */

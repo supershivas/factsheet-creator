@@ -2,7 +2,7 @@
    sur le côté (à gauche ou à droite du graphique, entrées empilées) ; ou libre, posée sur le graphique à l'endroit où on l'a glissée.
    Tout part du groupe `g.lg` que le type pose en bas de son SVG (drawLegend, drawLegendWrap, barre de classes) : `data-y` = sa hauteur,
    `data-reserve` = la place réservée sous le graphique, `data-h` / `data-w` = sa taille ; chaque entrée est un `g.lg-it` (`data-x`, `data-w`,
-   `data-ly` = décalage de sa ligne). Aucun type ne connaît ces positions : le placement se fait après coup, ici (appelé par viz/index.js).
+   `data-ly` = décalage de sa ligne) ; `data-dy` = décalage déjà posé par le type (la légende est dessinée à `data-y`, puis descendue). Aucun type ne connaît ces positions : le placement se fait après coup, ici (appelé par viz/index.js).
    Le glisser-déposer de la légende dans l'aperçu de l'éditeur, avec ses aimants : vizeditor/legenddrag.js. */
 import { VIZ } from '../tokens.js';
 import { s, round3 } from './svg.js';
@@ -101,7 +101,8 @@ function placeRow(node, o, W, env) {
   grip(lg, env, -dx, +lg.dataset.y, W, num(lg, 'data-h')); // toute la bande de la légende
   lg.setAttribute('data-place', o.legendPos === 'top' ? 'top' : 'bottom');
   if (o.legendPos !== 'top') {
-    if (dx) lg.setAttribute('transform', `translate(${dx} 0)`);
+    const dy = +lg.dataset.dy || 0; // légende déjà descendue par le type (titres d'axes des barres horizontales)
+    if (dx || dy) lg.setAttribute('transform', `translate(${dx} ${dy})`);
     return node;
   }
   const y = +lg.dataset.y,
@@ -177,7 +178,8 @@ function placeAside(t, o, W, env) {
   svg.setAttribute('width', W);
   svg.setAttribute('height', H);
   svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
-  return { ...r, node: svg, off: { x: bx, y: 0 } };
+  const o0 = r.off || { x: 0, y: 0 }; // décalage propre au type (valeurs d'un axe à gauche)
+  return { ...r, node: svg, off: { x: bx + o0.x, y: o0.y } };
 }
 
 /** Rendu d'un type avec sa légende à la place choisie (`legendPos`, `legendAlign`, `legendVAlign`, `legendAt`) */
