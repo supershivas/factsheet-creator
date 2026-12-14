@@ -22,6 +22,7 @@ import {
 import { t } from '../i18n.js';
 import { nodeLabel } from './labelstyle.js';
 import { LEGEND_SIDES, legendPlaceFields } from './legendplace.js';
+import { HIER_ORDER_FIELD } from './placement.js';
 
 export default {
   label: 'Treemap',
@@ -41,6 +42,7 @@ export default {
   }),
   heights: ['ratio', 'fixed', 'fill'],
   fields: [
+    HIER_ORDER_FIELD,
     {
       k: 'ratio',
       t: 'select',
@@ -96,11 +98,11 @@ export default {
   dataHint: 'Une ligne par feuille ; laissez vides les niveaux inutiles. La couleur du niveau 1 s’applique à toute sa branche.',
   render(o, W, env) {
     const T = typeIn(env); // styles du document (menu Texte)
-    const { root, tops } = buildHier(o.rows),
+    const { root, tops } = buildHier(o.rows, o.hierOrder),
       capPx = pxOf(T.caption.size),
       LS = (n) => nodeLabel(o, hierKey(n), capPx, 400, env), // style d'un nœud (posé dans l'aperçu : tous, puis ce nœud)
       numPx = pxOf(T.captionNum.size),
-      LG = o.legend ? layoutLegend(topLegend(o, buildHier(o.rows).tops, env), W, T) : null,
+      LG = o.legend ? layoutLegend(topLegend(o, buildHier(o.rows, o.hierOrder).tops, env), W, T) : null,
       legH = LG ? VIZ.legendGap + LG.h : 0;
     const H = heightOf(o, W, env, null, '3:2');
     const svg = s('svg', { width: W, height: H, viewBox: `0 0 ${W} ${H}`, style: { display: 'block', overflow: 'visible' } });

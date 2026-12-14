@@ -54,6 +54,7 @@ import { iconNode, iconImportPanel } from './picto.js';
 import { axesFields, refFields } from './axes.js';
 import { t } from '../i18n.js';
 import { LEGEND_SIDES, legendPlaceFields } from './legendplace.js';
+import { biggestFirst, rowValue } from './placement.js';
 
 /** Aspect d'origine de la carte « Axes et grille » (barres horizontales d'avant la carte : ligne de base à gauche, sans grille) */
 const ORIGIN = { grid: false, gridStyle: 'solid', gridTone: 'light', axisValues: false, baseline: true };
@@ -104,6 +105,7 @@ export default {
       { label: t('Quatrième critère'), v: [23] },
     ],
   }),
+  actions: [biggestFirst(rowValue)], // trie les lignes (placement.js)
   heights: ['auto', 'fixed', 'fill'],
   /** textes saisis montrés dans la carte Textes (champ simple ou texte riche), en plus du tableau de données */
   textItems: (o) => (o.rows || []).map((r, i) => ({ obj: r, k: 'label', label: `${t('Libellé')} ${i + 1}` })),

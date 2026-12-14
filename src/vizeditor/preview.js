@@ -186,8 +186,11 @@ export function makePreview(E) {
   };
   /** clic dans l'aperçu : un libellé ouvre sa barre de mise en forme, sinon le choix de couleur de l'élément */
   const pickAt = (ev) => {
-    const n = document.elementsFromPoint(ev.clientX, ev.clientY).find((x) => x.closest && x.closest('[data-text]'));
-    const tn = n && n.closest('[data-text]');
+    const at = document.elementsFromPoint(ev.clientX, ev.clientY),
+      n = at.find((x) => x.closest && x.closest('[data-text]'));
+    /* étiquette déplaçable (labGrip, viz/placement.js) : son fond saisissable mène à son texte */
+    const grip = !n && at.map((x) => x.closest && x.closest('[data-hit^="lab:"]')).find(Boolean);
+    const tn = n ? n.closest('[data-text]') : grip && grip.querySelector('[data-text]');
     if (tn && holder.contains(tn)) {
       if (selEls.size) {
         selEls.clear();

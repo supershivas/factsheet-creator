@@ -513,6 +513,22 @@ const EN = {
   Position: 'Position',
   'En dessous': 'Below',
   'Position de la légende': 'Legend position',
+  'Position horizontale du sunburst (−100 = à gauche, 0 = centré, 100 = à droite ; se règle aussi en tirant la poignée du centre)':
+    'Horizontal position of the sunburst (−100 = left, 0 = centred, 100 = right; also set by pulling the centre handle)',
+  'Position horizontale des bulles (−100 = à gauche, 0 = centrées, 100 = à droite ; se règle aussi en tirant la poignée du centre)':
+    'Horizontal position of the bubbles (−100 = left, 0 = centred, 100 = right; also set by pulling the centre handle)',
+  'Position horizontale des pictogrammes (−100 = à gauche, 0 = centrés, 100 = à droite)':
+    'Horizontal position of the pictograms (−100 = left, 0 = centred, 100 = right)',
+  'Ordre des parts': 'Order of the parts',
+  'Par valeur (plus grande d’abord)': 'By value (largest first)',
+  'Ordre des données': 'Data order',
+  'Range les lignes de la plus grande à la plus petite valeur (total des colonnes de données)':
+    'Sorts the rows from largest to smallest value (total of the data columns)',
+  'Remet les étiquettes déplacées à leur place d’origine': 'Puts moved labels back in their original place',
+  'Tirer la poignée du centre pour déplacer les bulles · cliquer une bulle ou un nom pour le régler':
+    'Pull the centre handle to move the bubbles · click a bubble or a name to set it',
+  'Glisser le nom d’un point pour le déplacer (un trait le relie à son point) · cliquer un point ou un nom pour le régler':
+    'Drag a point’s name to move it (a line links it to its point) · click a point or a name to set it',
   'À gauche du graphique': 'Left of the chart',
   'À droite du graphique': 'Right of the chart',
   'Libre (glissée dans l’aperçu)': 'Free (dragged in the preview)',
@@ -1239,8 +1255,8 @@ const EN = {
   'Icône ·': 'Icon ·',
   'Une ligne par catégorie : les cases se remplissent dans cet ordre, dans le sens choisi (carte Structure) ; une catégorie blanche reste une case vide. Le repère se choisit par catégorie.':
     'One row per category: cells fill in this order, in the chosen direction (Structure card); a white category stays an empty cell. The mark is chosen per category.',
-  'Glisser le sunburst pour le tourner · cliquer un arc ou un nom pour le régler':
-    'Drag the sunburst to rotate it · click an arc or a name to adjust it',
+  'Glisser le sunburst pour le tourner · tirer la poignée du centre pour le déplacer · cliquer un arc ou un nom pour le régler':
+    'Drag the sunburst to rotate it · pull the centre handle to move it · click an arc or a name to set it',
   'Angle de départ (° — 0 = en haut ; se règle aussi en tournant le sunburst à la souris)':
     'Start angle (° — 0 = top; also set by rotating the sunburst with the mouse)',
   'Sens de remplissage': 'Fill direction',

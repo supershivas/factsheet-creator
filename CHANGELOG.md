@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.23.0 — 2026-12-14
+- Placement : le sunburst et les bulles se déplacent à gauche ou à droite quand ils sont moins larges que la dataviz (réglage ou poignée du centre) ; les pictogrammes simples horizontaux aussi
+- « Plus grand en premier » range les lignes des barres, barres empilées, pictogrammes et gaufre ; sunburst, treemap et bulles peuvent garder l’ordre des données
+- Nuage de points et noms au bout des courbes : une étiquette se tire à la souris et reste reliée à son point par un trait (« Positions auto » les remet en place)
+
 ## 1.22.0 — 2026-12-14
 - La légende des dataviz se glisse dans l’aperçu : près d’un bord elle se range en haut, en bas, à gauche ou à droite du graphique ; ailleurs elle se pose sur le graphique, calée sur une grille (aimants désactivables, ou Alt maintenue)
 - Nouveaux réglages de la légende : alignement à gauche, au centre ou à droite, légende sur le côté (en haut, au milieu ou en bas), position libre

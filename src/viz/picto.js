@@ -24,6 +24,7 @@ import { iconSelect } from '../iconselect.js';
 import { t } from '../i18n.js';
 import { labelNode, itemTexts } from './labelstyle.js';
 import { alertBox } from '../dialogs.js';
+import { shapeXField, shiftOf, biggestFirst, rowValue } from './placement.js';
 
 /* ---------- pictogrammes pleins ---------- */
 export const PICTOS = {
@@ -351,8 +352,13 @@ function make(variant) {
               label: 'Format du graphique',
               options: { '2:1': '2:1 (large)', '16:9': '16:9', '3:2': '3:2', '1:1': '1:1 (carré)' },
             },
+            /* simple horizontal : libellés, pictogrammes et valeurs forment un bloc plus étroit que la dataviz, placé à gauche d'origine */
+            ...(variant === 'single_h'
+              ? [shapeXField('Position horizontale des pictogrammes (−100 = à gauche, 0 = centrés, 100 = à droite)', -100)]
+              : []),
           ],
     ),
+    actions: [biggestFirst(rowValue)],
     shared: { k: 'rows', label: 'label', value: 'value', color: 'color' }, // données reprises au changement de type (switchKind)
     data: {
       k: 'rows',
@@ -509,12 +515,16 @@ function make(variant) {
       const H = heightOf(o, W, env, null, '3:2'),
         rh = Math.max(24, (H - (rows.length - 1) * 9) / rows.length),
         sz = Math.min(rh, 96),
-        svg = mk(H);
+        svg = mk(H),
+        room = Math.max(0, W - (labW + sz + valW)) / 2, // course de part et d'autre du centre du bloc
+        dx = room + shiftOf(o, room, -100),
+        blk = s('g', dx > 0.01 ? { transform: `translate(${round3(dx)} 0)` } : {});
+      svg.append(blk);
       rows.forEach((r, i) => {
         const y = i * (rh + 9) + (rh - sz) / 2;
-        svg.append(label(i, 0, i * (rh + 9) + rh / 2, labW - VIZ.iconGap));
-        svg.append(partial(o, o.icon, labW, y, sz, sz, r.color, r.value / per, 'h', env, cp(r)));
-        if (o.showValues) svg.append(valTxt(labW + sz + 6, i * (rh + 9) + rh / 2 + 0.33 * numPx, r));
+        blk.append(label(i, 0, i * (rh + 9) + rh / 2, labW - VIZ.iconGap));
+        blk.append(partial(o, o.icon, labW, y, sz, sz, r.color, r.value / per, 'h', env, cp(r)));
+        if (o.showValues) blk.append(valTxt(labW + sz + 6, i * (rh + 9) + rh / 2 + 0.33 * numPx, r));
         svg.append(reorderHit(env, 'rows', i, 'y', 0, i * (rh + 9) - 4, W, rh + 8));
       });
       return { node: svg };

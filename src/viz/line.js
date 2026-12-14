@@ -52,6 +52,7 @@ import {
   drawRotLabel,
 } from './labelstyle.js';
 import { LEGEND_SIDES, legendPlaceFields } from './legendplace.js';
+import { labOf, labLeader, labDrag, autoLabels, labGrip } from './placement.js';
 
 /** Valeurs d'origine des traits et des points (aspect d'avant les réglages : trait 0,5 pt, un point rond par valeur, segments droits) */
 const LOOK = { lineWidth: 'thin', points: 'all', pointSize: 'medium', curve: 'linear', area: false };
@@ -147,6 +148,11 @@ export default {
     ],
   }),
   heights: ['ratio', 'fixed', 'fill'],
+  /* noms au bout des courbes : les tirer les déplace (`series[j].lab`), reliés au dernier point par un trait */
+  edit: {
+    start: (hit, o, meta, api, pt0) => (hit.kind === 'lab' && o.legendPos === 'end' ? labDrag((o.series || [])[hit.i], api, pt0) : null),
+  },
+  actions: [autoLabels('series')],
   textItems: itemTexts(),
   fields: [
     {
@@ -461,6 +467,7 @@ export default {
         }),
       );
     });
+    const endNames = s('g');
     if (atEnd) {
       /* noms après le dernier point, écartés d'une ligne s'ils se chevauchent (de haut en bas, puis remontés s'ils sortent du graphique) */
       const gap = capPx * 1.15,
@@ -475,21 +482,20 @@ export default {
         const maxY = i === lab.length - 1 ? baseY - gap / 2 : lab[i + 1].y - gap;
         if (lab[i].y > maxY) lab[i].y = maxY;
       }
-      lab.forEach((l) =>
-        svg.append(
-          serName(
-            s(
-              'text',
-              { x, y: l.y + 0.33 * capPx, 'font-size': capPx, 'font-weight': 400 },
-              fitText(l.sr.name || '', 400, SANS, capPx, room, 0.7).text,
-            ),
-            env,
-            o,
-            l.sr,
-            l.j,
-          ),
-        ),
-      );
+      /* nom déplacé à la main (`series[j].lab`, placement.js) : relié au dernier point par un trait ; posé après les zones de
+         réordonnancement pour rester saisissable */
+      lab.forEach((l) => {
+        const L = labOf(l.sr),
+          moved = !!(L.dx || L.dy),
+          txt = fitText(l.sr.name || '', 400, SANS, capPx, room, 0.7).text,
+          lx = x + L.dx,
+          ly = l.y + L.dy,
+          P = { x: xOf(rows.length - 1), y: yOf(numVal(last, l.j)) },
+          ln = labLeader(P, R, { x: lx < P.x ? lx + mw(txt, 400, SANS, capPx) + 2 : lx - 2, y: ly }, moved),
+          node = serName(s('text', { x: lx, y: ly + 0.33 * capPx, 'font-size': capPx, 'font-weight': 400 }, txt), env, o, l.sr, l.j);
+        if (ln) endNames.append(ln);
+        endNames.append(labGrip(env, l.j, node, lx, ly, mw(txt, 400, SANS, capPx), capPx * 1.4));
+      });
     }
     if (legend)
       drawLegend(
@@ -502,6 +508,7 @@ export default {
         T,
       );
     rows.forEach((_, i) => svg.append(reorderHit(env, 'rows', i, 'x', px0 + slot * i, 0, slot, baseY + catH + catMore)));
+    svg.append(endNames);
     return { node: svg };
   },
 };

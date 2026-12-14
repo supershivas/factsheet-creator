@@ -55,6 +55,7 @@ import { styleOf, needsRich, styledLines, drawStyled, tagText, labelAngle, rotLa
 import { axesFields, axisTitleFields, refFields, labelAngleField } from './axes.js';
 import { t } from '../i18n.js';
 import { LEGEND_SIDES, legendPlaceFields } from './legendplace.js';
+import { biggestFirst, rowValue } from './placement.js';
 
 /** Aspect d'origine de la carte « Axes et grille » (barres d'avant la carte : ni grille, ni valeurs d'axe, ni ligne de base) */
 const ORIGIN = { grid: false, gridStyle: 'solid', gridTone: 'light', axisValues: false, baseline: false };
@@ -109,6 +110,7 @@ export default {
     refValue: 0,
     refText: '',
   }),
+  actions: [biggestFirst(rowValue)], // trie les lignes (placement.js)
   heights: ['ratio', 'fixed', 'fill'],
   /** textes saisis montrés dans la carte Textes (noms des catégories) */
   textItems: (o) => (o.rows || []).map((r, i) => ({ obj: r, k: 'label', label: `${t('Libellé')} ${i + 1}` })),

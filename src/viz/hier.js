@@ -28,8 +28,9 @@ export const hierRows = () =>
     ['Africa', 'Egypt', '', 112, ''],
   ].map(([l1, l2, l3, value, color]) => ({ l1, l2, l3, value, color }));
 
-/** { root (hierarchy sommée, sans nœud racine visible), tops: [{ name, color, value }] } */
-export function buildHier(rows) {
+/** { root (hierarchy sommée, sans nœud racine visible), tops: [{ name, color, value }] } ; `order` = `hierOrder` :
+    `value` (défaut) = parts de la plus grande à la plus petite, `data` = ordre des lignes (1re apparition de chaque nom) */
+export function buildHier(rows, order = 'value') {
   const top = { name: '', children: [] };
   for (const r of rows || []) {
     const path = [r.l1, r.l2, r.l3].map((x) => String(x || '').trim()).filter(Boolean),
@@ -47,9 +48,8 @@ export function buildHier(rows) {
     });
     node.value = (node.value || 0) + v;
   }
-  const root = hierarchy(top)
-    .sum((d) => d.value || 0)
-    .sort((a, b) => b.value - a.value);
+  const root = hierarchy(top).sum((d) => d.value || 0);
+  if (order !== 'data') root.sort((a, b) => b.value - a.value);
   const tops = (root.children || []).map((n, i) => {
     n.data.color = autoColor(n.data.color, i);
     return { name: n.data.name, color: n.data.color, value: n.value };

@@ -33,6 +33,7 @@ import { styleOf, styledLines, drawStyled, tagText } from './labelstyle.js';
 import { leaderFields, leaderGeom, leaderDrag, leaderEndNode, leaderHandleNode, clearLeader } from './leader.js';
 import { t } from '../i18n.js';
 import { LEGEND_SIDES, legendPlaceFields } from './legendplace.js';
+import { biggestFirst, rowValue } from './placement.js';
 
 const ORANGE = '#F28C28';
 const SERIF = '"Source Serif 4", serif';
@@ -185,6 +186,7 @@ const actions = [
     title: 'Efface les positions manuelles des libellés reportés et de leurs traits',
     run: clearManual,
   },
+  biggestFirst(rowValue), // barres rangées par total (placement.js)
 ];
 
 /* Interactions de l'éditeur : tirer un libellé reporté (`vlab:k`) le déplace ; tirer la poignée de son trait (`leader:k`) règle

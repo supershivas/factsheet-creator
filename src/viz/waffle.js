@@ -7,6 +7,7 @@ import { iconNode } from './picto.js';
 import { t } from '../i18n.js';
 import { itemTexts, styleOf } from './labelstyle.js';
 import { LEGEND_SIDES, legendPlaceFields } from './legendplace.js';
+import { biggestFirst, rowValue } from './placement.js';
 
 const MARKS = {
   none: 'Aucun',
@@ -34,6 +35,7 @@ export default {
     ],
   }),
   textItems: itemTexts(),
+  actions: [biggestFirst(rowValue)], // trie les lignes (placement.js)
   fields: [
     { k: 'cols', g: 'struct', t: 'number', label: 'Cases par ligne', min: 1, max: 40 },
     { k: 'gridRows', g: 'struct', t: 'number', label: 'Nombre de lignes', min: 1, max: 40 },

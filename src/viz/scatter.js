@@ -33,6 +33,7 @@ import { axesFields, axisTitleFields, refFieldsXY } from './axes.js';
 import { t } from '../i18n.js';
 import { labelNode, itemTexts, styleOf, nodeKey } from './labelstyle.js';
 import { LEGEND_SIDES, legendPlaceFields } from './legendplace.js';
+import { labOf, labLeader, labDrag, autoLabels, labGrip } from './placement.js';
 
 /** Aspect d'origine de la carte « Axes et grille » (nuage d'avant la carte : lignes horizontales en pointillé, valeurs et axes affichés) */
 const ORIGIN = { grid: 'h', gridStyle: 'dotted', gridTone: 'normal', axisValues: true, baseline: true };
@@ -82,6 +83,10 @@ export default {
     ].map(([label, group, x, y, size]) => ({ label, group, x, y, size })),
   }),
   heights: ['ratio', 'fixed', 'fill'],
+  /* tirer le nom d'un point le déplace (`lab`), relié à son point par un trait ; « Positions auto » les remet en place */
+  edit: { start: (hit, o, meta, api, pt0) => (hit.kind === 'lab' ? labDrag((o.rows || [])[hit.i], api, pt0) : null) },
+  editHint: 'Glisser le nom d’un point pour le déplacer (un trait le relie à son point) · cliquer un point ou un nom pour le régler',
+  actions: [autoLabels()],
   textItems: itemTexts('rows', 'label', 'Point'),
   fields: [
     {
@@ -292,35 +297,53 @@ export default {
             'stroke-width': SW,
           }),
         );
-        if (o.showLabels && p.label)
+        if (o.showLabels && p.label) {
+          /* étiquette déplacée à la main (`lab`, placement.js) : reliée à son point par un trait */
+          const item = o.rows[p.ri],
+            L = labOf(item),
+            moved = !!(L.dx || L.dy),
+            lx = cx + r + 3 + L.dx,
+            ly = cy + L.dy,
+            lw = Math.min(90, mw(p.label, 400, SANS, capPx)),
+            ln = labLeader({ x: cx, y: cy }, r, { x: lx < cx ? lx + lw + 2 : lx - 2, y: ly }, moved);
+          if (ln) labs.append(ln);
           labs.append(
-            labelNode({
+            labGrip(
               env,
-              o,
-              item: o.rows[p.ri],
-              path: `rows.${p.ri}`,
-              text: p.label,
-              x: cx + r + 3,
-              yMid: cy,
-              maxW: 90,
-              basePx: capPx,
-              weight: 400,
-              minK: 0.7,
-              plain: () => {
-                const ft = fitText(p.label, 400, SANS, capPx, 90, 0.7);
-                return s(
-                  'text',
-                  {
-                    x: cx + r + 3,
-                    y: cy + 0.33 * ft.size,
-                    'font-size': ft.size,
-                    style: { paintOrder: 'stroke', stroke: '#fff', strokeWidth: '3px', strokeLinejoin: 'round' },
-                  },
-                  ft.text,
-                );
-              },
-            }),
+              p.ri,
+              labelNode({
+                env,
+                o,
+                item,
+                path: `rows.${p.ri}`,
+                text: p.label,
+                x: lx,
+                yMid: ly,
+                maxW: 90,
+                basePx: capPx,
+                weight: 400,
+                minK: 0.7,
+                plain: () => {
+                  const ft = fitText(p.label, 400, SANS, capPx, 90, 0.7);
+                  return s(
+                    'text',
+                    {
+                      x: lx,
+                      y: ly + 0.33 * ft.size,
+                      'font-size': ft.size,
+                      style: { paintOrder: 'stroke', stroke: '#fff', strokeWidth: '3px', strokeLinejoin: 'round' },
+                    },
+                    ft.text,
+                  );
+                },
+              }),
+              lx,
+              ly,
+              lw,
+              capPx * 1.4,
+            ),
           );
+        }
       });
     svg.append(dots, labs);
     if (LG) drawLegendWrap(svg, LG, H - LG.h);

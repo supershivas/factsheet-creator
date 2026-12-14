@@ -24,6 +24,7 @@ const RING_GAP = { none: 0, thin: 2, wide: 5 };
 import { t } from '../i18n.js';
 import { nodeLabel } from './labelstyle.js';
 import { LEGEND_SIDES, legendPlaceFields } from './legendplace.js';
+import { shapeXField, shiftOf, moveGrip, moveDrag, HIER_ORDER_FIELD } from './placement.js';
 
 const pt = (r, a) => [r * Math.sin(a), -r * Math.cos(a)];
 function arc(a0, a1, r0, r1) {
@@ -41,10 +42,11 @@ export default {
   renameNode: renameHierNode, // nom d'un nœud réécrit dans l'aperçu
   icon: 'chart-arcs',
   family: 'hier',
-  editHint: 'Glisser le sunburst pour le tourner · cliquer un arc ou un nom pour le régler',
+  editHint: 'Glisser le sunburst pour le tourner · tirer la poignée du centre pour le déplacer · cliquer un arc ou un nom pour le régler',
   /* tourner à la souris : même geste que l'anneau (`startAngle`, en degrés, 0 = haut, sens horaire) */
   edit: {
     start(hit, o, meta, api, pt0) {
+      if (hit.kind === 'move') return moveDrag(o, meta, api, pt0); // poignée du centre : position horizontale (`ringX`)
       if (hit.kind !== 'ring' || !meta) return null;
       const ang = (pt) => (Math.atan2(pt.x - meta.cx, -(pt.y - meta.cy)) * 180) / Math.PI,
         a0 = ang(pt0),
@@ -92,6 +94,10 @@ export default {
       max: 359,
       def: 0,
     },
+    shapeXField(
+      'Position horizontale du sunburst (−100 = à gauche, 0 = centré, 100 = à droite ; se règle aussi en tirant la poignée du centre)',
+    ),
+    HIER_ORDER_FIELD,
     { k: 'hole', g: 'dims', t: 'number', label: 'Trou central (0 à 0,6 du rayon)', min: 0, max: 0.6, step: 0.02 },
     { k: 'showLabels', g: 'labels', t: 'bool', label: 'Afficher les noms sur les arcs' },
     { k: 'showTotal', g: 'labels', t: 'bool', label: 'Afficher le total au centre' },
@@ -137,10 +143,10 @@ export default {
   dataHint: 'Une ligne par feuille ; laissez vides les niveaux inutiles. La couleur du niveau 1 s’applique à toute sa branche.',
   render(o, W, env) {
     const T = typeIn(env); // styles du document (menu Texte)
-    const { root, tops } = buildHier(o.rows),
+    const { root, tops } = buildHier(o.rows, o.hierOrder),
       capPx = pxOf(T.caption.size),
       LS = (n) => nodeLabel(o, hierKey(n), capPx, 400, env), // style d'un nœud (posé dans l'aperçu : tous, puis ce nœud)
-      LG = o.legend ? layoutLegend(topLegend(o, buildHier(o.rows).tops, env), W, T) : null,
+      LG = o.legend ? layoutLegend(topLegend(o, buildHier(o.rows, o.hierOrder).tops, env), W, T) : null,
       legH = LG ? VIZ.legendGap + LG.h : 0;
     const H = heightOf(o, W, env, null, '1:1');
     const svg = s('svg', { width: W, height: H, viewBox: `0 0 ${W} ${H}`, style: { display: 'block', overflow: 'visible' } });
@@ -154,7 +160,9 @@ export default {
       ring = (R - hole) / depth;
     partition().size([Math.PI * 2, 1])(root);
     const turn = ((((+o.startAngle || 0) % 360) + 360) % 360) * (Math.PI / 180); // rotation de tout le sunburst (0 = 1er arc en haut)
-    const g = s('g', { transform: `translate(${W / 2},${R + 1})` }),
+    const span = W / 2 - R - 1, // course de part et d'autre du centre quand le sunburst est moins large que la dataviz
+      cx = W / 2 + shiftOf(o, span);
+    const g = s('g', { transform: `translate(${cx},${R + 1})` }),
       labels = s('g');
     for (const n of root.descendants()) {
       if (!n.depth) continue;
@@ -216,9 +224,11 @@ export default {
         ),
       );
     }
+    const grip = moveGrip(env, cx, R + 1, span);
+    if (grip) svg.append(grip);
     if (LG) drawLegendWrap(svg, LG, H - LG.h);
     /* centre pour le geste de rotation ; légende en haut : tout descend de sa réserve (legendTop, viz/index.js) */
     const down = LG && o.legendPos === 'top' ? LG.lines.length * (VIZ.legendH + 3) + VIZ.legendGap : 0;
-    return { node: svg, meta: { cx: W / 2, cy: R + 1 + down } };
+    return { node: svg, meta: { cx, cy: R + 1 + down, c0: W / 2, span } };
   },
 };
