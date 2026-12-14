@@ -32,6 +32,7 @@ import {
 import { styleOf, styledLines, drawStyled, tagText } from './labelstyle.js';
 import { leaderFields, leaderGeom, leaderDrag, leaderEndNode, leaderHandleNode, clearLeader } from './leader.js';
 import { t } from '../i18n.js';
+import { LEGEND_SIDES, legendPlaceFields } from './legendplace.js';
 
 const ORANGE = '#F28C28';
 const SERIF = '"Source Serif 4", serif';
@@ -102,6 +103,16 @@ function stackFields(dir) {
         : { under: 'Dans chaque segment', legend: 'En légende', none: 'Masqués' },
       def: 'under',
     },
+    {
+      k: 'legendPos',
+      g: 'labels',
+      when: (o) => o.names === 'legend',
+      why: 'Choisissez « En légende » pour les noms des colonnes de données.',
+      t: 'select',
+      label: 'Position de la légende',
+      options: { bottom: 'En bas', top: 'En haut', ...LEGEND_SIDES },
+    },
+    ...legendPlaceFields((o) => o.names === 'legend'),
     { k: 'showValues', g: 'labels', t: 'bool', label: 'Afficher les valeurs' },
     ...(h
       ? [

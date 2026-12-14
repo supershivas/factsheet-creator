@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.22.0 — 2026-12-14
+- La légende des dataviz se glisse dans l’aperçu : près d’un bord elle se range en haut, en bas, à gauche ou à droite du graphique ; ailleurs elle se pose sur le graphique, calée sur une grille (aimants désactivables, ou Alt maintenue)
+- Nouveaux réglages de la légende : alignement à gauche, au centre ou à droite, légende sur le côté (en haut, au milieu ou en bas), position libre
+- Anneau en mode légende et barres empilées : légende au-dessus ou au-dessous
+
 ## 1.21.0 — 2026-12-14
 - Le sunburst se tourne : angle de départ dans la carte Structure, ou en le faisant tourner à la souris dans l’aperçu
 - Gaufre : sens de remplissage (par ligne ou par colonne, depuis le haut ou le bas) ; enquête : réponses en anneaux, en secteurs ou en bandes ; Sankey : flux de haut en bas

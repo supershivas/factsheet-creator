@@ -192,12 +192,12 @@ test.describe('dépendances entre champs', () => {
     const opacity = await pos.evaluate((n) => getComputedStyle(n).opacity);
     expect(opacity).toBe('0.55');
     // reste focalisable en lecture, mais ne change plus
-    const on = pos.locator('.seg button.on');
-    await expect(on).toHaveText('Bottom');
+    const on = pos.locator('select'); // liste : six positions depuis le lot 3 (legendplace.js)
+    await expect(on).toHaveValue('bottom');
     await on.focus();
     expect(await on.evaluate((n) => n === document.activeElement)).toBe(true);
-    await page.keyboard.press('ArrowRight');
-    await expect(on).toHaveText('Bottom');
+    await page.keyboard.press('ArrowDown');
+    await expect(on).toHaveValue('bottom');
     await sw.focus();
     await page.keyboard.press('Space');
     await expect(pos).not.toHaveAttribute('aria-disabled', 'true');
@@ -694,10 +694,10 @@ test.describe('courbes : traits et points', () => {
     await page.locator('.ve-form .pp-switchrow', { hasText: 'Area under the curve' }).locator('button[role=switch]').click();
     await expect(page.locator('#ve-stage svg path[fill-opacity="0.15"]')).toHaveCount(await lines(page).count());
     // légende en bout de courbe : noms après le dernier point, plus de légende séparée
-    await pick(page, 'Legend position', 'At line end');
+    await field(page, 'Legend position').locator('select').selectOption('end');
     await expect(page.locator('#ve-stage svg g.lg')).toHaveCount(0);
     // tirets sur la première série (onglet Données) ; la légende reprend le trait
-    await pick(page, 'Legend position', 'Bottom');
+    await field(page, 'Legend position').locator('select').selectOption('bottom');
     await page.locator('.ve-form .pp-q').fill('');
     await page.locator('.ve-tab[data-tab=data]').click();
     await page.locator('button[aria-label="Dashed line"]').first().click();

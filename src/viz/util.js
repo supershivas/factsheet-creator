@@ -165,10 +165,13 @@ export function drawLegend(svg, series, y, W = Infinity, line = null, scale = nu
   const g = s('g', { class: 'lg', 'data-y': y, 'data-reserve': VIZ.legendH + VIZ.legendGap }); // groupe repéré : « légende en haut » le déplace (viz/index.js)
   let x = 0;
   series.forEach((sr, i) => {
+    const x0 = x,
+      it = s('g', { class: 'lg-it' }); // une entrée : la légende placée sur le côté ou librement les empile (viz/legendplace.js)
+    g.append(it);
     if (line) {
       const cy = y + VIZ.legendH / 2,
         dash = line.dashOf(sr);
-      g.append(
+      it.append(
         s('line', {
           x1: x,
           y1: cy,
@@ -189,7 +192,7 @@ export function drawLegend(svg, series, y, W = Infinity, line = null, scale = nu
         }),
       );
     } else
-      g.append(
+      it.append(
         s('rect', {
           'data-color': sr.cpath || null,
           x: x + SW / 2,
@@ -208,7 +211,7 @@ export function drawLegend(svg, series, y, W = Infinity, line = null, scale = nu
       wt = st.bold ? 700 : st.bold === false ? 400 : T.caption.weight;
     const lx = x + fixed,
       t = need(base) > W ? ellipsize(names[i], wt, SANS, px, room) : names[i];
-    g.append(
+    it.append(
       s(
         'text',
         {
@@ -225,9 +228,22 @@ export function drawLegend(svg, series, y, W = Infinity, line = null, scale = nu
         t,
       ),
     );
-    x = lx + mw(t, wt, SANS, px) + gap;
+    const tw = mw(t, wt, SANS, px);
+    itemAt(it, x0, lx + tw - x0, 0);
+    x = lx + tw + gap;
   });
+  lgBox(g, VIZ.legendH);
   svg.append(g);
+}
+/* repères d'une entrée de légende (position, largeur, décalage de sa ligne) et de la légende entière : lus par viz/legendplace.js */
+function itemAt(it, x, w, ly) {
+  it.setAttribute('data-x', round3(x));
+  it.setAttribute('data-w', round3(w));
+  it.setAttribute('data-ly', ly);
+}
+function lgBox(g, h, w = null) {
+  g.setAttribute('data-h', round3(h));
+  if (w != null) g.setAttribute('data-w', round3(w));
 }
 
 /* ---------- Légende en « barre de classes » (heatmap) ----------
@@ -311,11 +327,14 @@ function drawClassBar(svg, y, W, scale, T = TYPE) {
     g.append(scale.tagLab ? scale.tagLab(node) : node); // `tagLab` / `tagNote` : textes cliquables dans l'éditeur (heatmap)
   });
   const ny = y + L.barH + 3 + L.lh + 4;
+  let wide = L.barW;
   L.note.forEach((line, k) => {
     const f = fitText(line, 400, SANS, L.px, W, 0.6);
+    wide = Math.max(wide, Math.min(W, mw(f.text, 400, SANS, f.size)));
     const node = s('text', { x: 0, y: ny + k * L.lh + L.px, 'font-size': f.size, 'font-weight': 400 }, f.text);
     g.append(scale.tagNote ? scale.tagNote(node) : node);
   });
+  lgBox(g, L.h, wide); // un bloc d'un seul tenant : jamais empilé
   svg.append(g);
 }
 
@@ -402,8 +421,11 @@ export function drawLegendWrap(svg, L, y) {
     line.forEach((e) => {
       const yy = y + i * (VIZ.legendH + 3),
         st = e.st || {},
-        px = e.px || L.capPx;
-      g.append(
+        px = e.px || L.capPx,
+        it = s('g', { class: 'lg-it' });
+      itemAt(it, e.x, e.w, i * (VIZ.legendH + 3));
+      g.append(it);
+      it.append(
         s('rect', {
           'data-color': e.cpath,
           x: e.x + SW / 2,
@@ -422,10 +444,10 @@ export function drawLegendWrap(svg, L, y) {
           rg.setAttribute('data-text', e.text);
           rg.style.cursor = 'text';
         }
-        g.append(rg);
+        it.append(rg);
         return;
       }
-      g.append(
+      it.append(
         s(
           'text',
           {
@@ -444,6 +466,7 @@ export function drawLegendWrap(svg, L, y) {
       );
     }),
   );
+  lgBox(g, L.h);
   svg.append(g);
 }
 

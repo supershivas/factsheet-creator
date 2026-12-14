@@ -243,6 +243,16 @@ export const DONUT_FIELDS = [
       none: 'Aucun (anneau seul)',
     },
   },
+  {
+    k: 'legendPos',
+    g: 'labels',
+    t: 'select',
+    label: 'Position de la légende',
+    options: { bottom: 'Sous l’anneau', top: 'Au-dessus de l’anneau' },
+    def: 'bottom',
+    when: (o) => (o.layout === 'legend' || !o.layout || o.layout === 'auto') && !o.compare,
+    why: 'Choisissez « Légende sous l’anneau » (ou Auto) pour placer la légende.',
+  },
   ...leaderFields((o) => o.layout !== 'legend' && o.layout !== 'none', 'Placez les libellés autour de l’anneau pour régler leurs traits.'),
   { k: 'linkExtra', g: 'bracket', t: 'number', label: 'Trait de liaison : longueur au-delà de la colonne (px)', min: 0, max: 120 },
   {

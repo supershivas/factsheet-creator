@@ -474,10 +474,12 @@ const DONUT = {
       svg.append(...ringNodes(cx, cy), ...valueNodes(cx, cy), centerNode(cx, cy), ...linkNodes(cx, cy), ...moveHandle(cx, cy));
       let y = cy + Dfull / 2 - SW + env.rc.gap.subsectionTitle * 2;
       const sw = VIZ.legendSwatch,
-        tx = sw + VIZ.iconGap;
+        tx = sw + VIZ.iconGap,
+        y0 = y,
+        lg = s('g', { class: 'lg' }); // légende repérée : « En haut » la fait passer au-dessus de l'anneau (viz/legendplace.js)
       for (const p of bare ? [] : arcs.filter((q) => hasLabel(q.g))) {
         const lines = labelLines(p.g, W - tx);
-        svg.append(
+        lg.append(
           s('rect', {
             x: SW / 2,
             y: y + ((lines.length ? lines[0].lh : LH) - sw) / 2 + SW / 2,
@@ -489,13 +491,19 @@ const DONUT = {
             'stroke-width': SW,
           }),
         );
-        svg.append(drawRich(lines, tx, y));
+        lg.append(drawRich(lines, tx, y));
         y += hOf(lines) + VIZ.blockGap;
       }
       const H = bare || !arcs.some((q) => hasLabel(q.g)) ? Math.ceil(Dfull) : Math.ceil(y - VIZ.blockGap);
+      let down = 0;
+      if (lg.childNodes.length) {
+        Object.assign(lg.dataset, { y: y0, h: H - y0, w: W, reserve: H - Dfull });
+        svg.append(lg);
+        if (o.legendPos === 'top') down = H - Dfull; // l'anneau descend sous la légende : ses gestes suivent
+      }
       svg.setAttribute('height', H);
       svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
-      return { node: svg, meta: { ...metaBase, cx, cy, H, span, around: false, items: [] } };
+      return { node: svg, meta: { ...metaBase, cx, cy: cy + down, H, span, around: false, items: [] } };
     }
 
     /* ----- Mode « autour de l'anneau » ----- */

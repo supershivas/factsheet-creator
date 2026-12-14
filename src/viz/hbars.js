@@ -53,6 +53,7 @@ import { styleOf, needsRich, styledLines, styledW, drawStyled, tagText } from '.
 import { iconNode, iconImportPanel } from './picto.js';
 import { axesFields, refFields } from './axes.js';
 import { t } from '../i18n.js';
+import { LEGEND_SIDES, legendPlaceFields } from './legendplace.js';
 
 /** Aspect d'origine de la carte « Axes et grille » (barres horizontales d'avant la carte : ligne de base à gauche, sans grille) */
 const ORIGIN = { grid: false, gridStyle: 'solid', gridTone: 'light', axisValues: false, baseline: true };
@@ -230,8 +231,9 @@ export default {
       why: 'Activez « Afficher la légende » pour choisir sa position.',
       t: 'select',
       label: 'Position de la légende (« Dans les barres » : noms des colonnes écrits dans chaque barre, sans légende séparée)',
-      options: { bottom: 'En bas', top: 'En haut', inside: 'Dans les barres' },
+      options: { bottom: 'En bas', top: 'En haut', inside: 'Dans les barres', ...LEGEND_SIDES },
     },
+    ...legendPlaceFields((o) => !!o.legend && o.legendPos !== 'inside' && !o.legendIn),
     { k: 'showValues', g: 'labels', t: 'bool', label: 'Afficher les valeurs' },
     {
       k: 'stackValues',

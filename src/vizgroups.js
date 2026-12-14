@@ -27,7 +27,7 @@ export const FIELD_ORDER = [
   'grid', 'gridStyle', 'gridTone', 'panelRules', 'segments', 'axisValues', 'baseline', 'baseWidth', 'labelAngle', 'xTitle', 'yTitle', 'showRowNames', 'showColNames', 'zero', 'zeroX', 'zeroY', 'scaleMax', 'gridCount',
   'refLine', 'refValue', 'refAvg', 'refLineX', 'refX', 'refAvgX', 'refTextX', 'refLineY', 'refY', 'refAvgY', 'refTextY',
   // Étiquettes
-  'legend', 'legendPos', 'legendNote', 'legendNoteText', 'showPercent', 'segValues', 'segDecimals', 'segPrefix', 'segSuffix', 'showValues', 'stackValues', 'showPct', 'showDelta', 'valuesIn', 'valuesOut', 'hideLabels', 'names', 'labelIn', 'showLabels', 'groupLabels', 'showDates', 'showTotal',
+  'legend', 'legendPos', 'legendAlign', 'legendVAlign', 'legendSnap', 'legendNote', 'legendNoteText', 'showPercent', 'segValues', 'segDecimals', 'segPrefix', 'segSuffix', 'showValues', 'stackValues', 'showPct', 'showDelta', 'valuesIn', 'valuesOut', 'hideLabels', 'names', 'labelIn', 'showLabels', 'groupLabels', 'showDates', 'showTotal',
   'cmpLegend', 'cmpTitle1', 'cmpTitle2', 'layout', 'leading', 'totalTpl', 'refText', 'pendingText', 'decimals', 'prefix', 'suffix', 'leaderShape', 'leaderAngle', 'leaderBend', 'leaderEnd',
   // (suite des Étiquettes) styles de paragraphe des libellés, place et passage à la ligne des noms et en-têtes.
   // La carte Textes ne porte que les textes : le style des libellés se règle dans l'aperçu (viz/labelstyle.js).
@@ -74,7 +74,7 @@ export const SUBS = {
   leaders: 'Traits de repère',
 };
 const SUB_OF = {
-  legend: 'legend', legendPos: 'legend', legendNote: 'legend', legendNoteText: 'legend', showPercent: 'legend',
+  legend: 'legend', legendPos: 'legend', legendAlign: 'legend', legendVAlign: 'legend', legendSnap: 'legend', legendNote: 'legend', legendNoteText: 'legend', showPercent: 'legend',
   showValues: 'values', valuesIn: 'values', segValues: 'values', segDecimals: 'values', segPrefix: 'values', segSuffix: 'values', showTotal: 'values', showPct: 'values', showDelta: 'values', valuesOut: 'values',
   showLabels: 'names', groupLabels: 'names', showDates: 'names', layout: 'names', leading: 'names', totalTpl: 'names', cmpLegend: 'legend', cmpTitle1: 'names', cmpTitle2: 'names', refText: 'names', pendingText: 'names', names: 'names',
   labelIn: 'inbars', decimals: 'numbers', prefix: 'numbers', suffix: 'numbers',

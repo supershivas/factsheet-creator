@@ -1274,6 +1274,45 @@ dialog.modal.dg-frame {
 .ve-stage.fit {
   overflow: hidden;
 }
+/* glisser la légende d'une dataviz (vizeditor/legenddrag.js) : grille virtuelle des aimants et bande visée */
+.ve-stage svg g.lg {
+  cursor: grab;
+}
+.ve-lgrid {
+  position: fixed;
+  z-index: 70;
+  pointer-events: none;
+  outline: 1px dashed var(--handle);
+}
+.ve-lgrid.free {
+  background:
+    linear-gradient(to right, var(--handle-mid) 1px, transparent 1px) 0 0 / calc(100% / 6) 100%,
+    linear-gradient(to bottom, var(--handle-mid) 1px, transparent 1px) 0 0 / 100% calc(100% / 6);
+}
+.ve-lgrid.free.nosnap {
+  background: none;
+}
+.ve-lgrid::before {
+  content: '';
+  position: absolute;
+  background: var(--handle-soft);
+  border: 1px dashed var(--handle);
+}
+.ve-lgrid.free::before {
+  display: none;
+}
+.ve-lgrid[data-zone='top']::before {
+  inset: 0 0 90% 0;
+}
+.ve-lgrid[data-zone='bottom']::before {
+  inset: 90% 0 0 0;
+}
+.ve-lgrid[data-zone='left']::before {
+  inset: 0 90% 0 0;
+}
+.ve-lgrid[data-zone='right']::before {
+  inset: 0 0 0 90%;
+}
 .viz-sheet {
   height: auto;
   width: auto;

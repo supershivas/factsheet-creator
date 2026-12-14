@@ -21,6 +21,7 @@ import heatmap from './heatmap.js';
 import { pictoTypes } from './picto.js';
 import { el, s, heightOf, fmt, inlineMk } from './util.js';
 import { renderFigure } from '../figure.js';
+import { placeLegend } from './legendplace.js';
 import { axesOrigin } from './axes.js';
 import { applyLookText, applyValStyle, applyOptStyle, applyTypeWeight, projectOpts } from '../look.js';
 
@@ -297,22 +298,6 @@ export function composeSide(sd, W, env, tk, core) {
 const composed = (viz, W, env, core) =>
   composeSide(viz.side, W, env, viz.side && viz.side.pos !== 'none' ? sideTokens(viz.opts || {}, env) : null, core);
 
-/** « Légende en haut » : la légende (groupe g.lg posé en bas par le type) passe en haut, le reste descend de sa hauteur ; la hauteur totale ne change pas */
-function legendTop(node, o) {
-  if (!node || !o || o.legendPos !== 'top' || !node.querySelector) return node;
-  const lg = [...node.children].find((c) => c.classList && c.classList.contains('lg'));
-  if (!lg) return node;
-  const y = +lg.dataset.y,
-    reserve = +lg.dataset.reserve || 0,
-    body = s('g', { transform: `translate(0 ${reserve})` });
-  [...node.childNodes].forEach((c) => {
-    if (c !== lg) body.append(c);
-  });
-  lg.setAttribute('transform', `translate(0 ${-y})`);
-  node.append(body, lg);
-  return node;
-}
-
 /** Rendu d'une dataviz dans une colonne de largeur `width` (px) */
 export function renderViz(viz, width, env) {
   const t = viz && VIZ_TYPES[viz.kind];
@@ -323,8 +308,7 @@ export function renderViz(viz, width, env) {
     const node = withHead(
       viz,
       composed(viz, width, e, (w) => {
-        const r = t.render(o, w, e);
-        r.node = legendTop(r.node, o);
+        const r = placeLegend(t, o, w, e); // légende en haut, alignée, sur le côté ou libre (legendplace.js)
         return { ...r, node: boxed(t, o, w, e, r.node) };
       }).node,
       e,
@@ -346,8 +330,7 @@ export function renderVizFull(viz, width, env) {
     const e = env || {},
       o = projectOpts(viz.opts || t.defaults(), viz.kind, e.rc && e.rc.look),
       r = composed(viz, width, e, (w) => {
-        const q = t.render(o, w, e);
-        q.node = legendTop(q.node, o);
+        const q = placeLegend(t, o, w, e);
         return { ...q, node: boxed(t, o, w, e, q.node) };
       });
     return {

@@ -51,6 +51,7 @@ import {
   rotHeight,
   drawRotLabel,
 } from './labelstyle.js';
+import { LEGEND_SIDES, legendPlaceFields } from './legendplace.js';
 
 /** Valeurs d'origine des traits et des points (aspect d'avant les réglages : trait 0,5 pt, un point rond par valeur, segments droits) */
 const LOOK = { lineWidth: 'thin', points: 'all', pointSize: 'medium', curve: 'linear', area: false };
@@ -203,8 +204,9 @@ export default {
       why: 'Activez « Afficher la légende » pour choisir sa position.',
       t: 'select',
       label: 'Position de la légende (« En bout de courbe » : nom de chaque colonne écrit après son dernier point, sans légende séparée)',
-      options: { bottom: 'En bas', top: 'En haut', end: 'En bout de courbe' },
+      options: { bottom: 'En bas', top: 'En haut', end: 'En bout de courbe', ...LEGEND_SIDES },
     },
+    ...legendPlaceFields((o) => !!o.legend && o.legendPos !== 'end'),
     { k: 'showValues', g: 'labels', t: 'bool', label: 'Afficher les valeurs' },
     {
       k: 'decimals',

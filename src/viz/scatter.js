@@ -32,6 +32,7 @@ import {
 import { axesFields, axisTitleFields, refFieldsXY } from './axes.js';
 import { t } from '../i18n.js';
 import { labelNode, itemTexts, styleOf, nodeKey } from './labelstyle.js';
+import { LEGEND_SIDES, legendPlaceFields } from './legendplace.js';
 
 /** Aspect d'origine de la carte « Axes et grille » (nuage d'avant la carte : lignes horizontales en pointillé, valeurs et axes affichés) */
 const ORIGIN = { grid: 'h', gridStyle: 'dotted', gridTone: 'normal', axisValues: true, baseline: true };
@@ -122,8 +123,9 @@ export default {
       why: 'Activez « Afficher la légende » pour choisir sa position.',
       t: 'select',
       label: 'Position de la légende',
-      options: { bottom: 'En bas', top: 'En haut' },
+      options: { bottom: 'En bas', top: 'En haut', ...LEGEND_SIDES },
     },
+    ...legendPlaceFields((o) => !!o.legend),
     { k: 'decimals', g: 'labels', t: 'number', label: 'Décimales des axes', min: 0, max: 4 },
     { k: 'prefix', g: 'labels', t: 'text', label: 'Unité avant la valeur (€, $…)' },
     { k: 'suffix', g: 'labels', t: 'text', label: 'Unité après la valeur (%, M€…)' },

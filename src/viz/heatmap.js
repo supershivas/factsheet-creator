@@ -30,6 +30,7 @@ import {
   tagOpt,
   tagVal,
 } from './util.js';
+import { LEGEND_SIDES, legendPlaceFields } from './legendplace.js';
 
 const NEUTRAL = 'grey'; // couleur neutre de la palette : cases de référence et écart nul
 /** Nombre de classes : 3 à 20. Impair = une classe neutre grise autour de zéro ; pair = autant de baisses que de hausses, zéro à la limite. */
@@ -491,11 +492,12 @@ export default {
       g: 'labels',
       t: 'select',
       label: 'Position de la légende',
-      options: { bottom: 'En bas', top: 'En haut' },
+      options: { bottom: 'En bas', top: 'En haut', free: LEGEND_SIDES.free },
       def: 'bottom',
       when: (o) => o.legend !== false,
       why: 'Activez « Afficher la légende » pour choisir sa position.',
     },
+    ...legendPlaceFields((o) => o.legend !== false),
     {
       k: 'legendNote',
       g: 'labels',

@@ -4,6 +4,7 @@ import { VIZ } from '../tokens.js';
 import { s, colorRef, pxOf, fmt, SANS, layoutLegend, drawLegendWrap, fitText, autoColor, round3, typeIn } from './util.js';
 import { t } from '../i18n.js';
 import { nodeLabel, styleOf } from './labelstyle.js';
+import { LEGEND_SIDES, legendPlaceFields } from './legendplace.js';
 
 const SQ3 = Math.sqrt(3);
 /** diamètre d'un point en part de la case du réseau hexagonal ; « Normaux » = 86 %, la taille d'avant */
@@ -91,8 +92,9 @@ export default {
       why: 'Activez « Afficher la légende » pour choisir sa position.',
       t: 'select',
       label: 'Position de la légende',
-      options: { bottom: 'En bas', top: 'En haut' },
+      options: { bottom: 'En bas', top: 'En haut', ...LEGEND_SIDES },
     },
+    ...legendPlaceFields((o) => !!o.legend),
     {
       k: 'showPercent',
       g: 'labels',

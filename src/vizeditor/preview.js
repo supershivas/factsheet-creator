@@ -6,6 +6,7 @@ import { paletteOf } from '../tokens.js';
 import { renderCtx } from '../renderctx.js';
 import { VIZ_TYPES, renderVizFull } from '../viz/index.js';
 import { startReorder } from '../vizreorder.js';
+import { startLegendDrag, canDragLegend } from './legenddrag.js';
 import { h } from '../render.js';
 import { t } from '../i18n.js';
 import { S, openColorPop, getPath, setPath, delPath } from './shared.js';
@@ -35,6 +36,7 @@ export function makePreview(E) {
     if (r && r.node) {
       holder.append(r.node);
       E.meta = r.meta || null;
+      E.off = r.off || null;
       E.svgW = width;
     }
     hiliteSel();
@@ -49,7 +51,12 @@ export function makePreview(E) {
           : vt && vt.edit
             ? 'Cliquer un segment ou un libellé pour le sélectionner · glisser l’anneau pour le tourner · glisser un libellé (verticalement, ou de l’autre côté) · glisser le point blanc pour déplacer l’ancrage du trait'
             : '';
-    hint.textContent = hintMsg && t(hintMsg);
+    /* légende déplaçable (legenddrag.js) : le dire à la suite */
+    const lgMsg =
+      holder.querySelector('svg g.lg') && canDragLegend(col.viz.kind, col.viz.opts)
+        ? t('Glisser la légende pour la déplacer (Alt : sans aimants)')
+        : '';
+    hint.textContent = [hintMsg && t(hintMsg), lgMsg].filter(Boolean).join(' · ');
     sheet.style.width = width + 48 + 'px';
     holder.style.width = width + 'px';
     stage.classList.toggle('fit', E.zoom === 'fit');
@@ -103,8 +110,9 @@ export function makePreview(E) {
     const svg = holder.querySelector('svg');
     if (!svg) return { x: 0, y: 0 };
     const r = svg.getBoundingClientRect(),
-      k = r.width / (+svg.getAttribute('width') || E.svgW) || 1;
-    return { x: (e.clientX - r.left) / k, y: (e.clientY - r.top) / k };
+      k = r.width / (+svg.getAttribute('width') || E.svgW) || 1,
+      off = E.off || { x: 0, y: 0 }; // graphique décalé par une légende posée à sa gauche (viz/legendplace.js)
+    return { x: (e.clientX - r.left) / k - off.x, y: (e.clientY - r.top) / k - off.y };
   };
   /* Clic sur un élément (barre, segment, point…) : choisir sa couleur. Un glissement (réordonner, tourner) n'ouvre rien. */
   let suppressClick = false,
@@ -203,6 +211,25 @@ export function makePreview(E) {
     suppressClick = false;
     dragMoved = false;
     down0 = { x: e.clientX, y: e.clientY };
+    /* glisser la légende (aimants, placement : legenddrag.js) ; sans glissement, le clic garde son effet */
+    const lgn = e.target.closest && e.target.closest('g.lg');
+    if (
+      lgn &&
+      e.button === 0 &&
+      holder.contains(lgn) &&
+      startLegendDrag(e, lgn, {
+        kind: col.viz.kind,
+        opts: col.viz.opts,
+        holder,
+        redraw: draw,
+        done: (ch) => {
+          suppressClick = true;
+          if (ch) E.fctx.restructure();
+          else draw();
+        },
+      })
+    )
+      return;
     /* réordonner à la souris (barres, lignes, frise, pictogrammes, liste) : voir vizreorder.js */
     const rn = e.target.closest && e.target.closest('[data-reorder]');
     if (

@@ -21,6 +21,7 @@ import {
 } from './hier.js';
 import { t } from '../i18n.js';
 import { nodeLabel } from './labelstyle.js';
+import { LEGEND_SIDES, legendPlaceFields } from './legendplace.js';
 
 export default {
   label: 'Treemap',
@@ -61,8 +62,9 @@ export default {
       why: 'Activez « Afficher la légende » pour choisir sa position.',
       t: 'select',
       label: 'Position de la légende',
-      options: { bottom: 'En bas', top: 'En haut' },
+      options: { bottom: 'En bas', top: 'En haut', ...LEGEND_SIDES },
     },
+    ...legendPlaceFields((o) => !!o.legend),
     {
       k: 'decimals',
       g: 'labels',

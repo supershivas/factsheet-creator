@@ -151,7 +151,7 @@ test('rendu dans l’éditeur et export PDF', async ({ page }) => {
   await page.locator('.cpop').evaluateAll((n) => n.forEach((x) => x.remove()));
   // légende en haut, sans note
   await page.locator('.ve-form .pp-q').fill(' ');
-  await page.locator('.ve-form .f', { hasText: 'Legend position' }).locator('button', { hasText: 'Top' }).click();
+  await page.locator('.ve-form .f', { hasText: 'Legend position' }).locator('select').selectOption('top');
   expect(await stage.locator('g.lg').getAttribute('transform')).toContain('translate(0 -');
   await page.locator('.ve-form .pp-switchrow', { hasText: 'Note under the legend' }).locator('button[role=switch]').click();
   await expect(stage.locator('g.lg text', { hasText: 'Full colour' })).toHaveCount(0);
