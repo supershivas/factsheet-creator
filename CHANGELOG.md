@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.24.1 — 2026-12-14
+- Anneau et sunburst : les libellés ne tremblent plus quand on tourne le graphique à la souris
+- Listes déroulantes à icônes : une seule colonne dès qu’un choix est long, plus aucun texte coupé
+
 ## 1.24.0 — 2026-12-14
 - Sunburst : valeurs sous les noms, et noms des petites parts à l’extérieur reliés par un trait
 - Barres horizontales : titres d’axes ; barres empilées : grille, valeurs d’axe et ligne de référence (hors 100 %)

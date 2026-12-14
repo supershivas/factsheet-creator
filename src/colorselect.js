@@ -21,6 +21,8 @@ const close = () => {
   o.btn.setAttribute('aria-expanded', 'false');
 };
 
+const ONE_COL_CHARS = 14; // au-delà, la liste passe sur une colonne (deux colonnes de 300 px coupaient « Plus grand segment à un angle donné »)
+
 /** options : { clé → libellé } ('' = automatique) ; lead(clé) → nœud d'aperçu ; text : afficher aussi le nom sur le bouton */
 export function richSelect({ value, options, onChange, text = false, lead, footer }) {
   let cur = value;
@@ -81,9 +83,12 @@ export function richSelect({ value, options, onChange, text = false, lead, foote
           },
         }),
       );
+    /* libellés courts (couleurs, valeurs) : deux colonnes ; dès qu'un libellé est long, une seule colonne, texte à la ligne, jamais coupé */
+    const one = Object.keys(options).some((k) => label(k).length > ONE_COL_CHARS);
+    pop.classList.toggle('one', one);
     (btn.closest('.ve, .props, .panel, .labo-opts, dialog') || document.body).append(pop); // dans un conteneur qui porte les variables de couleur du document
     const r = btn.getBoundingClientRect(),
-      w = Math.min(320, Math.max(300, r.width)),
+      w = one ? Math.min(360, Math.max(260, r.width)) : Math.min(320, Math.max(300, r.width)),
       hh = pop.offsetHeight;
     Object.assign(pop.style, {
       width: w + 'px',

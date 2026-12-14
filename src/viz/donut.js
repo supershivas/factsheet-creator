@@ -28,6 +28,7 @@ import { itemTexts } from './labelstyle.js';
 import { DONUT_FIELDS } from './donut/fields.js';
 import { clearManual, LEAD, RING_PCT, rad, SEG_GAP, ORANGE, norm, hasLabel, GAP_MIN, UP_MAX, resolveColumn } from './donut/shared.js';
 import { DONUT_EDIT } from './donut/edit.js';
+import { stickySide } from './sticky.js';
 import { renderCompare } from './donut/compare.js';
 import { labelSpecs } from './donut/labels.js';
 
@@ -528,7 +529,8 @@ const DONUT = {
       .filter((p) => hasLabel(p.g))
       .map((p) => {
         const mid = norm((p.a0 + p.a1) / 2);
-        let autoSide = mid < 180 ? 1 : -1;
+        let autoSide = stickySide(ui, `${o._half || 0}:${idxOf(p.g)}`, mid, mid < 180 ? 1 : -1);
+        const kept = autoSide !== (mid < 180 ? 1 : -1); // côté gardé pendant la rotation : le milieu frôle le haut ou le bas
         if (tooNarrow(autoSide) && !tooNarrow(-autoSide)) autoSide = -autoSide;
         const side = p.g.side === 'left' ? -1 : p.g.side === 'right' ? 1 : autoSide;
         /* libellé passé du côté opposé (anneau déplacé) : ancré sur le point du segment le plus tourné vers lui, le trait ne traverse pas l'anneau */
@@ -540,7 +542,7 @@ const DONUT = {
           }
           return best;
         };
-        const natural = (mid < 180 ? 1 : -1) === side;
+        const natural = (mid < 180 ? 1 : -1) === side || (kept && side === autoSide); // côté gardé : toujours ancré au milieu, sans saut
         const th = p.g.anchorT != null ? p.a0 + (p.a1 - p.a0) * p.g.anchorT : natural ? mid : facing();
         const lines = labelLines(p.g, Math.max(24, widthOf(side)));
         return {

@@ -44,15 +44,21 @@ export const DONUT_EDIT = {
     let moved = false;
     if (hit.kind === 'ring') {
       const a0 = ang(pt0);
+      /* angle lu autour du centre de l'anneau tel qu'il est dessiné maintenant (l'aperçu le garde immobile à l'écran pendant le geste) */
+      const angNow = (pt) => {
+        const m = (api.meta && api.meta()) || meta;
+        return norm((Math.atan2(pt.x - m.cx, -(pt.y - m.cy)) * 180) / Math.PI);
+      };
       return {
         move(pt) {
           if (!moved && dist(pt) < 3) return;
           if (!moved) {
             moved = true;
             clearManual(o);
+            api.ui.drag = 'rotate'; // côtés des libellés gardés près du haut et du bas (viz/sticky.js)
           }
           o.orient = 'manual';
-          o.startAngle = Math.round(norm(meta.start + ang(pt) - a0) * 10) / 10;
+          o.startAngle = Math.round(norm(meta.start + angNow(pt) - a0) * 10) / 10;
           api.redraw();
         },
       };

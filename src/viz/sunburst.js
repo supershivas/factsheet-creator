@@ -25,6 +25,7 @@ const RING_GAP = { none: 0, thin: 2, wide: 5 };
 /** écart entre le cercle et un nom posé à l'extérieur (trait radial puis palier) */
 const OUT_GAP = 10;
 import { t } from '../i18n.js';
+import { stickySide } from './sticky.js';
 import { nodeLabel } from './labelstyle.js';
 import { LEGEND_SIDES, legendPlaceFields } from './legendplace.js';
 import { shapeXField, shiftOf, moveGrip, moveDrag, HIER_ORDER_FIELD } from './placement.js';
@@ -40,7 +41,14 @@ function outerNames(outs, R, capPx, env) {
       .map((it) => {
         const [px, py] = pt(it.r, it.mid),
           [ex, ey] = pt(R + OUT_GAP, it.mid);
-        return { ...it, px, py, ex, y: ey, side: Math.sin(it.mid) >= 0 ? 1 : -1 };
+        return {
+          ...it,
+          px,
+          py,
+          ex,
+          y: ey,
+          side: stickySide(env.ui, hierKey(it.n), (it.mid * 180) / Math.PI, Math.sin(it.mid) >= 0 ? 1 : -1),
+        };
       })
       .filter((it) => it.side === side)
       .sort((a, b) => a.y - b.y);
@@ -97,14 +105,16 @@ export default {
     start(hit, o, meta, api, pt0) {
       if (hit.kind === 'move') return moveDrag(o, meta, api, pt0); // poignée du centre : position horizontale (`ringX`)
       if (hit.kind !== 'ring' || !meta) return null;
-      const ang = (pt) => (Math.atan2(pt.x - meta.cx, -(pt.y - meta.cy)) * 180) / Math.PI,
-        a0 = ang(pt0),
+      /* angle lu autour du centre tel qu'il est dessiné maintenant (l'aperçu le garde immobile à l'écran pendant le geste) */
+      const ang = (pt, m = (api.meta && api.meta()) || meta) => (Math.atan2(pt.x - m.cx, -(pt.y - m.cy)) * 180) / Math.PI,
+        a0 = ang(pt0, meta),
         s0 = +o.startAngle || 0;
       let moved = false;
       return {
         move(pt) {
           if (!moved && Math.hypot(pt.x - pt0.x, pt.y - pt0.y) < 3) return;
           moved = true;
+          api.ui.drag = 'rotate'; // côtés des noms extérieurs gardés près du haut et du bas (viz/sticky.js)
           o.startAngle = Math.round((((s0 + ang(pt) - a0) % 360) + 360) % 360);
           api.redraw();
         },

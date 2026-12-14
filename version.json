@@ -1,9 +1,8 @@
 {
-  "version": "1.24.0",
+  "version": "1.24.1",
   "date": "2026-12-14",
   "changes": [
-    "Sunburst : valeurs sous les noms, et noms des petites parts à l’extérieur reliés par un trait",
-    "Barres horizontales : titres d’axes ; barres empilées : grille, valeurs d’axe et ligne de référence (hors 100 %)",
-    "Points des courbes, du nuage et de l’enquête : forme (rond, carré, losange, triangle) et contour ; écart réglable dans la frise et les pictogrammes simples ; liste à icônes sur 2 ou 3 colonnes"
+    "Anneau et sunburst : les libellés ne tremblent plus quand on tourne le graphique à la souris",
+    "Listes déroulantes à icônes : une seule colonne dès qu’un choix est long, plus aucun texte coupé"
   ]
 }

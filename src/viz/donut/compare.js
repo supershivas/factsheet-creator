@@ -14,6 +14,7 @@ export function renderCompare(o, W, env, render) {
   const half = (k) => ({
     ...o,
     _sub: true,
+    _half: k, // 1er ou 2e camembert : côtés des libellés gardés à part pendant la rotation (stickySide)
     ringX: 0,
     segments: segs.map((g) => ({
       ...g,

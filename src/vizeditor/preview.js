@@ -60,10 +60,32 @@ export function makePreview(E) {
     sheet.style.width = width + 48 + 'px';
     holder.style.width = width + 'px';
     stage.classList.toggle('fit', E.zoom === 'fit');
-    const k = scale();
-    scaler.style.transform = `scale(${k})`;
+    const k = E.hold ? E.hold.k : scale();
+    scaler.style.transform = E.hold ? `translate(${E.hold.tx}px, ${E.hold.ty}px) scale(${k})` : `scale(${k})`;
     scaler.style.marginBottom = sheet.offsetHeight * (k - 1) + 'px';
     scaler.style.marginRight = (width + 48) * (k - 1) + 'px';
+    if (E.hold) holdView(k);
+  }
+  /* Pendant un glissement dans l'aperçu (tourner l'anneau, déplacer un libellé…), le dessin change de hauteur (un libellé change
+     de colonne) : « Ajuster » changerait l'échelle et la zone recentrerait la feuille, l'anneau bougerait sous la souris et l'angle lu
+     aussi, d'où un tremblement. On garde donc l'échelle du début du geste et on décale la feuille pour que le centre du dessin
+     (centre de l'anneau, du sunburst) reste au même endroit de l'écran. */
+  function holdView(k) {
+    const svg = holder.querySelector('svg'),
+      m = E.meta || {};
+    if (!svg) return;
+    const r = svg.getBoundingClientRect(),
+      off = E.off || { x: 0, y: 0 },
+      x = r.left + ((+m.cx || 0) + off.x) * k,
+      y = r.top + ((+m.cy || 0) + off.y) * k,
+      H = E.hold;
+    if (!H.at) {
+      H.at = { x, y };
+      return;
+    }
+    H.tx += H.at.x - x;
+    H.ty += H.at.y - y;
+    scaler.style.transform = `translate(${H.tx}px, ${H.ty}px) scale(${k})`;
   }
   /* Aperçu réduit du panneau de l'onglet Données : la dataviz à la largeur choisie, mise à l'échelle du panneau */
   function drawMini() {
@@ -104,6 +126,7 @@ export function makePreview(E) {
       E.focusItem(`segments.${i}`);
     },
     redraw: () => E.changed(),
+    meta: () => E.meta, // dessin en cours (centre de l'anneau…) : lu à chaque mouvement d'un glissement
   };
   let drag = null;
   const toPt = (e) => {
@@ -268,6 +291,7 @@ export function makePreview(E) {
     const [kind, i] = n.getAttribute('data-hit').split(':');
     drag = vt.edit.start({ kind, i: +i }, col.viz.opts, E.meta, api, toPt(e));
     if (drag) {
+      E.hold = { k: scale(), tx: 0, ty: 0, at: null }; // cadrage figé pendant le geste (holdView)
       e.preventDefault();
       stage.setPointerCapture(e.pointerId);
     }
@@ -287,6 +311,8 @@ export function makePreview(E) {
     drag = null;
     if (d.end) d.end();
     ui.drag = null;
+    ui.sides = null; // côtés gardés pendant la rotation (viz/sticky.js)
+    E.hold = null;
     E.changed();
     /* appui sans glissement sur une zone de glisser (niveau d'une ligne, segment de l'anneau…) : l'aperçu a été redessiné à
        l'appui, le navigateur n'enverra pas de clic ; c'est donc un clic (barre du libellé, choix de couleur) */
