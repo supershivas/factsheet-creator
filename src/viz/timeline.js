@@ -3,7 +3,7 @@
 import { VIZ } from '../tokens.js';
 import { reorderHit, s, SW, colorRef, pxOf, fmt, mw, SANS, SERIF, textLines, drawLines, heightOf, typeIn } from './util.js';
 import { t } from '../i18n.js';
-import { itemTexts, styleOf, tagText, applyText } from './labelstyle.js';
+import { itemTexts, styleOf, tagText, applyText, leadLh } from './labelstyle.js';
 
 /** Valeurs d'origine : trait 0,5 pt, repères de 5 px de rayon */
 const LOOK = { lineWidth: 'thin', markSize: 'medium' };
@@ -13,6 +13,7 @@ const MARK_R = { small: 3.5, medium: 5, large: 7 };
 
 export default {
   label: 'Frise chronologique',
+  leads: true, // libellés sur plusieurs lignes : la barre du libellé propose l'interlignage (serré, normal, large)
   icon: 'timeline',
   family: 'trend',
   heights: ['auto', 'fixed', 'fill'],
@@ -127,7 +128,7 @@ export default {
     const block = (it, maxW) => {
       const st = styleOf(o, it),
         px = +st.size > 0 ? pxOf(+st.size) : capPx,
-        blh = (lh * px) / capPx;
+        blh = leadLh((lh * px) / capPx, st); // interlignage posé dans l'aperçu (serré, normal, large)
       let lines = textLines(it.title || '', it.text || '', px, maxW);
       if (st.bold === true || st.bold === false) lines = lines.map((l) => ({ ...l, runs: l.runs.map((r) => ({ ...r, b: st.bold })) }));
       const dateH = showDates && it.date ? lh : 0;

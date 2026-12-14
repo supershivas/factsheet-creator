@@ -50,9 +50,7 @@ export default {
     LINE_FIELD,
     TONE_FIELD,
     { k: 'parents', g: 'struct', t: 'bool', label: 'Afficher le contour des groupes' },
-    shapeXField(
-      'Position horizontale des bulles (−100 = à gauche, 0 = centrées, 100 = à droite ; se règle aussi en tirant la poignée du centre)',
-    ),
+    shapeXField('Position horizontale des bulles'),
     HIER_ORDER_FIELD,
     { k: 'showLabels', g: 'labels', t: 'bool', label: 'Afficher les noms' },
     { k: 'showValues', g: 'labels', t: 'bool', label: 'Afficher les valeurs' },

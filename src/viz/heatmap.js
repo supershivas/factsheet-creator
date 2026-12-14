@@ -3,7 +3,7 @@
    une teinte = la couleur de palette à opacité réduite posée sur une case blanche, donc relue par l'export PDF avec les encres exactes de la palette (`makeInk`).
    Une cellule vide est « en attente » : contour en tirets, sans fond. Données : tableau à séries (colonnes = séries), cellules vides gardées (`blank`). */
 import { VIZ, TYPE } from '../tokens.js';
-import { styleOf, tagText, applyText, styledLines, drawStyled } from './labelstyle.js';
+import { styleOf, tagText, applyText, styledLines, drawStyled, LEAD_K } from './labelstyle.js';
 const RICH_MK = /\*\*|__|~~|\^\^|,,|\{[a-z]+(?::[^|{}]*)?\|/;
 import { t } from '../i18n.js';
 import {
@@ -321,6 +321,7 @@ export default {
   label: 'Heatmap (écarts à une référence)',
   /** anciens réglages de tous les noms / en-têtes (carte Textes avant le réglage dans l'aperçu) : lus au dessin, retirés quand on règle le canal */
   legacyNames: { '': { size: 'nameSize', bold: 'nameBold' }, head: { size: 'headSize', bold: 'headBold' } },
+  leads: true, // libellés sur plusieurs lignes : la barre du libellé propose l'interlignage (serré, normal, large)
   icon: 'table',
   family: 'compare',
   defaults: () => ({
@@ -465,8 +466,8 @@ export default {
       options: { dashed: 'Tirets', dotted: 'Pointillés', solid: 'Trait plein' },
       def: LOOK.pendingStyle,
     },
-    { k: 'showRowNames', g: 'axes', t: 'bool', label: 'Noms des lignes', def: true },
-    { k: 'showColNames', g: 'axes', t: 'bool', label: 'Noms des colonnes', def: true },
+    { k: 'showRowNames', g: 'labels', t: 'bool', label: 'Noms des lignes', def: true },
+    { k: 'showColNames', g: 'labels', t: 'bool', label: 'Noms des colonnes', def: true },
     { k: 'scaleMax', g: 'axes', t: 'number', label: 'Maximum de l’échelle', min: 0, def: 0 },
     {
       k: 'showPct',
@@ -644,6 +645,7 @@ export default {
       nameWt = (f, i) => (stN[i].bold === true ? 700 : stN[i].bold === false ? 400 : weightOf(f.bold, o.nameBold)),
       /* les valeurs d'une ligne suivent la taille de son nom (comme l'ancienne colonne Taille) */
       rowK = (f, i) => (+stN[i].size > 0 ? pxOf(+stN[i].size) / (capPx * nameK) : (SIZE_K[f.size] ?? 1)),
+      lhN = (i) => LH * (LEAD_K[stN[i].lead] || 1), // interlignage des noms : serré, normal ou large (posé dans l'aperçu)
       richN = (i) => RICH_MK.test(String(rows[i].label || '')), // nom mis en forme dans les données : texte riche
       wrapNames = !!o.nameWrap;
     const share = NAME_W[o.nameWidth];
@@ -689,7 +691,7 @@ export default {
     const lgH = lg ? classBarHeight(W, lg, T) + VIZ.legendGap : 0; // la légende est dessinée en bas ; « en haut » la remonte (legendTop)
     /* hauteur des lignes : égale (aspect d'origine), sauf si un nom sur plusieurs lignes demande plus ; les autres lignes se partagent le reste */
     const avail = H - lgH - headH - gap * (nr - 1);
-    const need = rows.map((r, i) => (nameLines[i] && nameLines[i].length > 1 ? nameLines[i].length * namePx(fmts[i], i) * LH + 4 : 0));
+    const need = rows.map((r, i) => (nameLines[i] && nameLines[i].length > 1 ? nameLines[i].length * namePx(fmts[i], i) * lhN(i) + 4 : 0));
     /* tableau hiérarchisé : les lignes de niveau 1 ont une case plus haute, le total ne change pas */
     const wts = rows.map((r) => (levels && levelOf(r) === 0 ? TOP_H : 1)),
       wsum = wts.reduce((a, b) => a + b, 0);
@@ -850,17 +852,17 @@ export default {
           svg.append(tagText(drawStyled(ls, tx, y + ch / 2, anchor || 'start'), env, `rows.${i}`));
         } else if (nameLines[i]) {
           let ls = nameLines[i];
-          const fit = Math.max(1, Math.floor((ch - 2) / (px * LH)));
+          const fit = Math.max(1, Math.floor((ch - 2) / (px * lhN(i))));
           if (ls.length > fit) ls = wrapText(String(r.label || ''), wt, SANS, px, tw, fit);
           else if (fm.band) ls = wrapText(String(r.label || ''), wt, SANS, px, tw);
-          const top = y + ch / 2 - (ls.length * px * LH) / 2;
+          const top = y + ch / 2 - (ls.length * px * lhN(i)) / 2;
           ls.forEach((l, k) =>
             putN(
               s(
                 'text',
                 {
                   x: tx,
-                  y: top + (k + 0.5) * px * LH + 0.33 * px,
+                  y: top + (k + 0.5) * px * lhN(i) + 0.33 * px,
                   'text-anchor': anchor,
                   'font-size': px,
                   'font-weight': wt,

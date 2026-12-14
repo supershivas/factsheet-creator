@@ -215,7 +215,7 @@ export default {
       when: (o) => !!o.legend || o.legendPos === 'end',
       why: 'Activez « Afficher la légende » pour choisir sa position.',
       t: 'select',
-      label: 'Position de la légende (« En bout de courbe » : nom de chaque colonne écrit après son dernier point, sans légende séparée)',
+      label: 'Position de la légende',
       options: { bottom: 'En bas', top: 'En haut', end: 'En bout de courbe', ...LEGEND_SIDES },
     },
     ...legendPlaceFields((o) => !!o.legend && o.legendPos !== 'end'),

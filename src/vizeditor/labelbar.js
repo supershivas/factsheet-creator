@@ -27,8 +27,49 @@ export function makeLabelBar(E) {
     tring = h('div', { class: 'vt-ring', hidden: true });
   const edRow = h('div', { class: 'vt-edit' }), // champs du texte (réécrit pendant la frappe)
     toolRow = h('div', { class: 'vt-tools' }); // portée, style, gras, taille, couleur…
-  tbar.append(edRow, toolRow);
+  /* poignée : la barre se déplace et reste où on l'a posée jusqu'à sa fermeture (`pinned`, px de l'écran) */
+  const grip = h('div', { class: 'vt-grip', title: t('Déplacer la barre'), 'aria-hidden': 'true' }, ico('grip-horizontal'));
+  let pinned = null;
+  grip.addEventListener('pointerdown', (e) => {
+    if (e.button !== 0) return;
+    e.preventDefault();
+    e.stopPropagation();
+    const r = tbar.getBoundingClientRect(),
+      dx = e.clientX - r.left,
+      dy = e.clientY - r.top;
+    grip.setPointerCapture(e.pointerId);
+    tbar.classList.add('moving');
+    const move = (ev) => {
+      const b = tbar.getBoundingClientRect();
+      pinned = {
+        left: Math.max(4, Math.min(window.innerWidth - b.width - 4, ev.clientX - dx)),
+        top: Math.max(4, Math.min(window.innerHeight - b.height - 4, ev.clientY - dy)),
+      };
+      Object.assign(tbar.style, { left: pinned.left + 'px', top: pinned.top + 'px' });
+    };
+    const up = () => {
+      tbar.classList.remove('moving');
+      grip.removeEventListener('pointermove', move);
+      grip.removeEventListener('pointerup', up);
+      grip.removeEventListener('pointercancel', up);
+    };
+    grip.addEventListener('pointermove', move);
+    grip.addEventListener('pointerup', up);
+    grip.addEventListener('pointercancel', up);
+  });
+  tbar.append(grip, edRow, toolRow);
   root.append(tring, tbar);
+  /** hauteur d'un champ de texte : celle de son contenu, 8 lignes au plus (au-delà, il défile) */
+  const fitArea = (ta) => {
+    const cs = getComputedStyle(ta),
+      lh = parseFloat(cs.lineHeight) || 18,
+      pad = parseFloat(cs.paddingTop) + parseFloat(cs.paddingBottom) + parseFloat(cs.borderTopWidth) + parseFloat(cs.borderBottomWidth),
+      max = Math.ceil(lh * 8 + pad);
+    ta.style.height = 'auto';
+    const want = ta.scrollHeight + parseFloat(cs.borderTopWidth) + parseFloat(cs.borderBottomWidth);
+    ta.style.height = Math.min(want, max) + 'px';
+    ta.style.overflowY = want > max ? 'auto' : 'hidden';
+  };
   /* `textSel` = chemin de l'élément (`rows.2`) ou `*` (libellés sans élément propre : treemap, bulles…, toujours « Tous les libellés »),
      `textIdx` = rang du nœud cliqué parmi ceux de même chemin, `tScope` = 'one' (ce libellé) | 'all' (tous, `opts.names`) */
   let textIdx = 0,
@@ -144,6 +185,7 @@ export function makeLabelBar(E) {
   };
   function closeTbar() {
     textSel = null;
+    pinned = null;
     edFor = null;
     edRow.replaceChildren();
     tbar.hidden = true;
@@ -320,9 +362,7 @@ export function makeLabelBar(E) {
         const multi = !!f.multi,
           inp = h(multi ? 'textarea' : 'input', {
             class: 'vt-in' + (f.num ? ' num' : ''),
-            ...(multi
-              ? { rows: Math.min(4, Math.max(1, f.get().split('\n').length)) }
-              : { type: 'text', inputMode: f.num ? 'decimal' : null }),
+            ...(multi ? { rows: 1 } : { type: 'text', inputMode: f.num ? 'decimal' : null }),
             value: f.get(),
             'aria-label': t(f.label),
             placeholder: f.placeholder || t(f.label),
@@ -330,6 +370,7 @@ export function makeLabelBar(E) {
         if (multi) inp.value = f.get();
         if (f.set)
           inp.addEventListener('input', () => {
+            if (multi) fitArea(inp);
             f.set(inp.value);
             edDirty = true;
             fctx.changed();
@@ -351,6 +392,7 @@ export function makeLabelBar(E) {
         return h('label', { class: 'vt-field' }, h('span', { textContent: t(f.label) }), inp);
       }),
     );
+    requestAnimationFrame(() => edRow.querySelectorAll('textarea.vt-in').forEach(fitArea)); // hauteur une fois la barre affichée
   }
   function placeTbar() {
     const n = textNode();
@@ -367,6 +409,15 @@ export function makeLabelBar(E) {
     Object.assign(tring.style, { left: r.left - 3 + 'px', top: r.top - 3 + 'px', width: r.width + 6 + 'px', height: r.height + 6 + 'px' });
     tring.hidden = false;
     tbar.hidden = false;
+    if (pinned) {
+      /* barre déplacée à la main : elle reste là, dans l'écran */
+      const b = tbar.getBoundingClientRect();
+      Object.assign(tbar.style, {
+        left: Math.max(4, Math.min(window.innerWidth - b.width - 4, pinned.left)) + 'px',
+        top: Math.max(4, Math.min(window.innerHeight - b.height - 4, pinned.top)) + 'px',
+      });
+      return;
+    }
     const b = tbar.getBoundingClientRect();
     let top = r.top - b.height - 10;
     if (top < sr.top + 4) top = r.bottom + 10; // pas de place au-dessus : en dessous
@@ -492,6 +543,30 @@ export function makeLabelBar(E) {
       h('i', { class: 'cs-dot' + (eff.color ? '' : ' auto'), style: eff.color ? { background: `var(--c-${eff.color})` } : {} }),
     );
     const sep = () => h('span', { class: 'vt-sep', 'aria-hidden': 'true' });
+    /* interlignage (serré, normal, large) : pour un texte qui peut tenir sur plusieurs lignes ; base = celle du type (`leadBase`, anneau : ancien `leading`) */
+    const vtk = VIZ_TYPES[col.viz.kind] || {},
+      leadNow = eff.lead || (vtk.leadBase ? vtk.leadBase(col.viz.opts) : 'normal'),
+      leadRow =
+        !vtk.leads || path.startsWith('val:') || path === 'side' || !textFields().some((f) => f.multi)
+          ? []
+          : [
+              ['tight', 'baseline-density-small', 'Interlignage serré'],
+              ['normal', 'baseline-density-medium', 'Interlignage normal'],
+              ['loose', 'baseline-density-large', 'Interlignage large'],
+            ].map(([k, icon, label]) =>
+              h(
+                'button',
+                {
+                  type: 'button',
+                  class: 'vt-b' + (leadNow === k ? ' on' : ''),
+                  title: t(label),
+                  'aria-label': t(label),
+                  'aria-pressed': String(leadNow === k),
+                  onclick: () => setSt('lead', k),
+                },
+                ico(icon),
+              ),
+            );
     /* portée : ce libellé ou tous les libellés (les libellés sans élément propre n'ont que « Tous ») */
     const scopeBtn = (k, label) =>
       h('button', {
@@ -538,6 +613,7 @@ export function makeLabelBar(E) {
         ...(path === 'side' // le chiffre à côté a sa taille dans sa carte (« Taille du chiffre »)
           ? []
           : [step(-0.5, 'minus', 'Réduire la taille'), size, step(0.5, 'plus', 'Agrandir la taille')]),
+        ...(leadRow.length ? [sep(), ...leadRow] : []),
         sep(),
         colorBtn,
         sep(),

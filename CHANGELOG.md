@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.25.0 — 2026-12-14
+- Cartes de réglages des dataviz : le choix principal d’abord (emplacement des libellés), réglages du centre regroupés, libellés raccourcis avec l’explication dans le « ? »
+- Barre d’un libellé : déplaçable par sa poignée, champ de texte à la hauteur du texte, interlignage serré, normal ou large
+
 ## 1.24.1 — 2026-12-14
 - Anneau et sunburst : les libellés ne tremblent plus quand on tourne le graphique à la souris
 - Listes déroulantes à icônes : une seule colonne dès qu’un choix est long, plus aucun texte coupé

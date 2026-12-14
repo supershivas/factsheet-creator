@@ -4,7 +4,7 @@ import { s, el, SW, pxOf, inlineMk, typeIn, colorRef } from './util.js';
 import { ICONS, ICON_OPTIONS, customChoices } from './icons.js';
 import { iconNode, iconImportPanel } from './picto.js';
 import { t } from '../i18n.js';
-import { itemTexts, styleOf, tagText } from './labelstyle.js';
+import { itemTexts, styleOf, tagText, leadLh } from './labelstyle.js';
 
 /** traits en multiples de 0,5 pt ; « Fin » = l'aspect d'avant */
 const STROKE_K = { thin: 1, medium: 2, thick: 3 };
@@ -12,6 +12,7 @@ const STROKE_OPTIONS = { thin: 'Fin', medium: 'Moyen', thick: 'Épais' };
 
 export default {
   label: 'Liste à icônes',
+  leads: true, // libellés sur plusieurs lignes : la barre du libellé propose l'interlignage (serré, normal, large)
   icon: 'list-check',
   family: 'list',
   defaults: () => ({
@@ -50,7 +51,7 @@ export default {
       when: (o) => !!o.bracket,
       why: 'Activez « Accolade à gauche » pour la régler.',
       t: 'number',
-      label: 'Accolade : trait de liaison vers l’extérieur, longueur au-delà de la colonne (px, 0 = aucun)',
+      label: 'Accolade : trait de liaison (px)',
       min: 0,
       max: 120,
     },
@@ -102,7 +103,8 @@ export default {
       const st = styleOf(o, it),
         px = +st.size > 0 ? pxOf(+st.size) : sc !== 1 ? bodyPx : 0,
         out = {};
-      if (px) Object.assign(out, { fontSize: px + 'px', lineHeight: (T.body.lh * px) / pxOf(T.body.size) + 'px' });
+      if (px) Object.assign(out, { fontSize: px + 'px', lineHeight: leadLh((T.body.lh * px) / pxOf(T.body.size), st) + 'px' });
+      else if (st.lead && st.lead !== 'normal') out.lineHeight = leadLh(T.body.lh, st) + 'px'; // interlignage posé dans l'aperçu
       if (st.bold === true || st.bold === false) out.fontWeight = st.bold ? '700' : '400';
       if (st.italic) out.fontStyle = 'italic';
       if (st.underline) out.textDecoration = 'underline';

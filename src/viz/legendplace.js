@@ -43,7 +43,7 @@ export const legendPlaceFields = (when) => [
     k: 'legendSnap',
     g: 'labels',
     t: 'bool',
-    label: 'Aimants pour glisser la légende (grille virtuelle ; maintenir Alt pour les ignorer)',
+    label: 'Aimants pour glisser la légende',
     def: true,
     when,
     why: 'Affichez la légende pour la glisser dans l’aperçu.',

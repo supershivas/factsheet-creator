@@ -12,12 +12,12 @@ export function leaderFields(when = () => true, why = null, defShape = 'elbow') 
   const w = (extra) => (o) => when(o) && extra(o);
   const base = why ? { why } : {};
   return [
-    { k: 'leaderShape', g: 'bracket', t: 'select', label: 'Forme des traits', options: LEADER_SHAPES, def: defShape, when, ...base },
+    { k: 'leaderShape', g: 'labels', t: 'select', label: 'Forme des traits', options: LEADER_SHAPES, def: defShape, when, ...base },
     {
       k: 'leaderAngle',
-      g: 'bracket',
+      g: 'labels',
       t: 'select',
-      label: 'Angle du coude (se règle aussi par libellé : poignée du coude dans l’aperçu)',
+      label: 'Angle du coude',
       options: { 30: '30°', 45: '45°', 60: '60°' },
       def: 45,
       when: w((o) => (o.leaderShape || defShape) === 'elbow'),
@@ -25,9 +25,9 @@ export function leaderFields(when = () => true, why = null, defShape = 'elbow') 
     },
     {
       k: 'leaderBend',
-      g: 'bracket',
+      g: 'labels',
       t: 'select',
-      label: 'Courbure (se règle aussi par libellé : poignée au milieu de la courbe dans l’aperçu)',
+      label: 'Courbure du trait',
       options: {
         auto: 'Auto (en S)',
         up1: 'Douce, vers le haut',
@@ -41,7 +41,7 @@ export function leaderFields(when = () => true, why = null, defShape = 'elbow') 
     },
     {
       k: 'leaderEnd',
-      g: 'bracket',
+      g: 'labels',
       t: 'select',
       label: 'Bout du trait (côté élément)',
       options: { none: 'Aucun', dot: 'Point', arrow: 'Flèche' },

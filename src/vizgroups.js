@@ -28,7 +28,7 @@ export const FIELD_ORDER = [
   'refLine', 'refValue', 'refAvg', 'refLineX', 'refX', 'refAvgX', 'refTextX', 'refLineY', 'refY', 'refAvgY', 'refTextY',
   // Étiquettes
   'legend', 'legendPos', 'legendAlign', 'legendVAlign', 'legendSnap', 'legendNote', 'legendNoteText', 'showPercent', 'segValues', 'segDecimals', 'segPrefix', 'segSuffix', 'showValues', 'stackValues', 'showPct', 'showDelta', 'valuesIn', 'valuesOut', 'hideLabels', 'names', 'labelIn', 'showLabels', 'outerLabels', 'groupLabels', 'showDates', 'showTotal',
-  'cmpLegend', 'cmpTitle1', 'cmpTitle2', 'layout', 'leading', 'totalTpl', 'refText', 'pendingText', 'decimals', 'prefix', 'suffix', 'leaderShape', 'leaderAngle', 'leaderBend', 'leaderEnd',
+  'layout', 'cmpLegend', 'cmpTitle1', 'cmpTitle2', 'leading', 'totalTpl', 'refText', 'pendingText', 'decimals', 'prefix', 'suffix', 'leaderShape', 'leaderAngle', 'leaderBend', 'leaderEnd',
   // (suite des Étiquettes) styles de paragraphe des libellés, place et passage à la ligne des noms et en-têtes.
   // La carte Textes ne porte que les textes : le style des libellés se règle dans l'aperçu (viz/labelstyle.js).
   'labelTitle', 'labelText', 'cmpTitleStyle', 'totalStyle', 'nameWidth', 'nameWrap', 'nameAlign', 'headWrap',
@@ -57,9 +57,11 @@ export const fieldsOf = (fields, g) => {
 /** Sous-sections des cartes denses (6 champs ou plus, actions comprises) : titre + filet, sans repli. Un champ garde la même sous-section dans tous les types ;
     un champ absent de la table reste en tête de carte, sans titre. Vocabulaire figé (docs/architecture/dataviz.md). */
 export const SUBS = {
+  place: 'Emplacement',
   legend: 'Légende',
   values: 'Valeurs',
   names: 'Noms et textes',
+  center: 'Texte central',
   inbars: 'Texte dans les barres',
   numbers: 'Nombres',
   shape: 'Forme',
@@ -75,14 +77,15 @@ export const SUBS = {
 };
 const SUB_OF = {
   legend: 'legend', legendPos: 'legend', legendAlign: 'legend', legendVAlign: 'legend', legendSnap: 'legend', legendNote: 'legend', legendNoteText: 'legend', showPercent: 'legend',
-  showValues: 'values', valuesIn: 'values', segValues: 'values', segDecimals: 'values', segPrefix: 'values', segSuffix: 'values', showTotal: 'values', showPct: 'values', showDelta: 'values', valuesOut: 'values',
-  showLabels: 'names', outerLabels: 'names', groupLabels: 'names', showDates: 'names', layout: 'names', leading: 'names', totalTpl: 'names', cmpLegend: 'legend', cmpTitle1: 'names', cmpTitle2: 'names', refText: 'names', pendingText: 'names', names: 'names',
+  showValues: 'values', valuesIn: 'values', segValues: 'values', segDecimals: 'values', segPrefix: 'values', segSuffix: 'values', showTotal: 'center', showPct: 'values', showDelta: 'values', valuesOut: 'values',
+  showLabels: 'names', outerLabels: 'names', groupLabels: 'names', showDates: 'names', layout: 'place', hideLabels: 'names', leading: 'names', totalTpl: 'center', cmpLegend: 'place', cmpTitle1: 'names', cmpTitle2: 'names', refText: 'names', pendingText: 'names', names: 'place',
   labelIn: 'inbars', decimals: 'numbers', prefix: 'numbers', suffix: 'numbers',
   style: 'shape', orient: 'orient', largestAngle: 'orient', startAngle: 'orient', orientation: 'orient', transpose: 'orient', ringAlign: 'position', ringX: 'position', ringY: 'position', compare: 'shape', cmpScale: 'shape',
   grid: 'grid', gridStyle: 'grid', gridTone: 'grid', segments: 'grid',
-  axisValues: 'axis', baseline: 'axis', baseWidth: 'axis', labelAngle: 'axis', xTitle: 'axis', yTitle: 'axis', showRowNames: 'axis', showColNames: 'axis',
+  axisValues: 'axis', baseline: 'axis', baseWidth: 'axis', labelAngle: 'axis', xTitle: 'axis', yTitle: 'axis', showRowNames: 'rownames', showColNames: 'colheads',
   zero: 'scale', zeroX: 'scale', zeroY: 'scale', scaleMax: 'scale', gridCount: 'scale',
   refLine: 'ref', refValue: 'ref', refAvg: 'ref', refLineX: 'ref', refX: 'ref', refAvgX: 'ref', refTextX: 'ref',
+  gapL: 'leaders', gapR: 'leaders',
   leaderShape: 'leaders', leaderAngle: 'leaders', leaderBend: 'leaders', leaderEnd: 'leaders',
   refLineY: 'ref', refY: 'ref', refAvgY: 'ref', refTextY: 'ref',
 }; // prettier-ignore

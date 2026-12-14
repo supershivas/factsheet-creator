@@ -5638,6 +5638,29 @@ dialog.modal.vtp[open] {
   align-items: stretch;
   gap: 4px;
 }
+/* poignée de la barre d'un libellé : la barre se déplace (labelbar.js) */
+.vt-grip {
+  display: flex;
+  justify-content: center;
+  height: 14px;
+  margin: -2px 0 0;
+  color: var(--ui-mute);
+  cursor: grab;
+  touch-action: none;
+}
+.vt-grip .ti {
+  font-size: var(--fs-md);
+  line-height: 14px;
+}
+.vt-bar.moving,
+.vt-bar.moving .vt-grip {
+  cursor: grabbing;
+  user-select: none;
+}
+textarea.vt-in {
+  resize: none;
+  line-height: 18px;
+}
 .vt-tools {
   display: flex;
   align-items: center;

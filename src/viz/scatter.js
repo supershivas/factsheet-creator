@@ -116,7 +116,7 @@ export default {
       k: 'pointOpacity',
       g: 'colors',
       t: 'select',
-      label: 'Opacité des points (« Opaque » : pleins, bulles à 80 %)',
+      label: 'Opacité des points',
       options: { opaque: 'Opaque', semi: 'Semi-transparent' },
       def: 'opaque',
     },

@@ -64,7 +64,7 @@ test.describe('sidebar de l’éditeur de dataviz', () => {
     expect(hb['Space between rows']).toBe('Normal');
     expect(hb['Space between bars of the same row']).toBe('Normal');
     await pickType(page, /^Donut/);
-    expect((await shownSelects(page))['Text line spacing']).toBe('Normal (18 px)');
+    expect((await shownSelects(page))['Ring vertical position']).toBe('Top'); // l'interlignage se règle désormais dans la barre du libellé
   });
 
   test('un clic sur le libellé met le focus dans le champ', async ({ page }) => {
@@ -288,7 +288,7 @@ test.describe('sous-sections', () => {
   test('barres : Étiquettes en sous-sections, Dimensions sans titre', async ({ page }) => {
     await pickType(page, /^Bars \(/);
     await page.locator('.ve-form .pp-q').fill(' ');
-    expect(await titles(page, 'Labels')).toEqual(['Caption', 'Values', 'Text in the bars', 'Numbers']);
+    expect(await titles(page, 'Labels')).toEqual(['Caption', 'Values', 'Names and text', 'Text in the bars', 'Numbers']);
     expect(await titles(page, 'Dimensions')).toEqual([]);
     await expect(page.locator('.ve-form .pp-sub').first()).not.toHaveAttribute('tabindex', /.*/);
   });
@@ -296,6 +296,17 @@ test.describe('sous-sections', () => {
     await pickType(page, /^Donut/);
     await page.locator('.ve-form .pp-q').fill(' ');
     expect(await titles(page, 'Structure')).toEqual(['Shape', 'Orientation', 'Position']);
+  });
+  test('anneau : Étiquettes commencent par l’emplacement des libellés, réglages du centre regroupés, traits de repère dans Étiquettes', async ({
+    page,
+  }) => {
+    await pickType(page, /^Donut/);
+    await page.locator('.ve-form .pp-q').fill(' ');
+    const t = await titles(page, 'Labels');
+    expect(t[0]).toBe('Placement');
+    expect(t[1]).toBe('Caption');
+    expect(t).toContain('Centre text');
+    expect(t[t.length - 1]).toBe('Leader lines');
   });
   test('la recherche masque les sous-sections sans résultat', async ({ page }) => {
     await pickType(page, /^Bars \(/);

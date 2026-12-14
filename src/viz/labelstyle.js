@@ -10,7 +10,12 @@
 import { richLines, drawRich, pxOf, labelLh, colorRef } from './util.js';
 import { t } from '../i18n.js';
 
-export const ST_KEYS = ['size', 'bold', 'italic', 'underline', 'color'];
+export const ST_KEYS = ['size', 'bold', 'italic', 'underline', 'color', 'lead'];
+/** interlignage posé dans l'aperçu (`st.lead`) : serré, normal, large, en rapport de l'interlignage du type (mêmes crans que l'anneau : 15, 18, 21 px) */
+export const LEAD_K = { tight: 15 / 18, normal: 1, loose: 21 / 18 };
+/** interlignage `lh` (px) corrigé par le cran choisi, sur la grille de 1,5 px */
+export const leadLh = (lh, st) =>
+  st && st.lead && st.lead !== 'normal' && LEAD_K[st.lead] ? Math.max(1.5, Math.round((lh * LEAD_K[st.lead]) / 1.5) * 1.5) : lh;
 const MK = /\*\*|__|~~|\^\^|,,|\{[a-z]+(?::[^|{}]*)?\|/;
 
 /* Canaux : un type peut avoir plusieurs familles de libellés réglées à part (anneau : titres et textes ; heatmap : noms des lignes
@@ -38,7 +43,8 @@ export function styleOf(o, item, chan = '') {
   }
   return out;
 }
-export const isStyled = (st) => !!(st && (+st.size > 0 || st.bold || st.italic || st.underline || st.color));
+export const isStyled = (st) =>
+  !!(st && (+st.size > 0 || st.bold || st.italic || st.underline || st.color || (st.lead && st.lead !== 'normal')));
 /** le libellé doit-il passer par le texte riche ? */
 export const needsRich = (text, st) => isStyled(st) || MK.test(String(text || ''));
 /** corps du libellé en px (taille posée, sinon celle du type) */
@@ -54,7 +60,7 @@ export function wrapStyled(text, st) {
 /** spec de `richLines` pour un libellé */
 export const specOf = (st, basePx, weight) => {
   const size = labelPx(st, basePx);
-  return { size, lh: labelLh(size), weight: weight || 400, bold: !!(st && st.bold) };
+  return { size, lh: leadLh(labelLh(size), st), weight: weight || 400, bold: !!(st && st.bold) };
 };
 /** lignes d'un libellé stylé, coupées sur maxW (1e6 = sans coupure) */
 export const styledLines = (text, st, basePx, weight, maxW) => richLines(wrapStyled(text, st), specOf(st, basePx, weight), maxW);

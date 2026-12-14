@@ -503,8 +503,6 @@ const EN = {
   'Y (px)': 'Y (px)',
   'Chiffre clé (petit)': 'Key figure (small)',
   'Hauteur ajustée au contenu': 'Fit height to content',
-  'Position de la légende (« Dans les barres » : noms des colonnes écrits dans chaque barre, sans légende séparée)':
-    'Legend position (“Inside the bars”: column names written in each bar, no separate legend)',
   'Style de paragraphe': 'Paragraph style',
   'Titre 1': 'Heading 1',
   'Titre 2': 'Heading 2',
@@ -530,12 +528,9 @@ const EN = {
   'Sans contour': 'No outline',
   'Trait fin': 'Thin line',
   Triangle: 'Triangle',
-  'Position horizontale du sunburst (−100 = à gauche, 0 = centré, 100 = à droite ; se règle aussi en tirant la poignée du centre)':
-    'Horizontal position of the sunburst (−100 = left, 0 = centred, 100 = right; also set by pulling the centre handle)',
-  'Position horizontale des bulles (−100 = à gauche, 0 = centrées, 100 = à droite ; se règle aussi en tirant la poignée du centre)':
-    'Horizontal position of the bubbles (−100 = left, 0 = centred, 100 = right; also set by pulling the centre handle)',
-  'Position horizontale des pictogrammes (−100 = à gauche, 0 = centrés, 100 = à droite)':
-    'Horizontal position of the pictograms (−100 = left, 0 = centred, 100 = right)',
+  'Position horizontale du sunburst': 'Horizontal position of the sunburst',
+  'Position horizontale des bulles': 'Horizontal position of the bubbles',
+  'Position horizontale des pictogrammes': 'Horizontal position of the pictograms',
   'Ordre des parts': 'Order of the parts',
   'Par valeur (plus grande d’abord)': 'By value (largest first)',
   'Ordre des données': 'Data order',
@@ -556,13 +551,12 @@ const EN = {
   'Hauteur de la légende sur le côté': 'Height of the side legend',
   'Affichez la légende à gauche ou à droite du graphique pour régler sa hauteur.':
     'Show the legend left or right of the chart to set its height.',
-  'Aimants pour glisser la légende (grille virtuelle ; maintenir Alt pour les ignorer)':
-    'Magnets when dragging the legend (virtual grid; hold Alt to ignore them)',
+  'Aimants pour glisser la légende': 'Magnets when dragging the legend',
   'Affichez la légende pour la glisser dans l’aperçu.': 'Show the legend to drag it in the preview.',
   'Choisissez « En légende » pour les noms des colonnes de données.': 'Choose “In a legend” for the data column names.',
   'Sous l’anneau': 'Below the ring',
   'Au-dessus de l’anneau': 'Above the ring',
-  'Choisissez « Légende sous l’anneau » (ou Auto) pour placer la légende.': 'Choose “Legend below the ring” (or Auto) to place the legend.',
+  'Choisissez « Légende » (ou Auto) dans Libellés pour placer la légende.': 'Choose “Legend” (or Auto) in Labels to place the legend.',
   'Glisser la légende pour la déplacer (Alt : sans aimants)': 'Drag the legend to move it (Alt: no magnets)',
   'Dans les barres': 'Inside the bars',
   'Épaisseur des barres': 'Bar thickness',
@@ -581,8 +575,6 @@ const EN = {
   'Taille des points': 'Point size',
   Petit: 'Small',
   'Choisissez « Tous » ou « Dernier seulement » pour régler la taille des points.': 'Choose “All” or “Last only” to set the point size.',
-  'Position de la légende (« En bout de courbe » : nom de chaque colonne écrit après son dernier point, sans légende séparée)':
-    'Legend position (“At line end”: each column name written after its last point, no separate legend)',
   'En bout de courbe': 'At line end',
   'Trait en tirets': 'Dashed line',
   Fine: 'Thin',
@@ -593,10 +585,7 @@ const EN = {
   'Espace entre les barres d’une même ligne': 'Space between bars of the same row',
   'Espace entre les groupes de barres': 'Space between bar groups',
   'Espace entre les barres d’un même groupe': 'Space between bars of the same group',
-  'Valeurs dans les barres (si elles rentrent)': 'Values inside the bars (if they fit)',
-  'Libellés dans les barres (au pied de la barre)': 'Labels inside the bars (at the foot of the bar)',
-  'Valeurs dans les barres (si affichées ; sinon après la barre quand ça ne rentre pas)':
-    'Values inside the bars (if shown; otherwise after the bar when they do not fit)',
+  'Valeurs dans les barres': 'Values inside the bars',
   Exposant: 'Superscript',
   Indice: 'Subscript',
   'Entrée = nouveau paragraphe · Maj + Entrée = retour à la ligne': 'Enter = new paragraph · Shift + Enter = line break',
@@ -604,8 +593,7 @@ const EN = {
   'Espace entre les éléments': 'Space between items',
   Réduit: 'Reduced',
   'Accolade : espace avant la liste': 'Bracket: space before the list',
-  'Accolade : trait de liaison vers l’extérieur, longueur au-delà de la colonne (px, 0 = aucun)':
-    'Bracket: link line outwards, length beyond the column (px, 0 = none)',
+  'Accolade : trait de liaison (px)': 'Bracket: link line (px)',
   'Aucun (anneau seul)': 'None (ring only)',
   'Trait de liaison : longueur au-delà de la colonne (px)': 'Link line: length beyond the column (px)',
   'Trait de liaison : couleur': 'Link line: colour',
@@ -1021,20 +1009,17 @@ const EN = {
   Flux: 'Flows',
   Nom: 'Name',
   Cible: 'Target',
-  'Largeur des libellés (se règle aussi en tirant le trait entre libellés et barres)':
-    'Label width (also set by dragging the line between labels and bars)',
+  'Largeur des libellés': 'Label width',
   'Maj + Entrée : retour à la ligne': 'Shift + Enter: line break',
   '1 : texte gras, comme l’en-tête · 2 : texte · 3 : texte petit · 4 : texte petit en retrait.':
     '1: bold text, like the header · 2: text · 3: small text · 4: indented small text.',
   'Texte au centre de l’anneau': 'Text in the centre of the ring',
   'Désactivez la comparaison pour déplacer l’anneau.': 'Turn off the comparison to move the ring.',
-  'Position horizontale de l’anneau (−100 = à gauche, 0 = centré, 100 = à droite ; se règle aussi en tirant la poignée du centre)':
-    'Horizontal position of the ring (−100 = left, 0 = centred, 100 = right; also set by dragging the centre handle)',
-  'Décalage vertical de l’anneau (px ; négatif = plus haut, positif = plus bas ; se règle aussi en tirant la poignée du centre)':
-    'Vertical offset of the ring (px; negative = higher, positive = lower; also set by dragging the centre handle)',
+  'Position horizontale de l’anneau': 'Horizontal position of the ring',
+  'Décalage vertical de l’anneau (px)': 'Vertical offset of the ring (px)',
   'Placez les libellés autour de l’anneau, sans comparaison, pour le monter ou le descendre par rapport aux textes.':
     'Place the labels around the ring, without comparison, to move it up or down relative to the texts.',
-  'Comparer deux camemberts côte à côte (2e valeur de chaque segment)': 'Compare two pies side by side (2nd value of each segment)',
+  'Comparer deux camemberts côte à côte': 'Compare two pies side by side',
   'Activez la comparaison pour choisir la taille des deux camemberts.': 'Turn on the comparison to choose the size of the two pies.',
   'Taille des deux camemberts': 'Size of the two pies',
   'Même taille': 'Same size',
@@ -1054,8 +1039,7 @@ const EN = {
   'Légende commune en haut': 'Shared legend above',
   'Légende commune à droite': 'Shared legend on the right',
   'Légende commune à gauche': 'Shared legend on the left',
-  'Valeur dans chaque segment (seulement si elle tient : un anneau épais en accueille plus)':
-    'Value in each segment (only where it fits: a thick ring holds more)',
+  'Valeur dans chaque segment': 'Value in each segment',
   'Pourcentage du total': 'Percentage of the total',
   'Choisissez une valeur dans les segments pour régler ses décimales.': 'Choose a value in the segments to set its decimals.',
   'Décimales des valeurs des segments': 'Decimals of the segment values',
@@ -1090,9 +1074,8 @@ const EN = {
   'La taille s’applique au texte courant et aux listes ; les styles de paragraphe (titres, source…) gardent leur corps. Interlignage en Auto : celui du style (130 % de la taille choisie, grille de 3 px). Interlignage et interlettrage s’appliquent à tout le bloc.':
     'The size applies to body text and lists; paragraph styles (headings, source…) keep their size. Line spacing on Auto: the style’s (130 % of the chosen size, 3 px grid). Line and letter spacing apply to the whole block.',
   réglé: 'set',
-  'Marge entre l’anneau et les libellés de gauche (px ; se règle aussi en tirant le trait orange dans l’aperçu)':
-    'Gap between the ring and the left labels (px; also set by dragging the orange line in the preview)',
-  'Marge entre l’anneau et les libellés de droite (px)': 'Gap between the ring and the right labels (px)',
+  'Marge des libellés de gauche (px)': 'Left labels gap (px)',
+  'Marge des libellés de droite (px)': 'Right labels gap (px)',
   'Niveau 1': 'Level 1',
   'Niveau 2': 'Level 2',
   'Niveau 3': 'Level 3',
@@ -1212,16 +1195,10 @@ const EN = {
   'Avant le premier et après le dernier cercle, la ligne se prolonge (un tiers plein puis des tirets) ou non : « Aucune » fait commencer la ligne au premier cercle.':
     'Before the first and after the last circle the line extends (a third solid, then dashes) or not: “None” makes the line start at the first circle.',
   /* alignement et interlignage */
-  'Interlignage des textes': 'Text line spacing',
-  'Serré (15 px)': 'Tight (15 px)',
-  'Normal (18 px)': 'Normal (18 px)',
-  'Large (21 px)': 'Loose (21 px)',
   'Alignement vertical de la dataviz': 'Dataviz vertical alignment',
   'En bas': 'Bottom',
   'Quand le conteneur est plus haut que le contenu : le contenu se place en haut, au centre ou en bas.':
     'When the container is taller than the content: the content sits at the top, centre or bottom.',
-  'Espace entre les lignes des libellés : serré, normal (18 px) ou large (21 px).':
-    'Space between label lines: tight, normal (18 px) or loose (21 px).',
   /* filet entre sections */
   'Filet au-dessus de la section': 'Rule above the section',
   'Trait de 0,5 pt sur toute la largeur de la page entre cette section et la précédente (sections sur fond blanc, ou deux bandes de couleur côte à côte).':
@@ -1274,8 +1251,7 @@ const EN = {
     'One row per category: cells fill in this order, in the chosen direction (Structure card); a white category stays an empty cell. The mark is chosen per category.',
   'Glisser le sunburst pour le tourner · tirer la poignée du centre pour le déplacer · cliquer un arc ou un nom pour le régler':
     'Drag the sunburst to rotate it · pull the centre handle to move it · click an arc or a name to set it',
-  'Angle de départ (° — 0 = en haut ; se règle aussi en tournant le sunburst à la souris)':
-    'Start angle (° — 0 = top; also set by rotating the sunburst with the mouse)',
+  'Angle de départ (°)': 'Start angle (°)',
   'Sens de remplissage': 'Fill direction',
   'Par ligne, depuis le haut': 'By row, from the top',
   'Par ligne, depuis le bas': 'By row, from the bottom',
@@ -1367,7 +1343,7 @@ const EN = {
   Petits: 'Small',
   Normaux: 'Normal',
   Grands: 'Large',
-  'Opacité des points (« Opaque » : pleins, bulles à 80 %)': 'Point opacity (“Opaque”: solid points, bubbles at 80 %)',
+  'Opacité des points': 'Point opacity',
   Opaque: 'Opaque',
   'Semi-transparent': 'Semi-transparent',
   'Les points prennent la taille de la colonne « Taille » : videz-la pour régler leur taille ici.':
@@ -1499,8 +1475,7 @@ const EN = {
   'En légende': 'In a legend',
   Masqués: 'Hidden',
   'Dans chaque segment': 'In each segment',
-  'Textes qui ne rentrent pas (se déplacent aussi à la main dans l’aperçu)':
-    'Texts that do not fit (can also be moved by hand in the preview)',
+  'Textes qui ne rentrent pas': 'Texts that don’t fit',
   'Au-dessus de la barre': 'Above the bar',
   'En dessous de la barre': 'Below the bar',
   'Efface les positions manuelles des libellés reportés et de leurs traits':
@@ -1520,11 +1495,9 @@ const EN = {
   Coudé: 'Elbow',
   Courbe: 'Curved',
   'À angle droit': 'Right angle',
-  'Angle du coude (se règle aussi par libellé : poignée du coude dans l’aperçu)':
-    'Elbow angle (also set per label: elbow handle in the preview)',
+  'Angle du coude': 'Elbow angle',
   'Choisissez des traits coudés pour régler l’angle du coude.': 'Choose elbow lines to set the elbow angle.',
-  'Courbure (se règle aussi par libellé : poignée au milieu de la courbe dans l’aperçu)':
-    'Curvature (also set per label: handle in the middle of the curve in the preview)',
+  'Courbure du trait': 'Line curvature',
   'Auto (en S)': 'Auto (S-shaped)',
   'Douce, vers le haut': 'Gentle, upwards',
   'Forte, vers le haut': 'Strong, upwards',
@@ -1540,7 +1513,7 @@ const EN = {
   'Écart calculé': 'Computed difference',
   'En %': 'In %',
   Brut: 'Raw',
-  'Valeur affichée (vide = calculée entre la 1re et la dernière ligne)': 'Value shown (empty = computed between the first and last rows)',
+  'Valeur affichée': 'Value shown',
   Données: 'Data',
   'Anneau / camembert': 'Donut / pie',
   Forme: 'Shape',
@@ -1550,13 +1523,12 @@ const EN = {
   Libellés: 'Labels',
   'Auto (selon la largeur)': 'Auto (depends on the width)',
   'Autour de l’anneau': 'Around the ring',
-  'Légende sous l’anneau': 'Legend below the ring',
   'Orientation de l’anneau': 'Ring orientation',
   'Plus grand segment à un angle donné': 'Largest segment at a given angle',
   '1er segment en haut': '1st segment at the top',
   'Manuelle (glisser l’anneau dans l’éditeur)': 'Manual (drag the ring in the editor)',
-  'Angle du plus grand segment (° — 0 = haut, 210 = bas gauche)': 'Largest segment angle (° — 0 = top, 210 = bottom left)',
-  'Angle de départ du 1er segment (° — mode manuel)': 'Start angle of the 1st segment (° — manual mode)',
+  'Angle du plus grand segment (°)': 'Largest segment angle (°)',
+  'Angle de départ du 1er segment (°)': 'Start angle of the 1st segment (°)',
   Couleur: 'Colour',
   Valeur: 'Value',
   'Côté du libellé': 'Label side',
@@ -2485,6 +2457,45 @@ const EN = {
   'Il va dans la catégorie Corbeille, où il reste 30 jours.': 'It goes to the Trash category, where it stays for 30 days.',
   'Sélectionnez-le dans la corbeille puis Restaurer pour le récupérer.': 'Select it in the trash then Restore to get it back.',
   '« Vider la corbeille » supprime définitivement.': '“Empty trash” deletes permanently.',
+  'Le 2e camembert lit la 2e valeur de chaque segment (onglet Données).': 'The 2nd pie reads the 2nd value of each segment (Data tab).',
+  'Milieu du plus grand segment : 0 = en haut, 90 = à droite, 180 = en bas, 210 = en bas à gauche.':
+    'Middle of the largest segment: 0 = top, 90 = right, 180 = bottom, 210 = bottom left.',
+  'Orientation manuelle : se règle aussi en tournant l’anneau à la souris dans l’aperçu.':
+    'Manual orientation: also set by rotating the ring with the mouse in the preview.',
+  '−100 = à gauche, 0 = centré, 100 = à droite. Se règle aussi en tirant la poignée du centre dans l’aperçu.':
+    '−100 = left, 0 = centred, 100 = right. Also set by dragging the centre handle in the preview.',
+  'Négatif = plus haut, positif = plus bas. Se règle aussi en tirant la poignée du centre dans l’aperçu.':
+    'Negative = higher, positive = lower. Also set by dragging the centre handle in the preview.',
+  'Distance entre l’anneau et la colonne de libellés (0 = automatique). Se règle aussi en tirant le trait orange dans l’aperçu.':
+    'Distance between the ring and the label column (0 = automatic). Also set by dragging the orange line in the preview.',
+  'Écrite seulement si elle tient dans le segment : un anneau épais en accueille plus.':
+    'Written only if it fits in the segment: a thick ring holds more.',
+  'Se règle aussi libellé par libellé : poignée du coude dans l’aperçu.': 'Also set label by label: elbow handle in the preview.',
+  'Se règle aussi libellé par libellé : poignée au milieu de la courbe dans l’aperçu.':
+    'Also set label by label: handle in the middle of the curve in the preview.',
+  'En haut, en bas, sur le côté ou libre (glissée dans l’aperçu). « Dans les barres » et « En bout de courbe » écrivent le nom de chaque colonne à côté de sa forme, sans légende séparée.':
+    'Top, bottom, on the side or free (dragged in the preview). “Inside the bars” and “At line end” write each column’s name next to its shape, with no separate legend.',
+  'La légende s’accroche à une grille virtuelle en glissant. Maintenir Alt pour l’ignorer.':
+    'The legend snaps to a virtual grid while dragging. Hold Alt to ignore it.',
+  'Le nom de chaque ligne s’écrit dans sa barre, au pied de la barre, au lieu d’à côté.':
+    'Each row’s name is written inside its bar, at the foot of the bar, instead of beside it.',
+  'Part de la largeur réservée aux libellés. Se règle aussi en tirant le trait entre libellés et barres dans l’aperçu.':
+    'Share of the width kept for the labels. Also set by dragging the line between labels and bars in the preview.',
+  'Quand elles tiennent ; sinon, elles s’écrivent après la barre.': 'When they fit; otherwise they are written after the bar.',
+  'Place des valeurs trop longues pour leur segment. Elles se déplacent aussi une à une dans l’aperçu.':
+    'Where values too long for their segment go. They can also be moved one by one in the preview.',
+  '« Opaque » : points pleins, bulles à 80 %.': '“Opaque”: solid points, bubbles at 80 %.',
+  '0 = en haut. Se règle aussi en tournant le sunburst à la souris dans l’aperçu.':
+    '0 = top. Also set by rotating the sunburst with the mouse in the preview.',
+  '−100 = à gauche, 0 = centrés, 100 = à droite.': '−100 = left, 0 = centred, 100 = right.',
+  'Longueur du trait vers l’extérieur, au-delà de la colonne ; 0 = aucun trait.':
+    'Length of the line outwards, beyond the column; 0 = no line.',
+  'Vide = écart calculé entre la 1re et la dernière ligne.': 'Empty = change computed between the first and last rows.',
+  Emplacement: 'Placement',
+  'Texte central': 'Centre text',
+  'Déplacer la barre': 'Move the bar',
+  'Interlignage normal': 'Normal line spacing',
+  'Interlignage large': 'Wide line spacing',
 };
 export const DICT = { en: EN }; // exporté pour scripts/check-i18n.mjs
 

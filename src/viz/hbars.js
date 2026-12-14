@@ -81,6 +81,7 @@ const pPath = (x, y, w, h, rl, rr) => {
 
 export default {
   label: 'Barres horizontales',
+  leads: true, // libellés sur plusieurs lignes : la barre du libellé propose l'interlignage (serré, normal, large)
   icon: 'align-box-left-middle',
   family: 'compare',
   defaults: () => ({
@@ -205,7 +206,7 @@ export default {
       k: 'nameWidth',
       g: 'labels',
       t: 'select',
-      label: 'Largeur des libellés (se règle aussi en tirant le trait entre libellés et barres)',
+      label: 'Largeur des libellés',
       options: NAME_W_OPTIONS,
       def: 'auto',
       when: (o) => !o.labelIn && !o.hideLabels,
@@ -217,7 +218,7 @@ export default {
       when: (o) => !!o.showValues,
       why: 'Activez « Afficher les valeurs » pour les écrire dans les barres.',
       t: 'bool',
-      label: 'Valeurs dans les barres (si affichées ; sinon après la barre quand ça ne rentre pas)',
+      label: 'Valeurs dans les barres',
     },
     ...axesFields(ORIGIN, {
       baselineWhen: {
@@ -235,7 +236,7 @@ export default {
       when: (o) => !!o.legend || o.legendPos === 'inside',
       why: 'Activez « Afficher la légende » pour choisir sa position.',
       t: 'select',
-      label: 'Position de la légende (« Dans les barres » : noms des colonnes écrits dans chaque barre, sans légende séparée)',
+      label: 'Position de la légende',
       options: { bottom: 'En bas', top: 'En haut', inside: 'Dans les barres', ...LEGEND_SIDES },
     },
     ...legendPlaceFields((o) => !!o.legend && o.legendPos !== 'inside' && !o.legendIn),

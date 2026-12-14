@@ -62,7 +62,7 @@ export function calloutFields(extraWhen = () => true, why = null) {
       t: 'text',
       fmt: 'plain',
       single: true,
-      label: 'Valeur affichée (vide = calculée entre la 1re et la dernière ligne)',
+      label: 'Valeur affichée',
       placeholder: (o) => calloutAuto(o),
     },
     { k: 'callout.text', g: 'bracket', when: on, why: WHY, t: 'text', fmt: 'basic', label: 'Texte de l’accolade' },

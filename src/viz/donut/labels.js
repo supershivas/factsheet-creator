@@ -1,6 +1,7 @@
 /* Anneau — styles des libellés (titre et texte) : style du document, anciens réglages de taille et graisse, style posé dans l'aperçu. */
 import { pxOf, SERIF, SANS, richLines } from '../util.js';
 import { styleOf, wrapStyled } from '../labelstyle.js';
+import { LEAD } from './shared.js';
 
 /** Style d'une partie des libellés (titre ou texte) d'après un style du document (`T` = styles du rendu, menu Texte).
     Défauts (titre « Texte gras », texte « Texte ») : corps du texte courant et interlignage `leading`, comme avant les styles. */
@@ -49,7 +50,7 @@ function tuneSpec(spec, size, weight, T, LH, scale) {
 }
 /** Style posé dans l'aperçu (barre de mise en forme, canal `title` ou `text` : viz/labelstyle.js) sur un style de libellé :
     corps en pt (interlignage au même rapport), gras forcé ou retiré ; italique, souligné et couleur passent par `wrapStyled`. */
-function styledSpec(spec, st) {
+function styledSpec(spec, st, base) {
   const out = { ...spec };
   if (+st.size > 0) {
     const px = pxOf(+st.size),
@@ -61,6 +62,9 @@ function styledSpec(spec, st) {
     out.weight = st.bold ? 700 : 400;
     out.bold = false;
   }
+  /* interlignage posé dans l'aperçu (serré, normal, large) : au rapport des crans de l'anneau, à partir de celui de la dataviz (`leading`) */
+  if (LEAD[st.lead] && st.lead !== (base || 'normal'))
+    out.lh = Math.max(Math.ceil(out.size / 1.5) * 1.5, Math.round((out.lh * LEAD[st.lead]) / LEAD[base || 'normal'] / 1.5) * 1.5);
   return out;
 }
 /** Styles du titre et du texte des libellés d'un anneau (style du document, anciens réglages de taille et graisse,
@@ -69,7 +73,8 @@ export function labelSpecs(o, T, LH, env) {
   const scale = (env && env.rc && env.rc.textSet && env.rc.textSet.scale) || 1;
   const titleSpec = tuneSpec(labelSpec(T, o.labelTitle || 'bold', LH, true), o.labelTitleSize, o.labelTitleWeight, T, LH, scale),
     textSpec = tuneSpec(labelSpec(T, o.labelText || 'body', LH, false), o.labelTextSize, o.labelTextWeight, T, LH, scale);
-  const specOf = (g, chan) => styledSpec(chan === 'title' ? titleSpec : textSpec, styleOf(o, g, chan));
+  const specOf = (g, chan) =>
+    styledSpec(chan === 'title' ? titleSpec : textSpec, styleOf(o, g, chan), LEAD[o.leading] ? o.leading : 'normal');
   /** lignes d'une partie du libellé ; `tag` (éditeur) = chemin cliquable posé sur chaque ligne (`data-text`, drawRich) */
   const lines = (g, chan, maxW, tag) => {
     const txt = g[chan];

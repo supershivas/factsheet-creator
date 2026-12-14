@@ -137,7 +137,7 @@ function stackFields(dir) {
             k: 'valuesOut',
             g: 'labels',
             t: 'select',
-            label: 'Textes qui ne rentrent pas (se déplacent aussi à la main dans l’aperçu)',
+            label: 'Textes qui ne rentrent pas',
             options: { above: 'Au-dessus de la barre', below: 'En dessous de la barre' },
             def: 'above',
           },
@@ -831,6 +831,7 @@ const textItems = (o) => (o.rows || []).map((r, i) => ({ obj: r, k: 'label', lab
 
 export const hstack = {
   label: 'Barres empilées horizontales',
+  leads: true, // libellés sur plusieurs lignes : la barre du libellé propose l'interlignage (serré, normal, large)
   icon: 'progress',
   family: 'compare',
   heights: ['auto', 'fixed', 'fill'],
@@ -844,6 +845,7 @@ export const hstack = {
 
 export const vstack = {
   label: 'Barres empilées verticales',
+  leads: true, // libellés sur plusieurs lignes : la barre du libellé propose l'interlignage (serré, normal, large)
   icon: 'columns-3',
   family: 'compare',
   heights: ['auto', 'fixed', 'fill'],

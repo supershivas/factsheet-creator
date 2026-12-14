@@ -30,6 +30,37 @@ export const HELP = {
   'Couleur du texte':
     'Couleur de tout le texte de cet élément (titres, textes, dataviz). Une couleur choisie dans le texte lui-même l’emporte.',
   /* dataviz */
+  'Comparer deux camemberts côte à côte': 'Le 2e camembert lit la 2e valeur de chaque segment (onglet Données).',
+  'Angle du plus grand segment (°)': 'Milieu du plus grand segment : 0 = en haut, 90 = à droite, 180 = en bas, 210 = en bas à gauche.',
+  'Angle de départ du 1er segment (°)': 'Orientation manuelle : se règle aussi en tournant l’anneau à la souris dans l’aperçu.',
+  'Position horizontale de l’anneau':
+    '−100 = à gauche, 0 = centré, 100 = à droite. Se règle aussi en tirant la poignée du centre dans l’aperçu.',
+  'Décalage vertical de l’anneau (px)':
+    'Négatif = plus haut, positif = plus bas. Se règle aussi en tirant la poignée du centre dans l’aperçu.',
+  'Marge des libellés de gauche (px)':
+    'Distance entre l’anneau et la colonne de libellés (0 = automatique). Se règle aussi en tirant le trait orange dans l’aperçu.',
+  'Marge des libellés de droite (px)':
+    'Distance entre l’anneau et la colonne de libellés (0 = automatique). Se règle aussi en tirant le trait orange dans l’aperçu.',
+  'Valeur dans chaque segment': 'Écrite seulement si elle tient dans le segment : un anneau épais en accueille plus.',
+  'Angle du coude': 'Se règle aussi libellé par libellé : poignée du coude dans l’aperçu.',
+  'Courbure du trait': 'Se règle aussi libellé par libellé : poignée au milieu de la courbe dans l’aperçu.',
+  'Position de la légende':
+    'En haut, en bas, sur le côté ou libre (glissée dans l’aperçu). « Dans les barres » et « En bout de courbe » écrivent le nom de chaque colonne à côté de sa forme, sans légende séparée.',
+  'Aimants pour glisser la légende': 'La légende s’accroche à une grille virtuelle en glissant. Maintenir Alt pour l’ignorer.',
+  'Libellés dans les barres': 'Le nom de chaque ligne s’écrit dans sa barre, au pied de la barre, au lieu d’à côté.',
+  'Largeur des libellés':
+    'Part de la largeur réservée aux libellés. Se règle aussi en tirant le trait entre libellés et barres dans l’aperçu.',
+  'Valeurs dans les barres': 'Quand elles tiennent ; sinon, elles s’écrivent après la barre.',
+  'Textes qui ne rentrent pas': 'Place des valeurs trop longues pour leur segment. Elles se déplacent aussi une à une dans l’aperçu.',
+  'Opacité des points': '« Opaque » : points pleins, bulles à 80 %.',
+  'Angle de départ (°)': '0 = en haut. Se règle aussi en tournant le sunburst à la souris dans l’aperçu.',
+  'Position horizontale du sunburst':
+    '−100 = à gauche, 0 = centré, 100 = à droite. Se règle aussi en tirant la poignée du centre dans l’aperçu.',
+  'Position horizontale des bulles':
+    '−100 = à gauche, 0 = centré, 100 = à droite. Se règle aussi en tirant la poignée du centre dans l’aperçu.',
+  'Position horizontale des pictogrammes': '−100 = à gauche, 0 = centrés, 100 = à droite.',
+  'Accolade : trait de liaison (px)': 'Longueur du trait vers l’extérieur, au-delà de la colonne ; 0 = aucun trait.',
+  'Valeur affichée': 'Vide = écart calculé entre la 1re et la dernière ligne.',
   'Type de dataviz': 'Change le type du graphique en gardant le titre et, quand la forme est la même, les données.',
   Hauteur:
     'Automatique : hauteur naturelle. Proportion : fraction de la largeur. Fixe : en pixels. Remplir : occupe la place restante de la page.',
@@ -72,7 +103,6 @@ export const HELP = {
     'Quand les textes autour de l’anneau sont plus hauts que lui : l’anneau se place en haut, centré sur le contenu ou en bas ; les traits de repère suivent.',
   'Alignement vertical de la dataviz':
     'Quand le conteneur est plus haut que le contenu : le contenu se place en haut, au centre ou en bas.',
-  'Interlignage des textes': 'Espace entre les lignes des libellés : serré, normal (18 px) ou large (21 px).',
   'Extrémités de la ligne':
     'Avant le premier et après le dernier cercle, la ligne se prolonge (un tiers plein puis des tirets) ou non : « Aucune » fait commencer la ligne au premier cercle.',
   'Largeur des nœuds (px)': 'Épaisseur des barres verticales du diagramme de Sankey.',

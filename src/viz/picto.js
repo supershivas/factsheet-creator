@@ -356,9 +356,7 @@ function make(variant) {
               options: { '2:1': '2:1 (large)', '16:9': '16:9', '3:2': '3:2', '1:1': '1:1 (carré)' },
             },
             /* simple horizontal : libellés, pictogrammes et valeurs forment un bloc plus étroit que la dataviz, placé à gauche d'origine */
-            ...(variant === 'single_h'
-              ? [shapeXField('Position horizontale des pictogrammes (−100 = à gauche, 0 = centrés, 100 = à droite)', -100)]
-              : []),
+            ...(variant === 'single_h' ? [shapeXField('Position horizontale des pictogrammes', -100)] : []),
           ],
     ),
     actions: [biggestFirst(rowValue)],

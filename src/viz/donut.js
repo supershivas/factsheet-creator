@@ -41,6 +41,9 @@ const DONUT = {
     title: { size: 'labelTitleSize', bold: 'labelTitleWeight' },
     text: { size: 'labelTextSize', bold: 'labelTextWeight' },
   },
+  /** interlignage de base des libellés (ancien réglage de la carte, `leading`) : cran affiché par la barre du libellé tant qu'aucun n'est posé */
+  leadBase: (o) => (o && ['tight', 'loose'].includes(o.leading) ? o.leading : 'normal'),
+  leads: true, // libellés sur plusieurs lignes : la barre du libellé propose l'interlignage (serré, normal, large)
   icon: 'chart-donut',
   family: 'part',
   boxed: true,

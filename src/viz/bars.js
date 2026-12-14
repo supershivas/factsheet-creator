@@ -78,6 +78,7 @@ export default {
   label: 'Barres (jumelées, groupées, empilées)',
   /** aspect des anciens défauts (accolade affichée, valeur saisie) : fiche d'exemple et documents de référence seulement (`withAxesOrigin`), jamais à la migration */
   legacyLook: { callout: { on: true, value: '+64%', text: 'text to the figures' } },
+  leads: true, // libellés sur plusieurs lignes : la barre du libellé propose l'interlignage (serré, normal, large)
   icon: 'chart-bar',
   family: 'compare',
   defaults: () => ({
@@ -139,7 +140,7 @@ export default {
       when: (o) => !!o.legend || o.legendPos === 'inside',
       why: 'Activez « Afficher la légende » pour choisir sa position.',
       t: 'select',
-      label: 'Position de la légende (« Dans les barres » : noms des colonnes écrits dans chaque barre, sans légende séparée)',
+      label: 'Position de la légende',
       options: { bottom: 'En bas', top: 'En haut', inside: 'Dans les barres', ...LEGEND_SIDES },
     },
     ...legendPlaceFields((o) => !!o.legend && o.legendPos !== 'inside' && !o.legendIn),
@@ -194,14 +195,14 @@ export default {
       when: (o) => !!o.showValues,
       why: 'Activez « Afficher les valeurs » pour les écrire dans les barres.',
       t: 'bool',
-      label: 'Valeurs dans les barres (si elles rentrent)',
+      label: 'Valeurs dans les barres',
     },
     { k: 'hideLabels', g: 'labels', t: 'bool', label: 'Masquer les libellés des barres' },
     {
       k: 'labelIn',
       g: 'labels',
       t: 'bool',
-      label: 'Libellés dans les barres (au pied de la barre)',
+      label: 'Libellés dans les barres',
       when: (o) => !o.hideLabels,
       why: 'Désactivez « Masquer les libellés des barres » pour les écrire dans les barres.',
     },
