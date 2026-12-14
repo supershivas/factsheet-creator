@@ -40,6 +40,25 @@ export default {
   renameNode: renameHierNode, // nom d'un nœud réécrit dans l'aperçu
   icon: 'chart-arcs',
   family: 'hier',
+  editHint: 'Glisser le sunburst pour le tourner · cliquer un arc ou un nom pour le régler',
+  /* tourner à la souris : même geste que l'anneau (`startAngle`, en degrés, 0 = haut, sens horaire) */
+  edit: {
+    start(hit, o, meta, api, pt0) {
+      if (hit.kind !== 'ring' || !meta) return null;
+      const ang = (pt) => (Math.atan2(pt.x - meta.cx, -(pt.y - meta.cy)) * 180) / Math.PI,
+        a0 = ang(pt0),
+        s0 = +o.startAngle || 0;
+      let moved = false;
+      return {
+        move(pt) {
+          if (!moved && Math.hypot(pt.x - pt0.x, pt.y - pt0.y) < 3) return;
+          moved = true;
+          o.startAngle = Math.round((((s0 + ang(pt) - a0) % 360) + 360) % 360);
+          api.redraw();
+        },
+      };
+    },
+  },
   defaults: () => ({
     ratio: '1:1',
     hole: 0.22,
@@ -62,6 +81,15 @@ export default {
       label: 'Séparation des anneaux',
       options: { none: 'Aucune', thin: 'Fine', wide: 'Large' },
       def: 'none',
+    },
+    {
+      k: 'startAngle',
+      g: 'struct',
+      t: 'number',
+      label: 'Angle de départ (° — 0 = en haut ; se règle aussi en tournant le sunburst à la souris)',
+      min: 0,
+      max: 359,
+      def: 0,
     },
     { k: 'hole', g: 'dims', t: 'number', label: 'Trou central (0 à 0,6 du rayon)', min: 0, max: 0.6, step: 0.02 },
     { k: 'showLabels', g: 'labels', t: 'bool', label: 'Afficher les noms sur les arcs' },
@@ -123,6 +151,7 @@ export default {
     const depth = root.height,
       ring = (R - hole) / depth;
     partition().size([Math.PI * 2, 1])(root);
+    const turn = ((((+o.startAngle || 0) % 360) + 360) % 360) * (Math.PI / 180); // rotation de tout le sunburst (0 = 1er arc en haut)
     const g = s('g', { transform: `translate(${W / 2},${R + 1})` }),
       labels = s('g');
     for (const n of root.descendants()) {
@@ -134,7 +163,8 @@ export default {
         rg = n.depth > 1 ? Math.min(RING_GAP[o.ringGap] ?? 0, ring / 3) : 0; // l'anneau du centre garde son bord intérieur
       g.append(
         s('path', {
-          d: arc(n.x0, n.x1, r0 + rg, r1),
+          d: arc(n.x0 + turn, n.x1 + turn, r0 + rg, r1),
+          'data-hit': env.ui ? 'ring:0' : null, // glisser = tourner (edit.start)
           fill: colorRef(key),
           'fill-opacity': a,
           'data-color': env.ui ? topColorPath(o.rows, topOf(n).data.name) : null, // couleur du niveau 1, cliquable dans l'aperçu
@@ -143,7 +173,7 @@ export default {
         }),
       );
       if (o.showLabels) {
-        const mid = (n.x0 + n.x1) / 2,
+        const mid = (n.x0 + n.x1) / 2 + turn,
           rm = (r0 + r1) / 2,
           arcLen = (n.x1 - n.x0) * rm,
           name = n.data.name;
@@ -185,6 +215,8 @@ export default {
       );
     }
     if (LG) drawLegendWrap(svg, LG, H - LG.h);
-    return { node: svg };
+    /* centre pour le geste de rotation ; légende en haut : tout descend de sa réserve (legendTop, viz/index.js) */
+    const down = LG && o.legendPos === 'top' ? LG.lines.length * (VIZ.legendH + 3) + VIZ.legendGap : 0;
+    return { node: svg, meta: { cx: W / 2, cy: R + 1 + down } };
   },
 };

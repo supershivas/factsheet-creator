@@ -93,6 +93,10 @@ test('contrat des dataviz : aucun texte dessiné sans prise dans l’éditeur', 
       ['donut', { layout: 'around', segValues: 'pct' }],
       ['hstack', { names: 'legend' }],
       ['vstack', { names: 'legend' }],
+      ['sankey', { orientation: 'vertical' }],
+      ['bars', { labelAngle: '45' }],
+      ['line', { labelAngle: '90' }],
+      ['sunburst', { startAngle: 120 }],
     ];
     const out = {};
     for (const [kind, extra] of VARIANTS) {

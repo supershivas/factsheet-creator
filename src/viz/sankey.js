@@ -64,6 +64,14 @@ export default {
       options: { '2:1': '2:1 (large)', '16:9': '16:9', '3:2': '3:2', '1:1': '1:1 (carré)' },
     },
     {
+      k: 'orientation',
+      g: 'struct',
+      t: 'select',
+      label: 'Sens des flux',
+      options: { horizontal: 'De gauche à droite', vertical: 'De haut en bas' },
+      def: 'horizontal',
+    },
+    {
       k: 'align',
       g: 'struct',
       t: 'select',
@@ -147,6 +155,77 @@ export default {
         color: r.color || '',
       }))
       .filter((l) => l.source && l.target && l.source !== l.target && l.value > 0);
+    /* flux de haut en bas : même calcul que de gauche à droite dans un repère tourné (sens du flux = hauteur, étendue = largeur),
+       puis x ↔ y ; noms au-dessus des nœuds du haut, sous les autres */
+    const vertical = () => {
+      const maxPx = Math.max(capPx, ...names.map((nm) => LS(nm).px)),
+        labH = o.hideLabels && !o.showValues ? 0 : Math.ceil(maxPx * 1.5);
+      const V = sankey()
+        .nodeId((d) => d.name)
+        .nodeWidth(+o.nodeW || 12)
+        .nodePadding(+o.nodePad || 0)
+        .nodeAlign(ALIGN[o.align] || sankeyJustify)
+        .extent([
+          [labH, 4],
+          [Math.max(labH + 40, H - labH), W - 4],
+        ])({ nodes: names.map((name) => ({ name })), links: links.map((l) => ({ ...l })) });
+      const top = Math.min(...V.nodes.map((n) => n.layer));
+      const vColor = new Map(V.nodes.map((n, i) => [n.name, ((o.nodeColors || {})[n.name] || {}).color || autoColor('', i)]));
+      const linkG = s('g', { fill: 'none' }),
+        nodeG = s('g'),
+        textG = s('g');
+      for (const l of V.links) {
+        const y0 = l.source.x1,
+          y1 = l.target.x0,
+          ym = (y0 + y1) / 2,
+          key = l.color || vColor.get(l.source.name);
+        linkG.append(
+          s('path', {
+            d: `M${l.y0},${y0}C${l.y0},${ym} ${l.y1},${ym} ${l.y1},${y1}`,
+            stroke: colorRef(key),
+            'stroke-width': Math.max(1, l.width),
+            'stroke-opacity': LINK_OPACITY[o.linkOpacity] ?? LINK_OPACITY.normal,
+            'data-color': env.ui ? `rows.${l.ri}.color` : null,
+          }),
+        );
+      }
+      for (const n of V.nodes) {
+        const w = Math.max(1, n.y1 - n.y0);
+        nodeG.append(
+          s('rect', {
+            x: n.y0,
+            y: n.x0,
+            width: w,
+            height: n.x1 - n.x0,
+            rx: Math.min(radiusOf(env), (n.x1 - n.x0) / 2),
+            fill: colorRef(vColor.get(n.name)),
+            'data-color': env.ui ? `ncolor:${n.name}` : null,
+            ...strokeAttrs(STROKE_K[o.nodeLine] ?? 1),
+          }),
+        );
+        if (!lab(n.name, n.value)) continue;
+        const L = LS(n.name),
+          f = fitText(lab(n.name, n.value), L.weight, SANS, L.px, Math.max(40, w + (+o.nodePad || 0)), 0.7),
+          above = n.layer === top;
+        textG.append(
+          s(
+            'text',
+            {
+              x: (n.y0 + n.y1) / 2,
+              y: above ? n.x0 - 5 - 0.2 * f.size : n.x1 + 5 + 0.8 * f.size,
+              'text-anchor': 'middle',
+              'font-size': f.size,
+              ...L.attrs,
+              'font-weight': L.weight,
+              style: { ...(L.attrs.style || {}), paintOrder: 'stroke', stroke: '#fff', strokeWidth: '3px', strokeLinejoin: 'round' },
+            },
+            f.text,
+          ),
+        );
+      }
+      svg.append(linkG, nodeG, textG);
+      return { node: svg };
+    };
     const note = (msg) => {
       svg.append(s('text', { x: 0, y: capPx, 'font-size': capPx }, msg));
       return { node: svg };
@@ -173,6 +252,7 @@ export default {
     }
     /* marges pour les libellés des colonnes de gauche et de droite, puis calcul définitif */
     const maxLayer = Math.max(...g.nodes.map((n) => n.layer));
+    if (o.orientation === 'vertical') return vertical();
     const wOf = (side) =>
       Math.min(
         W * 0.28,

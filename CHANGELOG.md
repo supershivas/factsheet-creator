@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.21.0 — 2026-12-14
+- Le sunburst se tourne : angle de départ dans la carte Structure, ou en le faisant tourner à la souris dans l’aperçu
+- Gaufre : sens de remplissage (par ligne ou par colonne, depuis le haut ou le bas) ; enquête : réponses en anneaux, en secteurs ou en bandes ; Sankey : flux de haut en bas
+- Barres et courbes : libellés sous l’axe inclinés à 45° ou verticaux (carte Axes et grille)
+
 ## 1.20.0 — 2026-12-14
 - Dans l’éditeur de dataviz, tous les textes se règlent au clic : graduations des axes, valeurs (heatmap, bulles, treemap, pictogrammes), total du sunburst, écarts et notes de la heatmap, noms des colonnes écrits dans les barres ou au bout des courbes, légende du nuage de points
 - Une valeur se modifie au clic dans tous les types : directement sur le chiffre, ou dans un champ « Valeur » quand on clique un libellé (anneau, gaufre, enquête, sunburst, bulles, treemap)

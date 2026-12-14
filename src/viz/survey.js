@@ -22,6 +22,17 @@ function hexDisc(n, d) {
   return pts.slice(0, n);
 }
 
+/** ordre dans lequel les réponses prennent les points du nuage (même nuage) : anneaux depuis le centre (def), secteurs dans le sens
+    horaire depuis le haut, bandes de haut en bas */
+function fillOrder(pts, mode) {
+  if (mode === 'sectors') {
+    const a = (p) => (Math.atan2(p[0], -p[1]) + Math.PI * 2) % (Math.PI * 2);
+    return pts.slice().sort((p, q) => a(p) - a(q) || p[2] - q[2]);
+  }
+  if (mode === 'bands') return pts.slice().sort((p, q) => p[1] - q[1] || p[0] - q[0]);
+  return pts;
+}
+
 export default {
   label: 'Résultats d’enquête',
   /** nom d'un groupe réécrit dans l'aperçu : toutes ses lignes */
@@ -54,6 +65,14 @@ export default {
   }),
   fields: [
     { k: 'perDot', g: 'struct', t: 'number', label: 'Répondants par point (0 = automatique)', min: 0, step: 'any' },
+    {
+      k: 'fillOrder',
+      g: 'struct',
+      t: 'select',
+      label: 'Disposition des réponses',
+      options: { rings: 'En anneaux (la 1re au centre)', sectors: 'En secteurs (depuis le haut)', bands: 'En bandes (de haut en bas)' },
+      def: 'rings',
+    },
     { k: 'perRow', g: 'struct', t: 'number', label: 'Groupes par ligne (0 = automatique)', min: 0, max: 6 },
     {
       k: 'dotSize',
@@ -183,7 +202,7 @@ export default {
         );
       }
       const cy = y0 + nameH + clusterR,
-        pts = hexDisc(totals[gi], d),
+        pts = fillOrder(hexDisc(totals[gi], d), o.fillOrder),
         gEl = s('g');
       let i = 0;
       answers.forEach((a, ai) => {

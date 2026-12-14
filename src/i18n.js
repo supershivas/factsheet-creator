@@ -1219,8 +1219,29 @@ const EN = {
   'Autres logements': 'Other housing',
   Repère: 'Mark',
   'Icône ·': 'Icon ·',
-  'Une ligne par catégorie : les cases se remplissent dans cet ordre, ligne par ligne ; une catégorie blanche reste une case vide. Le repère se choisit par catégorie.':
-    'One row per category: cells fill in this order, row by row; a white category stays an empty cell. The mark is chosen per category.',
+  'Une ligne par catégorie : les cases se remplissent dans cet ordre, dans le sens choisi (carte Structure) ; une catégorie blanche reste une case vide. Le repère se choisit par catégorie.':
+    'One row per category: cells fill in this order, in the chosen direction (Structure card); a white category stays an empty cell. The mark is chosen per category.',
+  'Glisser le sunburst pour le tourner · cliquer un arc ou un nom pour le régler':
+    'Drag the sunburst to rotate it · click an arc or a name to adjust it',
+  'Angle de départ (° — 0 = en haut ; se règle aussi en tournant le sunburst à la souris)':
+    'Start angle (° — 0 = top; also set by rotating the sunburst with the mouse)',
+  'Sens de remplissage': 'Fill direction',
+  'Par ligne, depuis le haut': 'By row, from the top',
+  'Par ligne, depuis le bas': 'By row, from the bottom',
+  'Par colonne, depuis la gauche': 'By column, from the left',
+  'Par colonne, depuis le bas': 'By column, from the bottom',
+  'Disposition des réponses': 'Answer layout',
+  'En anneaux (la 1re au centre)': 'Rings (first in the centre)',
+  'En secteurs (depuis le haut)': 'Sectors (from the top)',
+  'En bandes (de haut en bas)': 'Bands (top to bottom)',
+  'Sens des flux': 'Flow direction',
+  'De gauche à droite': 'Left to right',
+  'De haut en bas': 'Top to bottom',
+  'Libellés sous l’axe': 'Labels under the axis',
+  'À plat': 'Flat',
+  'Inclinés (45°)': 'Slanted (45°)',
+  'Verticaux (90°)': 'Vertical (90°)',
+  'Affichez les libellés sous l’axe pour les incliner.': 'Show the labels under the axis to slant them.',
   'Un chiffre clé (par exemple 14 %) et son texte à côté de la dataviz, qui prend alors la part de largeur choisie.':
     'A key figure (e.g. 14 %) and its text beside the dataviz, which then takes the chosen share of the width.',
   'Taille du chiffre': 'Figure size',

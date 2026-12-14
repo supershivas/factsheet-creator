@@ -86,6 +86,22 @@ export function tagText(node, env, path, chan) {
   return node;
 }
 
+/** Libellés de catégorie sous un axe horizontal, tournés (`labelAngle` : '45' | '90' ; absent ou '0' = à plat, aspect d'origine) */
+export const labelAngle = (o) => ({ 45: 45, 90: 90 })[o && o.labelAngle] || 0;
+/** libellé tourné : une seule ligne (retours saisis remplacés par une espace), style posé dans l'aperçu compris */
+export function rotLabel(text, st, basePx, weight) {
+  const lines = styledLines(String(text || '').replace(/\r?\n|\u2028/g, ' '), st, basePx, weight, 1e6);
+  return { lines, w: Math.max(0, ...lines.map((l) => l.w)), lh: lines.reduce((a, l) => a + l.lh, 0) };
+}
+/** hauteur occupée sous l'axe par un libellé tourné de `deg` degrés */
+export const rotHeight = (L, deg) => L.w * Math.sin((deg * Math.PI) / 180) + L.lh * Math.cos((deg * Math.PI) / 180);
+/** dessine le libellé : sa fin est accrochée sous le centre de la case (x, top), le texte descend vers la gauche */
+export function drawRotLabel(L, x, top, deg) {
+  const g = drawStyled(L.lines, 0, 0, 'end');
+  g.setAttribute('transform', `translate(${x} ${top + (L.lh / 2) * Math.cos((deg * Math.PI) / 180)}) rotate(${-deg})`);
+  return g;
+}
+
 /** Libellé d'une ligne ajusté à une largeur (types qui réduisent le corps pour tenir : courbes, pictogrammes…) :
     lignes de `richLines` sur une seule ligne, corps réduit jusqu'à `minK` s'il le faut */
 export function fitLines(text, st, basePx, weight, maxW, minK = 0.6) {

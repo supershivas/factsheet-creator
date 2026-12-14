@@ -51,8 +51,8 @@ import {
   serName,
   serPx,
 } from './util.js';
-import { styleOf, needsRich, styledLines, drawStyled, tagText } from './labelstyle.js';
-import { axesFields, axisTitleFields, refFields } from './axes.js';
+import { styleOf, needsRich, styledLines, drawStyled, tagText, labelAngle, rotLabel, rotHeight, drawRotLabel } from './labelstyle.js';
+import { axesFields, axisTitleFields, refFields, labelAngleField } from './axes.js';
 import { t } from '../i18n.js';
 
 /** Aspect d'origine de la carte « Axes et grille » (barres d'avant la carte : ni grille, ni valeurs d'axe, ni ligne de base) */
@@ -127,6 +127,7 @@ export default {
     },
     ...axesFields(ORIGIN),
     ...axisTitleFields(),
+    labelAngleField(),
     ...refFields(),
     { k: 'legend', g: 'labels', t: 'bool', label: 'Afficher la légende' },
     {
@@ -286,15 +287,17 @@ export default {
     const tk = grid || axV ? ticks(0, max, gridN(o, 5)) : null,
       tickTxt = (v) => withUnit(o, tickFmt(v, tk, env.locale, o.decimals)),
       TK = tickStyle(o, env, capPx);
-    const px0 = axV ? Math.max(0, ...tk.out.map((v) => TK.w(tickTxt(v)))) + 8 : 0;
-    const slot = (x1 - px0) / n;
+    let px0 = axV ? Math.max(0, ...tk.out.map((v) => TK.w(tickTxt(v)))) + 8 : 0;
+    let slot = (x1 - px0) / n;
     /* noms des catégories : sur plusieurs lignes s'il le faut (retours saisis, puis largeur de la case), jamais coupés ni réduits */
     /* style des libellés : tous (carte Textes) puis chacun (`rows[i].st`) ; un libellé stylé passe par le texte riche */
     const labLh = labelLh(capPx),
       stOf = rows.map((r) => styleOf(o, r)),
       richOf = (i) => needsRich(rows[i].label, stOf[i]),
+      rot = o.labelIn || o.hideLabels ? 0 : labelAngle(o), // libellés tournés (carte Axes et grille)
+      rotL = rot ? rows.map((r, i) => rotLabel(r.label, stOf[i], capPx, T.caption.weight)) : null,
       catLines =
-        o.labelIn || o.hideLabels
+        o.labelIn || o.hideLabels || rot
           ? []
           : rows.map((r, i) =>
               richOf(i)
@@ -302,8 +305,17 @@ export default {
                 : wrapLabel(r.label, T.caption.weight, capPx, Math.max(10, slot - 3)),
             ),
       linesH = (l, i) => (richOf(i) ? l.reduce((a, x) => a + x.lh, 0) : l.length * labLh),
-      catMore = Math.max(0, ...catLines.map((l, i) => linesH(l, i) - labLh)),
+      catMore = rotL
+        ? Math.max(0, Math.max(0, ...rotL.map((L) => rotHeight(L, rot))) + 6 - VIZ.catH)
+        : Math.max(0, ...catLines.map((l, i) => linesH(l, i) - labLh)),
       catH = catH0 + catMore;
+    /* libellés inclinés à 45° : ils descendent vers la gauche ; le graphique se décale pour que le 1er ne sorte pas à gauche */
+    for (let pass = 0; rot === 45 && pass < 2; pass++) {
+      const pad = Math.max(0, ...rotL.map((L, i) => (L.w + L.lh / 2) * Math.SQRT1_2 - (px0 + slot * (i + 0.5))));
+      if (pad < 0.5) break;
+      px0 += pad;
+      slot = (x1 - px0) / n;
+    }
     const LG = o.legend && !legIn ? layoutLegend(seriesLegend(series, env, o), W, T) : null;
     const baseY = H - (LG ? VIZ.legendGap + LG.h : 0) - catH - xT,
       plotTop = VIZ.plotTop + yT,
@@ -551,6 +563,10 @@ export default {
             inValue.has(i + ':' + j) ? null : valText(barX[i][j] + bw / 2, yOf(numVal(r, j)) - 3, numVal(r, j), i, j),
           );
       });
+    if (rotL)
+      rotL.forEach((L, i) =>
+        svg.append(tagText(drawRotLabel(L, px0 + slot * (i + 0.5), baseY + (catH0 - VIZ.catH) + 4, rot), env, `rows.${i}`)),
+      );
     if (!o.labelIn && !o.hideLabels)
       catLines.forEach((lines, i) => {
         const x = px0 + slot * (i + 0.5),

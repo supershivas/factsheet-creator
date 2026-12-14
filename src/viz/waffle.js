@@ -37,6 +37,19 @@ export default {
     { k: 'cols', g: 'struct', t: 'number', label: 'Cases par ligne', min: 1, max: 40 },
     { k: 'gridRows', g: 'struct', t: 'number', label: 'Nombre de lignes', min: 1, max: 40 },
     { k: 'total', g: 'struct', t: 'number', label: 'Valeur de la grille entière (0 = somme des valeurs)', min: 0, step: 'any' },
+    {
+      k: 'fill',
+      g: 'struct',
+      t: 'select',
+      label: 'Sens de remplissage',
+      options: {
+        rows: 'Par ligne, depuis le haut',
+        rowsUp: 'Par ligne, depuis le bas',
+        cols: 'Par colonne, depuis la gauche',
+        colsUp: 'Par colonne, depuis le bas',
+      },
+      def: 'rows',
+    },
     { k: 'shape', g: 'struct', t: 'select', label: 'Forme des cases', options: { square: 'Carrée', rounded: 'Arrondie', circle: 'Ronde' } },
     { k: 'gap', g: 'dims', t: 'number', label: 'Espace entre les cases (px)', min: 0, max: 12 },
     {
@@ -115,7 +128,7 @@ export default {
     item: () => ({ label: '', value: 10, color: 'blue', mark: 'none', markColor: 'yellow' }),
   },
   dataHint:
-    'Une ligne par catégorie : les cases se remplissent dans cet ordre, ligne par ligne ; une catégorie blanche reste une case vide. Le repère se choisit par catégorie.',
+    'Une ligne par catégorie : les cases se remplissent dans cet ordre, dans le sens choisi (carte Structure) ; une catégorie blanche reste une case vide. Le repère se choisit par catégorie.',
   render(o, W, env) {
     const T = typeIn(env); // styles du document (menu Texte)
     const cols = Math.max(1, Math.round(+o.cols) || 10),
@@ -205,9 +218,15 @@ export default {
         transform: `translate(${x + size * 0.18} ${y + size * 0.18}) scale(${k})`,
       });
     };
+    /* case n° i → colonne et ligne de la grille, selon le sens de remplissage (def : par ligne, depuis le haut) */
+    const byCol = o.fill === 'cols' || o.fill === 'colsUp',
+      up = o.fill === 'rowsUp' || o.fill === 'colsUp';
     for (let i = 0; i < n; i++) {
-      const x = (i % cols) * (size + gap),
-        y = Math.floor(i / cols) * (size + gap),
+      const ci = byCol ? Math.floor(i / rowsN) : i % cols,
+        r0 = byCol ? i % rowsN : Math.floor(i / cols),
+        ri = up ? rowsN - 1 - r0 : r0,
+        x = ci * (size + gap),
+        y = ri * (size + gap),
         on = i < owner.length,
         c = on ? cats[owner[i]] : null;
       svg.append(

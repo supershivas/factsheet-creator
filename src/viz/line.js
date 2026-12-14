@@ -37,9 +37,20 @@ import {
   serName,
   serPx,
 } from './util.js';
-import { axesFields, axisTitleFields, refFields } from './axes.js';
+import { axesFields, axisTitleFields, refFields, labelAngleField } from './axes.js';
 import { t } from '../i18n.js';
-import { labelNode, itemTexts, styleOf, styledLines, drawStyled, tagText } from './labelstyle.js';
+import {
+  labelNode,
+  itemTexts,
+  styleOf,
+  styledLines,
+  drawStyled,
+  tagText,
+  labelAngle,
+  rotLabel,
+  rotHeight,
+  drawRotLabel,
+} from './labelstyle.js';
 
 /** Valeurs d'origine des traits et des points (aspect d'avant les réglages : trait 0,5 pt, un point rond par valeur, segments droits) */
 const LOOK = { lineWidth: 'thin', points: 'all', pointSize: 'medium', curve: 'linear', area: false };
@@ -145,6 +156,7 @@ export default {
     },
     ...axesFields(ORIGIN),
     ...axisTitleFields(),
+    labelAngleField(),
     ...refFields(),
     {
       k: 'curve',
@@ -245,7 +257,13 @@ export default {
       brk = rows.map((r) => /\n|\u2028/.test(String(r.label || ''))),
       multi = rows.map((r, i) => (brk[i] ? styledLines(r.label, styleOf(o, r), capPx, T.caption.weight, 1e6) : null)),
       hOf = (l) => l.reduce((a, x) => a + x.lh, 0),
-      catMore = o.hideLabels ? 0 : Math.max(0, ...multi.map((l) => (l ? hOf(l) - labLh : 0))),
+      rot = o.hideLabels ? 0 : labelAngle(o), // libellés tournés (carte Axes et grille)
+      rotL = rot ? rows.map((r) => rotLabel(r.label, styleOf(o, r), capPx, T.caption.weight)) : null,
+      catMore = o.hideLabels
+        ? 0
+        : rotL
+          ? Math.max(0, Math.max(0, ...rotL.map((L) => rotHeight(L, rot))) + 6 - VIZ.catH)
+          : Math.max(0, ...multi.map((l) => (l ? hOf(l) - labLh : 0))),
       catH = o.hideLabels ? 6 : VIZ.catH; // libellés masqués : la place revient au graphique
     const baseY = H - (legend ? VIZ.legendGap + VIZ.legendH : 0) - catH - catMore - xT,
       top = (o.showValues ? VIZ.plotTop : 0) + R + yT,
@@ -271,7 +289,7 @@ export default {
     const tk = grid || axV ? ticks(lo, hi, gridN(o, 5)) : null,
       tickTxt = (v) => withUnit(o, tickFmt(v, tk, env.locale, o.decimals)),
       TK = tickStyle(o, env, capPx);
-    const px0 = axV ? Math.max(0, ...tk.out.map((v) => TK.w(tickTxt(v)))) + 8 : 0;
+    let px0 = axV ? Math.max(0, ...tk.out.map((v) => TK.w(tickTxt(v)))) + 8 : 0;
     /* réserve à droite pour les noms : le dernier point est déjà à une demi-case du bord, la réserve ne compte que ce qui dépasse */
     let endR = 0;
     if (atEnd && series.length) {
@@ -279,7 +297,14 @@ export default {
         k = 1 - 1 / (2 * n);
       endR = Math.min(0.4 * (PW - px0), Math.max(0, (wide + R + 6 - (PW - px0) / (2 * n)) / k));
     }
-    const slot = (PW - px0 - endR) / n;
+    let slot = (PW - px0 - endR) / n;
+    /* libellés inclinés à 45° : ils descendent vers la gauche ; le graphique se décale pour que le 1er ne sorte pas à gauche */
+    for (let pass = 0; rot === 45 && pass < 2; pass++) {
+      const pad = Math.max(0, ...rotL.map((L, i) => (L.w + L.lh / 2) * Math.SQRT1_2 - (px0 + slot * (i + 0.5))));
+      if (pad < 0.5) break;
+      px0 += pad;
+      slot = (PW - px0 - endR) / n;
+    }
     const xOf = (i) => px0 + slot * (i + 0.5),
       yOf = (v) => baseY - R - ((v - lo) / (hi - lo)) * plotH;
     const svg = s('svg', { width: W, height: H, viewBox: `0 0 ${W} ${H}`, style: { display: 'block', overflow: 'visible' } });
@@ -393,6 +418,10 @@ export default {
     );
     rows.forEach((r, i) => {
       if (o.hideLabels) return;
+      if (rotL) {
+        svg.append(tagText(drawRotLabel(rotL[i], xOf(i), baseY + 4, rot), env, `rows.${i}`));
+        return;
+      }
       const plain = () => {
         const f = fitText(r.label || '', T.caption.weight, SANS, capPx, slot - 3, 0.6);
         return s(

@@ -159,3 +159,14 @@ export function axesOrigin(ty) {
   /* autres réglages dont les nouvelles dataviz ont un aspect différent de l'ancien (ex. anneau : libellés à 10 pt), déclarés par `origin` du type */
   return { ...out, ...((ty && ty.origin) || {}) };
 }
+/** Libellés des catégories sous l'axe horizontal (barres, courbes) : à plat (def, aspect d'origine), inclinés ou verticaux */
+export const labelAngleField = () => ({
+  k: 'labelAngle',
+  g: 'axes',
+  when: (o) => !o.hideLabels && !o.labelIn,
+  why: 'Affichez les libellés sous l’axe pour les incliner.',
+  t: 'select',
+  label: 'Libellés sous l’axe',
+  options: { 0: 'À plat', 45: 'Inclinés (45°)', 90: 'Verticaux (90°)' },
+  def: '0',
+});
