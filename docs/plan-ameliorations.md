@@ -237,7 +237,7 @@ Pas de changement de version sauf effet visible.
 |---|------|---------------|
 | D3 | P2 | Fait en partie (repérage des clés mortes dans `npm run check`, en avertissement). Reste : clés courtes stables (`menu.file.open`) au lieu des phrases françaises, « à terme ». |
 | D7 | P3 | Images orphelines supprimées (session 3). Reste : retirer du Labo les sujets dont la variante a été adoptée (`labo-ux.js`, `labo-text.js`, `labo-textpanel.js`, `labo-panel.js`, `labo-select.js`). |
-| R8 | P2 | Avertissement au-delà de 80 % du quota et « Vider la corbeille » faits (session 1). Reste : compresser les images importées (data URL dans chaque document). |
+| R8 | P2 | **Fait (session 13, v1.26.0).** Images compressées à l'import selon leur contenu, compression proposée pour les images déjà gardées, avertissement de quota aussi dans l'éditeur. |
 | R11 | P3 | Structure gardée par le test. Reste (propriétaire) : passer une fois le PDF produit par `tests/pdf-reference.spec.js` dans le contrôle en amont d'Acrobat (PDF/X-4), puis à chaque changement de l'export. |
 
 ### Point au 2026-12-10 (après la session 11, v1.17.0)
@@ -353,7 +353,7 @@ Version : correctif.
 [+ contexte commun ci-dessus]
 ```
 
-### Session 13 — Stockage : images compressées, quota surveillé (Opus)
+### Session 13 — Stockage : images compressées, quota surveillé (Opus) — faite le 2026-12-15, v1.26.0
 
 ```
 Lis CLAUDE.md, docs/architecture/document.md (import d'images), docs/architecture/espace-de-travail.md (stockage,

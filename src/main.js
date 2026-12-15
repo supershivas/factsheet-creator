@@ -24,6 +24,7 @@ import { createExport } from './editor/export-ui.js';
 import { createProjectFile } from './editor/project-file.js';
 import { initLang, declareMenus } from './editor/menus.js';
 import { loadWorkspace, createWorkspace } from './editor/workspace.js';
+import { createCompress } from './editor/compress-ui.js';
 import { createTabsUi } from './editor/tabs-ui.js';
 import { createClip } from './editor/clip.js';
 import { createImageDrop } from './editor/imagedrop.js';
@@ -285,7 +286,8 @@ window.FS_READY = (async () => {
   };
   const home = createHome({ ctx, ws, project });
   ctx.home = home;
-  tabsUi = createTabsUi(ws, document.getElementById('fsTabs'), { onHome: home.show });
+  tabsUi = createTabsUi(ws, document.getElementById('fsTabs'), { onHome: home.show, onFull: () => ctx.compress.open() });
+  ctx.compress = createCompress({ ctx, ws, onQuota: (r) => tabsUi.setFull(r) }); // images compressées à la demande, quota surveillé
   ws.loadRecents();
   ctx.imageDrop = createImageDrop(ctx, ws); // image déposée sur l'aperçu ou collée (avant clip : il lui passe les images collées)
   ctx.clip = createClip(ctx, ws); // copier-coller de structure (sections, sous-sections, colonnes) entre onglets

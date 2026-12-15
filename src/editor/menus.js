@@ -193,6 +193,8 @@ export function declareMenus({ ctx, history, historyUi, preview, spacing, hand, 
           '-',
           { label: 'Couleurs du document…', icon: 'palette', run: () => openPalette(historyUi.histBtn, ctx) },
           { label: 'Médias importés…', icon: 'photo', run: () => openMedia(ctx) },
+          /* images déjà gardées réencodées si cela gagne vraiment de la place (editor/compress-ui.js) */
+          { label: 'Compresser les images…', icon: 'photo-down', run: () => ctx.compress.open() },
           {
             label: 'Format des nombres',
             icon: 'decimal',

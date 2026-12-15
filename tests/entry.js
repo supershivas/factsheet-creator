@@ -19,6 +19,7 @@ import { inkOn, fmt as vizFmt, tickFmt as vizTickFmt } from '../src/viz/util.js'
 import { paletteOf } from '../src/tokens.js';
 import { applyLookText } from '../src/look.js';
 import * as imgimport from '../src/imgimport.js';
+import * as imgcompress from '../src/imgcompress.js';
 import * as svgimage from '../src/svgimage.js';
 import * as textPaste from '../src/fields/paste.js';
 import { htmlToMk, mkToHtml } from '../src/fields/rich.js';
@@ -32,6 +33,7 @@ window.FSTEST = {
   SHORTCUTS,
   GUIDES,
   imgimport,
+  imgcompress,
   svgimage,
   defaultDoc,
   migrate,

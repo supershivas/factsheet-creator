@@ -4664,6 +4664,36 @@ textarea.dg-ml {
 .fs-ws-status.err {
   color: var(--danger);
 }
+/* stockage presque plein (editor/compress-ui.js) : ouvre « Compresser les images » */
+.fs-ws-full {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex: none;
+  margin-right: 12px;
+  padding: 4px 10px;
+  border: 1px solid var(--danger);
+  border-radius: var(--radius-sm);
+  background: none;
+  color: var(--danger);
+  font-size: var(--fs-sm);
+  white-space: nowrap;
+  cursor: pointer;
+}
+.fs-ws-full .ti {
+  font-size: var(--fs-lg);
+}
+.cmp-dlg .cmp-row {
+  margin: 4px 0 0;
+}
+.cmp-dlg .cmp-hint {
+  margin-top: 12px;
+  color: var(--ui-mute);
+  font-size: var(--fs-sm);
+}
+.cmp-dlg .cmp-full {
+  color: var(--danger);
+}
 
 /* Fenêtre d'un style de paragraphe (carte « Styles de paragraphe » du document, props/doc-styles.js) : ancrée à droite, la page
    reste visible à gauche et se redessine en direct */

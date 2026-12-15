@@ -175,6 +175,22 @@ export async function listVizProjects() {
   }
   return all.map(migrateProject).filter(Boolean);
 }
+/** Compression des images (imgcompress.js) : `fn(projet)` modifie un projet tel qu'enregistré et renvoie true s'il a changé ; seuls
+    les projets changés sont réécrits (date `at` gardée). Jamais pendant qu'un projet est ouvert (sa copie en mémoire l'écraserait). */
+export async function rewriteVizProjects(fn) {
+  if (isReadOnly() || session) return 0;
+  let n = 0;
+  for (const p of await rawAll())
+    if (fn(p)) {
+      await rawPut(p);
+      n++;
+    }
+  return n;
+}
+/** Projets tels qu'enregistrés (sans migration), pour estimer la compression de leurs images */
+export const rawVizProjects = () => rawAll();
+/** un projet dataviz est ouvert (son éditeur ou son accueil) */
+export const vizProjectOpen = () => !!session;
 /** Export des réglages : les projets tels qu'enregistrés */
 export async function vizProjectsExport() {
   return { schemaVersion: SCHEMA, projects: await listVizProjects() };

@@ -5,7 +5,7 @@ import { TAB_KEYS } from './keys.js';
 /* Barre d'onglets sous l'en-tête (hauteur fixe, `#fsTabs` dans index.html) : un onglet par document ouvert (nom, point
    « modifié depuis le dernier export », fermer), « + » pour une factsheet vierge, et l'état du brouillon à droite.
    Clic du milieu sur un onglet : le fermer. Masquée à l'impression (css/app.css). */
-export function createTabsUi(ws, host, { onHome } = {}) {
+export function createTabsUi(ws, host, { onHome, onFull } = {}) {
   const strip = h('div', { class: 'fs-tabs', role: 'tablist', 'aria-label': t('Documents ouverts') });
   const add = h(
     'button',
@@ -32,7 +32,19 @@ export function createTabsUi(ws, host, { onHome } = {}) {
     },
     ico('layout-grid'),
   );
-  host.replaceChildren(homeBtn, strip, add, status);
+  /* stockage presque plein (compress-ui.js) : bouton rouge à droite, qui ouvre « Compresser les images » */
+  const full = h(
+    'button',
+    { type: 'button', class: 'fs-ws-full', hidden: true, onclick: () => onFull && onFull() },
+    ico('database-exclamation'),
+    h('span'),
+  );
+  host.replaceChildren(homeBtn, strip, add, status, full);
+  function setFull(ratio) {
+    full.hidden = !ratio;
+    if (ratio) full.lastChild.textContent = t('Stockage plein à {} %').replace('{}', Math.round(ratio * 100));
+    full.title = t('Stockage du navigateur presque plein : compressez les images, videz la corbeille ou téléchargez une sauvegarde.');
+  }
 
   function render() {
     const act = ws.active();
@@ -104,5 +116,5 @@ export function createTabsUi(ws, host, { onHome } = {}) {
     );
   }
 
-  return { render, renderStatus };
+  return { render, renderStatus, setFull };
 }

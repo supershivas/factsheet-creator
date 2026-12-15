@@ -556,6 +556,14 @@ export function createHome({ ctx, ws, project }) {
         ).replace('{}', Math.round(quota.ratio * 100)),
       }),
       downloadBtn(),
+      ctx.compress
+        ? h(
+            'button',
+            { type: 'button', onclick: () => ctx.compress.open() },
+            ico('photo-down'),
+            h('span', { textContent: t('Compresser les images…') }),
+          )
+        : null,
       trash.length
         ? h(
             'button',

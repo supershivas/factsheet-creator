@@ -11,6 +11,7 @@ import { t } from './i18n.js';
 import { alertBox, confirmBox } from './dialogs.js';
 import { cleanSvgImage, svgDataUrl, SVG_MAX } from './svgimage.js';
 import { quiet } from '../js/errlog.js';
+import { encodeCanvas, lighter } from './imgcompress.js';
 
 export const PRINT_DPI = 300;
 export const MIN_DPI = 150;
@@ -70,7 +71,9 @@ export function readFileImage(file) {
   });
 }
 
-/** Image réduite d'un facteur `k` (jamais agrandie) ; PNG gardé pour la transparence (logos), JPEG sinon */
+/** Image réduite d'un facteur `k` (jamais agrandie), encodée au format qui convient à son contenu (`encodeCanvas`, imgcompress.js :
+    PNG pour la transparence et les aplats, JPEG 0,9 pour une photo) ; sans réduction, le fichier d'origine (PNG ou JPEG) est gardé
+    s'il n'est pas vraiment plus lourd. `type` (type du fichier) ne décide plus du format : une photo en PNG devient un JPEG. */
 export function shrink(im, type, k) {
   k = Math.min(1, k);
   const c = document.createElement('canvas'),
@@ -80,7 +83,8 @@ export function shrink(im, type, k) {
   const g = c.getContext('2d');
   g.imageSmoothingQuality = 'high';
   g.drawImage(im, 0, 0, c.width, c.height);
-  return /png|gif|webp|avif/.test(type) ? c.toDataURL('image/png') : c.toDataURL('image/jpeg', 0.9);
+  const out = encodeCanvas(c).src;
+  return c.width === im.naturalWidth && c.height === im.naturalHeight ? lighter(im.src, out) : out;
 }
 
 /* ----- définition d'une image affichée ----- */

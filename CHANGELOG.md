@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.26.0 — 2026-12-15
+- Images importées plus légères : une photo est gardée en JPEG même si le fichier était un PNG (souvent 10 fois moins lourde), sans changer sa définition
+- Édition › Compresser les images… : allège les images déjà dans vos documents, avec le gain annoncé avant d’agir (annulable)
+- Stockage presque plein : un avertissement apparaît aussi dans l’éditeur et propose de compresser les images
+
 ## 1.25.1 — 2026-12-15
 - Recherche de l’aide : un réglage sans rapport ne remonte plus (« imprimeur » n’affiche plus « Adresse du lien »), fautes de frappe moins lâches sur les mots courts
 - Centre d’aide : un seul cadre autour du champ de recherche

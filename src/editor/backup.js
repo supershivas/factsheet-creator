@@ -106,7 +106,14 @@ export function createBackup(ctx) {
       h('i', { class: 'ti ti-shield-lock' }),
       h('span', { textContent: t('Demander le stockage persistant') }),
     );
-  const node = h('div', { class: 'settings-storage' }, usage, state, ask);
+  /* images déjà gardées : réencodées à la demande (editor/compress-ui.js), gain estimé avant d'agir */
+  const squeeze = h(
+    'button',
+    { type: 'button', class: 'btn', onclick: () => ctx.compress && ctx.compress.open() },
+    h('i', { class: 'ti ti-photo-down' }),
+    h('span', { textContent: t('Compresser les images…') }),
+  );
+  const node = h('div', { class: 'settings-storage' }, usage, state, ask, squeeze);
   async function refresh() {
     const info = await storageInfo();
     const lang = getLang();
