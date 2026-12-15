@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.26.2 — 2026-12-15
+- Couleur tapée en hexadécimal puis validée par Entrée : appliquée et enregistrée tout de suite, même si la page se recharge aussitôt
+
 ## 1.26.1 — 2026-12-15
 - Labo : les sujets dont la variante est déjà dans l’app sont retirés ; restent le chiffre clé, la galerie des dataviz, la barre de texte et les pistes à ajouter
 

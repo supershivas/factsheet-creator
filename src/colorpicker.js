@@ -114,7 +114,7 @@ export function openColorEditor({ anchor, hex, title, onChange, onClose, cmyk })
       const n = normHex(hexIn.value);
       if (n) {
         hsv = rgb2hsv(toRgb(n));
-        update();
+        update(false, false, true); // valeur tapée et validée : appliquée tout de suite (un rechargement aussitôt ne la perd pas)
       } else update();
     },
   });
@@ -299,7 +299,8 @@ export function openColorEditor({ anchor, hex, title, onChange, onClose, cmyk })
 
   let raf = 0,
     last = start;
-  function update(keepSliders, fromCmyk) {
+  /* `now` : couleur appliquée sans attendre l'image suivante (saisie validée) ; sinon une seule fois par image (glissements) */
+  function update(keepSliders, fromCmyk, now = false) {
     if (!fromCmyk) cm = null;
     const hx = toHex(rgb()),
       pure = toHex(hsv2rgb({ h: hsv.h, s: 1, v: 1 }));
@@ -321,7 +322,8 @@ export function openColorEditor({ anchor, hex, title, onChange, onClose, cmyk })
     if (hx !== last) {
       last = hx;
       cancelAnimationFrame(raf);
-      raf = requestAnimationFrame(() => onChange(hx, cm && cm.map(Math.round)));
+      if (now) onChange(hx, cm && cm.map(Math.round));
+      else raf = requestAnimationFrame(() => onChange(hx, cm && cm.map(Math.round)));
     }
   }
 

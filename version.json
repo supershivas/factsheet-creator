@@ -1,7 +1,7 @@
 {
-  "version": "1.26.1",
+  "version": "1.26.2",
   "date": "2026-12-15",
   "changes": [
-    "Labo : les sujets dont la variante est déjà dans l’app sont retirés ; restent le chiffre clé, la galerie des dataviz, la barre de texte et les pistes à ajouter"
+    "Couleur tapée en hexadécimal puis validée par Entrée : appliquée et enregistrée tout de suite, même si la page se recharge aussitôt"
   ]
 }
