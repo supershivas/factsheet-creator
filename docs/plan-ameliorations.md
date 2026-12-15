@@ -250,7 +250,7 @@ GitHub, relancés à la main). Nouveaux points :
 |---|------|---------|-------------|
 | N1 | P2 | **Fait (session 12, v1.25.1).** `deploy-pages` échoue encore de temps en temps (3 fois sur 30) et demande une relance à la main. | Nouvelle tentative automatique du job `deploy` (une ou deux, avec attente) ; garder la relance par `workflow_dispatch` en dernier recours. |
 | N2 | P2 | **Fait (session 12, v1.25.1).** Recherche de l'aide : un réglage sans rapport remonte (« imprimeur » → « Link address ») ; double cadre autour du champ du centre d'aide. | Seuil de pertinence par groupe (n'afficher un réglage que s'il correspond au mot, pas au synonyme seul) ; un seul cadre. |
-| N3 | P3 | **Mesuré (session 14) : 987 Ko, 343 Ko compressé ; différable ~150 Ko (éditeurs de dataviz et de tableau, centre d'aide) ; décision du propriétaire attendue.** `app.js` pèse 907 Ko (minifié, chargé au démarrage) ; `i18n.js` (2 545 lignes) et les maquettes du Labo grossissent. | Charger à la demande ce qui n'est pas utile au démarrage (éditeur de tableau, centre d'aide, guides) ; traiter D7 (Labo). |
+| N3 | P3 | **Mesuré (session 14) : 987 Ko, 343 Ko compressé ; différable ~150 Ko (éditeurs de dataviz et de tableau, centre d'aide) ; écarté par le propriétaire le 2026-12-15 (gain trop faible pour un démarrage à refaire) : un seul `app.js`.** `app.js` pèse 907 Ko (minifié, chargé au démarrage) ; `i18n.js` (2 545 lignes) et les maquettes du Labo grossissent. | Charger à la demande ce qui n'est pas utile au démarrage (éditeur de tableau, centre d'aide, guides) ; traiter D7 (Labo). |
 | N4 | P3 | **Fait (session 15) : 30 Ko → 11 Ko, une ligne par règle, texte complet dans `docs/architecture/`.** `CLAUDE.md` refait 28 Ko : chaque session y ajoute un paragraphe. | Le ramener aux règles ; le détail va dans `docs/architecture/`. |
 | N5 | P3 | **Fait (session 15) : esbuild 0.28.2, Prettier 3.10.3, three 0.187.0 ; @playwright/test gardé en 1.63 (navigateurs préinstallés des sessions cloud).** Dépendances de build en retard (Playwright 1.63 → 1.65, three 0.170 → 0.187, esbuild 0.25 → 0.28, Prettier 3.9 → 3.10). | Mise à jour groupée, captures vérifiées (Playwright préinstallé dans les sessions cloud : garder la même version). |
 | N6 | P3 | **Fait (session 12, v1.25.1).** 2 clés de traduction mortes signalées par le check (« Image du dépôt », « Choisir… »). | Les retirer. |
@@ -379,7 +379,7 @@ docs/architecture/document.md et espace-de-travail.md. Version mineure.
 [+ contexte commun ci-dessus]
 ```
 
-### Session 14 — Démarrage plus léger, Labo nettoyé (Opus) — Labo fait le 2026-12-15 (v1.26.1) ; chargement à la demande en attente du propriétaire
+### Session 14 — Démarrage plus léger, Labo nettoyé (Opus) — faite le 2026-12-15 (v1.26.1) ; chargement à la demande écarté par le propriétaire
 
 ```
 Lis CLAUDE.md, docs/architecture.md (index, « Découpage du code »), docs/architecture/production.md,
