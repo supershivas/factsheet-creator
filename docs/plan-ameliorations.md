@@ -307,3 +307,114 @@ pourquoi) et que la page en ligne se charge sans erreur. À la fin, donne un cou
 
 Pose toutes tes questions avec AskUserQuestion.
 ```
+
+---
+
+## Sessions 12 à 15 — points restants de l'audit (décidé le 2026-12-15)
+
+Le propriétaire retient N1 + N2 + N6, R8, N3 + D7 et N4 + N5, en **4 sessions** lancées une à la fois sur son feu vert.
+Restent ouverts sans session : **D3** (clés de traduction courtes, « à terme ») et **R11** (contrôle PDF/X-4 dans
+Acrobat, à faire par le propriétaire sur le PDF laissé dans `test-results/` par `tests/pdf-reference.spec.js`).
+
+Contexte commun à coller à la fin de chaque prompt :
+
+```
+Depuis les sessions 1 à 11 : bundles non commités (npm run build, dist/ déployé après les tests, tout nouveau fichier
+servi dans scripts/dist.mjs) ; une seule fenêtre écrit (isReadOnly) ; CSP par empreintes (scripts/csp.mjs) ; Prettier
+sur src, js, css, tests ; coque traduite ; menus au clavier ; aide avec recherche (src/helpindex.js, Cmd/Ctrl + K).
+npm run check && npm test avant de pousser. Après le push, vérifie que le workflow « Tests et déploiement » réussit
+(si deploy-pages échoue seul, relance par workflow_dispatch ; si un test échoue, ne relance pas sans comprendre
+pourquoi) et que la page en ligne se charge sans erreur. Coche la session dans docs/plan-ameliorations.md. À la fin,
+donne un court guide de test manuel.
+
+Pose toutes tes questions avec AskUserQuestion.
+```
+
+### Session 12 — Déploiement relancé, recherche d'aide, traductions mortes (Sonnet)
+
+```
+Lis CLAUDE.md, docs/architecture/production.md, docs/architecture/interface.md (« Aide qu'on interroge »),
+.github/workflows/pages.yml, src/helpindex.js, src/editor/helpsearch.js, src/editor/helpcenter.js et
+docs/plan-ameliorations.md (« Point au 2026-12-10 », N1, N2, N6).
+
+1. N1 — deploy-pages échoue parfois (incident GitHub : « Deployment failed, try again later », « No artifacts named
+   github-pages ») et demande une relance à la main. Ajoute une nouvelle tentative automatique du déploiement (une ou
+   deux, avec attente), sans relancer les tests et sans casser l'identifiant de déploiement (SHA du commit : voir les
+   pièges de CLAUDE.md, « Multiple artifacts »). Si la solution passe par un second workflow ou un job de relance,
+   explique-la avant. Documente dans docs/architecture/production.md et dans les pièges de CLAUDE.md.
+2. N2 — Recherche de l'aide : « imprimeur » remonte « Link address » (réglage sans rapport). Un réglage ne doit sortir
+   que si le mot cherché (ou un synonyme) correspond vraiment à son texte : seuil de pertinence par groupe, pas de
+   correspondance floue trop lâche sur les mots courts. Ajoute au test des cas négatifs (imprimeur, supprimer,
+   graphique, couleur : rien d'absurde dans les 5 premiers), en français et en anglais. Corrige aussi le double cadre
+   autour du champ de recherche du centre d'aide (un seul cadre, comme le champ de la recherche rapide).
+3. N6 — Retire les clés de traduction mortes signalées par le check (« Image du dépôt », « Choisir… ») et toute autre
+   que le check signale.
+Version : correctif.
+[+ contexte commun ci-dessus]
+```
+
+### Session 13 — Stockage : images compressées, quota surveillé (Opus)
+
+```
+Lis CLAUDE.md, docs/architecture/document.md (import d'images), docs/architecture/espace-de-travail.md (stockage,
+corbeille), src/imgimport.js, src/headerbg.js, src/wsstore.js, src/persist.js, src/editor/home.js et
+docs/audits-2026-12.md (R8).
+
+Objectif (R8) : le stockage du navigateur ne se remplit plus en silence.
+1. Images importées compressées : à l'import (importImage, image de fond du header, logos, collage et glisser-déposer),
+   une image matricielle déjà réduite à 300 ppp pour sa place est réencodée si cela gagne vraiment de la place (JPEG
+   de bonne qualité pour une photo sans transparence, PNG gardé pour la transparence ou un dessin à aplats ; WebP
+   seulement si l'export PDF sait l'incorporer, sinon non). Jamais de perte visible à l'impression : les seuils de
+   définition (300 / 150 ppp) restent ceux d'aujourd'hui ; le SVG n'est pas touché. Mesure le gain sur quelques images
+   réelles et dis-le.
+2. Images déjà dans les documents : proposer (pas imposer) de les compresser, par document ou pour tout l'espace de
+   travail, avec le gain estimé ; jamais en lecture seule ; annulable par l'historique pour le document ouvert.
+3. Quota : navigator.storage.estimate() ; au-delà de 80 %, un avertissement clair (accueil et éditeur) qui propose de
+   vider la corbeille, de compresser les images et d'exporter une sauvegarde ; le stockage plein (storage.ok) reste
+   signalé comme aujourd'hui. Le Diagnostic des réglages affiche l'occupation.
+L'export PDF doit rester identique à l'œil (tests/pdf-reference.spec.js, captures des pages : jamais mises à jour pour
+faire passer). Tests Playwright : compression à l'import (taille réduite, définition inchangée, transparence gardée),
+proposition pour les images existantes, avertissement de quota (estimate simulé). Documente dans
+docs/architecture/document.md et espace-de-travail.md. Version mineure.
+[+ contexte commun ci-dessus]
+```
+
+### Session 14 — Démarrage plus léger, Labo nettoyé (Opus)
+
+```
+Lis CLAUDE.md, docs/architecture.md (index, « Découpage du code »), docs/architecture/production.md,
+scripts/dist.mjs, le script de build de package.json, src/main.js, src/editor/export-ui.js (loadBundle),
+src/labo.js et les fichiers src/labo-*.js, et docs/plan-ameliorations.md (N3) et docs/audits-2026-12.md (D7).
+
+1. N3 — app.js pèse ~900 Ko minifié, chargé en entier au démarrage. Mesure d'abord (esbuild --metafile) ce qui pèse,
+   puis charge à la demande ce qui ne sert pas à l'ouverture : éditeur de tableau, centre d'aide et guides, et tout
+   autre gros morceau que la mesure révèle (éditeur de dataviz si c'est sûr). Même mécanisme que viewer3d.js et
+   pdfexport.js (loadBundle, ?v=<version>, CSP, dist.mjs, verifier.mjs) ou découpage esbuild (splitting) si plus
+   simple : choisis et explique. Un bundle en retard ne doit jamais casser un geste (attente visible, erreur par
+   quiet()). La recherche d'aide doit toujours tout trouver sans charger le centre d'aide. Donne le poids avant / après.
+2. D7 — Retire du Labo les sujets dont la variante a été adoptée dans l'app (labo-ux.js, labo-text.js,
+   labo-textpanel.js, labo-panel.js, labo-select.js) : liste-les avec AskUserQuestion avant de supprimer ; garde ceux
+   encore à l'essai. Le Labo doit toujours s'ouvrir sans erreur.
+Captures de l'interface : peuvent changer ; captures des pages du document : jamais. Version correctif.
+[+ contexte commun ci-dessus]
+```
+
+### Session 15 — Entretien : CLAUDE.md et outils de build (Sonnet)
+
+```
+Lis CLAUDE.md, .claude/conventions.md, docs/architecture.md et docs/architecture/, package.json, package-lock.json,
+.github/workflows/pages.yml et docs/plan-ameliorations.md (N4, N5).
+
+1. N4 — CLAUDE.md fait ~30 Ko : chaque session y a ajouté un paragraphe. Ramène-le aux règles (une ou deux lignes par
+   règle, avec le renvoi au fichier de docs/architecture/ qui donne le détail) ; tout détail retiré doit déjà être,
+   ou être mis, dans docs/architecture/. Aucune règle ne disparaît : fais la liste des règles avant / après et
+   vérifie qu'elles sont toutes là. Vise moins de 15 Ko.
+2. N5 — Mets à jour les dépendances de build : esbuild, Prettier, three, @playwright/test (et les autres si sans
+   risque). Playwright : la version préinstallée dans les sessions cloud est fixe (npx playwright --version) ;
+   n'avance @playwright/test que si les navigateurs de la CI et des sessions suivent, sinon garde-la et dis pourquoi.
+   three : vérifie l'aperçu 3D (rendu, rotation, export d'image). Prettier : reformate (npx prettier --write src js
+   css tests) dans un commit à part. Captures des pages du document : jamais mises à jour pour faire passer ; si une
+   mise à jour les change, recule cette mise à jour et dis-le.
+Pas de changement visible : pas de version, sauf si une mise à jour change ce que voit l'utilisateur (correctif).
+[+ contexte commun ci-dessus]
+```
