@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.26.1 — 2026-12-15
+- Labo : les sujets dont la variante est déjà dans l’app sont retirés ; restent le chiffre clé, la galerie des dataviz, la barre de texte et les pistes à ajouter
+
 ## 1.26.0 — 2026-12-15
 - Images importées plus légères : une photo est gardée en JPEG même si le fichier était un PNG (souvent 10 fois moins lourde), sans changer sa définition
 - Édition › Compresser les images… : allège les images déjà dans vos documents, avec le gain annoncé avant d’agir (annulable)

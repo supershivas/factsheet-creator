@@ -236,7 +236,7 @@ Pas de changement de version sauf effet visible.
 | # | Prio | Reste à faire |
 |---|------|---------------|
 | D3 | P2 | Fait en partie (repérage des clés mortes dans `npm run check`, en avertissement). Reste : clés courtes stables (`menu.file.open`) au lieu des phrases françaises, « à terme ». |
-| D7 | P3 | Images orphelines supprimées (session 3). Reste : retirer du Labo les sujets dont la variante a été adoptée (`labo-ux.js`, `labo-text.js`, `labo-textpanel.js`, `labo-panel.js`, `labo-select.js`). |
+| D7 | P3 | **Fait (session 14, v1.26.1).** 10 sujets adoptés retirés du Labo (accord du propriétaire le 2026-12-15) ; gardés : chiffre clé, dataviz, barre de texte, pistes. |
 | R8 | P2 | **Fait (session 13, v1.26.0).** Images compressées à l'import selon leur contenu, compression proposée pour les images déjà gardées, avertissement de quota aussi dans l'éditeur. |
 | R11 | P3 | Structure gardée par le test. Reste (propriétaire) : passer une fois le PDF produit par `tests/pdf-reference.spec.js` dans le contrôle en amont d'Acrobat (PDF/X-4), puis à chaque changement de l'export. |
 

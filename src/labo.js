@@ -7,15 +7,10 @@ import { initI18n, t } from './i18n.js';
 import { h } from './render.js';
 import { cssVars, applyVars, colWidth, insetW, DEFAULT_THEME, paletteOf, GAP } from './tokens.js';
 import { renderCtx } from './renderctx.js';
-import { renderCard, SAMPLE_IMG } from './card.js';
-import { CARD_DEFAULTS, CARD_CHECKS } from './cardmodel.js';
+import { SAMPLE_IMG } from './card.js';
 import { renderFigure, FIGURE_DEFAULTS } from './figure.js';
 import { ICON_OPTIONS } from './viz/icons.js';
-import { renderPanel, panelOpts } from './labo-panel.js';
-import { renderSelect, selectOpts } from './labo-select.js';
-import { renderEditor, editorOpts, renderColumn, columnOpts } from './labo-ux.js';
 import * as TX from './labo-text.js';
-import { renderTextPanel, panelTextOpts } from './labo-textpanel.js';
 import { VIZ_TYPES, renderVizFull } from './viz/index.js';
 import { buildFields, paletteOptions } from './editor.js';
 import { gridEditor, tableAdapter, recordsAdapter } from './vizdata.js';
@@ -40,13 +35,6 @@ const LABO_ICONS = []; // icônes importées dans le Labo (le temps de la page)
 const LABO_ENV = { locale: 'en-GB', pal: paletteOf(DEFAULT_THEME, {}), rc: renderCtx({ customIcons: LABO_ICONS }), sampleImg: SAMPLE_IMG };
 const WIDTHS = { '1/3': colWidth('1-1-1', 0, GAP.columns), '1/2': colWidth('1-1', 0, GAP.columns), '2/3': colWidth('2-1', 0, GAP.columns), 'full': colWidth('1', 0, GAP.columns) };
 
-const cardControls = [
-  { type: 'radio', k: 'layout', label: 'Position de l’image', choices: { vertical: 'En haut', left: 'À gauche', right: 'À droite' } },
-  { type: 'radio', k: 'align', label: 'Alignement', choices: { left: 'Gauche', center: 'Centré' } },
-  { type: 'select', k: 'iconName', label: 'Icône choisie', choices: ICON_OPTIONS },
-  ...CARD_CHECKS.map(([k, label]) => ({ type: 'check', k, label })),
-];
-const card = o => ({ ...CARD_DEFAULTS(), ...o });
 const figureControls = [
   { type: 'radio', k: 'align', label: 'Alignement', choices: { left: 'Gauche', center: 'Centré' } },
   { type: 'select', k: 'iconName', label: 'Icône choisie', choices: ICON_OPTIONS },
@@ -56,15 +44,6 @@ const figureControls = [
 const fig = o => ({ icon: false, iconName: 'globe', iconCircle: false, text: true, stroke: true, fill: true, align: 'left', ...o });
 
 const TOPICS = [
-  { id: 'cartes', icon: 'layout-cards', label: 'Cartes', controls: cardControls, render: (o, W) => renderCard(o, W, LABO_ENV), variants: [
-    { title: 'Carte simple', base: true, desc: 'Titre et texte dans un contour : le minimum, point de départ.', opts: card({}) },
-    { title: 'Image en haut', kept: 'colonnes moyennes', desc: 'Image au-dessus, étiquette, titre, texte et lien ; l’image reste dans les marges du contour.', opts: card({ image: true, tag: true, link: true }) },
-    { title: 'Image jusqu’au bord', desc: 'Comme B, mais l’image touche le contour (coins hauts arrondis de 3 px).', opts: card({ image: true, bleed: true, tag: true, link: true }) },
-    { title: 'Icône en tête', kept: 'colonnes étroites', desc: 'Pastille d’icône centrée au-dessus du titre, avec un texte.', opts: card({ icon: true, align: 'center' }) },
-    { title: 'Image à côté', kept: 'colonnes larges', desc: 'Image à gauche (40 %), contenu à droite : pour les colonnes larges.', opts: card({ image: true, layout: 'left', link: true }) },
-    { title: 'Chiffre clé', desc: 'Carte statistique : icône à côté du titre, grand chiffre, texte.', opts: card({ icon: true, iconInline: true, iconCircle: false, figure: true, fill: true }) },
-    { title: 'Complète', desc: 'Toutes les options activées ; décochez ce que vous ne voulez pas garder.', opts: card({ image: true, icon: true, iconInline: true, tag: true, figure: true, link: true, fill: true }) },
-  ] },
   { id: 'chiffre', icon: 'number', label: 'Chiffre clé', controls: figureControls, render: (o, W) => {
       const box = h('div', { class: 'col col-figure' + (o.stroke ? ' stroked' + (o.fill ? ' filled' : '') : ''), style: { width: W + 'px' } });
       const f = { ...FIGURE_DEFAULTS(), icon: o.icon ? o.iconName : 'none', iconStyle: o.iconCircle ? 'circle' : 'plain', text: o.text ? FIGURE_DEFAULTS().text : '' };
@@ -76,60 +55,10 @@ const TOPICS = [
     { title: 'Centré, sans contour', desc: 'Chiffre et icône centrés, pour une bande de plusieurs chiffres.', opts: fig({ icon: true, stroke: false, fill: false, align: 'center' }) },
   ] },
   { id: 'dataviz', icon: 'chart-dots', label: 'Dataviz', controls: [], render: (o, W, v, paint) => renderVizTopic(o, W, paint), extra: vizExtra, variants: Object.keys(VIZ_TYPES).map(vizVariant) },
-  { id: 'proprietes', icon: 'adjustments', label: 'Propriétés', panel: true, controls: [], render: (o, W, v, redraw) => renderPanel(o, v, redraw), variants: [
-    { title: 'Ancienne', old: true, style: 'a', desc: 'Le panneau tel qu’il est : tout à la suite, des étiquettes de 12 px, des écarts irréguliers et des cases à cocher entre les blocs.', opts: panelOpts() },
-    { title: 'Cartes repliables', kept: 'tous les panneaux de propriétés', style: 'b', desc: 'Un bloc par sujet (texte, couleurs, image, logo) dans une carte avec icône, interrupteur et chevron : on replie ce qu’on ne touche pas.', opts: panelOpts() },
-    { title: 'Onglets', style: 'c', desc: 'Trois onglets (texte, couleurs, médias) : un seul groupe à l’écran, plus de défilement, mais un clic pour changer de sujet.', opts: panelOpts() },
-    { title: 'Sections à filet', style: 'd', desc: 'Tout reste visible, découpé en sections séparées par un filet, titre en majuscules et interrupteur à droite ; 24 px entre sections, 12 px entre champs.', opts: panelOpts() },
-    { title: 'Inspecteur compact', style: 'e', desc: 'Comme D, mais l’étiquette est à gauche du champ (une ligne par réglage) : le plus court, proche d’un outil de design.', opts: panelOpts() },
-  ] },
-  { id: 'selection', icon: 'focus-2', label: 'Sélection', panel: true, controls: [], render: (o, W, v, redraw) => renderSelect(o, v, redraw), variants: [
-    { title: 'Fixe', old: true, style: 'steady', desc: 'Le cadre orange ne bouge pas : sobre, mais on le repère moins quand on change de sélection.', opts: selectOpts() },
-    { title: 'Respiration', style: 'breathe', desc: 'Le trait s’éclaircit puis revient, en boucle lente (2,8 s) : le plus discret.', opts: selectOpts() },
-    { title: 'Souffle', style: 'swell', desc: 'Le cadre gonfle de 1,2 % puis se rétracte, en boucle lente : donne du volume sans changer de couleur.', opts: selectOpts() },
-    { title: 'Halo', kept: 'cadre de sélection de l’aperçu', style: 'halo', desc: 'Une onde orange très douce part du cadre toutes les 2,2 s.', opts: selectOpts() },
-    { title: 'Pointillés', style: 'ants', desc: 'Le contour est en pointillés qui défilent lentement (1,8 s) : on voit tout de suite quel élément est actif.', opts: selectOpts() },
-  ] },
-  { id: 'editeur', icon: 'layout-sidebar-right', label: 'Éditeur dataviz', panel: true, controls: [], render: (o, W, v, redraw) => renderEditor(o, v, redraw), variants: [
-    { title: 'Ancien', old: true, style: 'a', desc: 'Onglets dans le panneau, sous le choix du type. Le panneau fait 360 px dans Visualisation et 48 % de l’écran dans Données : en changeant d’onglet, tout bouge (largeur, aperçu, position des contrôles).', opts: editorOpts() },
-    { title: 'Panneau de largeur fixe', style: 'b', desc: 'Même panneau de 340 px dans les deux onglets, à gauche. Données : le tableau prend toute la place, import et colonnes à représenter dans le panneau, aperçu miniature en bas. Visualisation : l’aperçu en grand.', opts: editorOpts() },
-    { title: 'Façon Flourish, panneau à droite', kept: 'éditeur de dataviz', style: 'c', desc: 'Onglets « Aperçu | Données » au centre de la barre, panneau de 320 px à droite dans les deux onglets (comme les propriétés de l’éditeur). Le type est en tête du panneau, les sections en liste repliable à une seule ouverte.', opts: editorOpts() },
-    { title: 'Façon Flourish, panneau à gauche', style: 'd', desc: 'Comme C, panneau à gauche : proche de l’éditeur actuel, mais en rupture avec les propriétés de l’app (à droite).', opts: editorOpts() },
-  ] },
-  { id: 'colonne', icon: 'adjustments-horizontal', label: 'Panneau colonne', panel: true, controls: [], render: (o, W, v, redraw) => renderColumn(o, v, redraw), variants: [
-    { title: 'Ancien', old: true, style: 'a', desc: 'Panneau de droite pour une colonne dataviz : cinq cartes dépliées, dont quatre presque vides ; la suppression est tout en bas.', opts: columnOpts() },
-    { title: 'Essentiel d’abord', kept: 'panneau de propriétés', style: 'b', desc: 'Tête collante (nom, type, actions d’élément), cartes repliées avec leur valeur en résumé, une seule ouverte à la fois, le rare dans « Avancé ».', opts: columnOpts() },
-    { title: 'Onglets', style: 'c', desc: 'Même tête collante, puis trois onglets (Contenu, Mise en page, Style) : plus de défilement, un clic pour changer de sujet.', opts: columnOpts() },
-  ] },
-  { id: 'styles', icon: 'typography', label: 'Styles de texte', group: 'Texte', panel: true, controls: [], render: (o, W, v, redraw) => TX.renderStyles(o, v, redraw), variants: [
-    { title: 'Six styles', base: true, style: 'a', desc: 'Aujourd’hui : Texte, Titre 1, Titre 2, Légende, Chiffre clé et Chiffre clé (petit), dans une liste déroulante. Pas de style « Source » : la légende est droite, en 600.', opts: TX.stylesOptsOld() },
-    { title: 'Catalogue en menu', style: 'b', desc: 'Sept styles de plus (Chapeau, Texte gras, Texte petit, Citation, Étiquette, Source 8/9 pt italique, Note), regroupés par famille dans un menu où chaque style s’écrit dans sa typographie.', opts: TX.stylesOpts() },
-    { title: 'Galerie de vignettes', kept: 'carte Texte du panneau', style: 'c', desc: 'Le même catalogue en grille de vignettes « Aa » avec la taille et l’interlignage sous le nom : tout se compare d’un coup d’œil.', opts: TX.stylesOpts() },
-  ] },
-  { id: 'police', icon: 'letter-case', label: 'Police et taille', group: 'Texte', panel: true, controls: [], render: (o, W, v, redraw) => TX.renderFont(o, v, redraw), variants: [
-    { title: 'Deux listes', kept: 'carte Police et taille', style: 'a', desc: 'Police (Source Sans 3 / Source Serif 4) et taille (échelle du document) dans deux listes déroulantes d’une carte du panneau.', opts: TX.fontOpts() },
-    { title: 'Barre au-dessus de la page', style: 'b', desc: 'Police en deux boutons « Aa » et taille par pas − / + sur l’échelle typographique, dans une barre au-dessus de la page : rien à dérouler dans le panneau.', opts: TX.fontOpts() },
-    { title: 'Aperçu et échelle', style: 'c', desc: 'Deux grandes tuiles « Aa » pour la police, une rangée de tailles dont les chiffres grossissent, plus une taille libre ; l’interlignage suit tout seul (130 %, grille de 3 px).', opts: TX.fontOpts() },
-  ] },
-  { id: 'avance', icon: 'menu-2', label: 'Options avancées', group: 'Texte', panel: true, controls: [], render: (o, W, v, redraw) => TX.renderAdv(o, v, redraw), variants: [
-    { title: 'Burger sur le bloc', style: 'a', desc: 'Une icône burger à l’angle du paragraphe sélectionné ouvre, juste à côté du texte, interlignage, tracking, kerning, alignement, césure, retrait et espaces.', opts: TX.advOpts() },
-    { title: 'Burger dans la carte', style: 'b', desc: 'L’icône est dans l’en-tête de la carte « Texte » du panneau ; elle déplie une zone « Avancé » en deux colonnes sous la saisie.', opts: TX.advOpts() },
-    { title: 'Burger dans la barre', kept: 'éditeur de texte', style: 'c', desc: 'Dernier bouton de la barre de mise en forme ; ouvre un panneau flottant qui recouvre le panneau, avec « tout remettre comme le style ».', opts: TX.advOpts() },
-  ] },
-  { id: 'listes', icon: 'list-numbers', label: 'Listes', group: 'Texte', panel: true, controls: [], render: (o, W, v, redraw) => TX.renderList(o, v, redraw), variants: [
-    { title: 'Deux boutons', kept: 'barre de texte', style: 'a', desc: 'Puces et liste numérotée en deux boutons à bascule dans la barre : un seul aspect par type.', opts: TX.listOpts() },
-    { title: 'Bouton et menu de repères', style: 'b', desc: 'Un bouton « liste » avec une flèche qui ouvre dix repères en aperçu : disque, tiret, carré, 1. 1) 01 a. A. i.', opts: TX.listOpts() },
-    { title: 'Carte « Liste »', style: 'c', desc: 'Une carte du panneau : type, repère, numéro de départ, retrait, espace entre éléments et repère coloré, avec aperçu en direct.', opts: TX.listOpts() },
-  ] },
   { id: 'barre', icon: 'layout-navbar', label: 'Barre de texte', group: 'Texte', panel: true, controls: [], render: (o, W, v, redraw) => TX.renderBar(o, v, redraw), variants: [
     { title: 'Actuelle', old: true, style: 'a', desc: 'Style, cinq boutons de mise en forme, liste, zone de saisie et ligne d’aide : la hauteur de référence.', opts: TX.barOpts() },
     { title: 'Compacte', style: 'b', desc: 'Une seule ligne (exposant et indice rangés sous « … »), burger des options avancées, aide en infobulle, saisie plus serrée : la hauteur est mesurée en direct.', opts: TX.barOpts() },
     { title: 'Barre volante', style: 'c', desc: 'Plus de barre dans le panneau : elle apparaît au-dessus de la sélection, dans la page. Le panneau ne garde que la saisie : le plus économe.', opts: TX.barOpts() },
-  ] },
-  { id: 'paneltexte', icon: 'layout-sidebar-right', label: 'Panneau texte', group: 'Texte', panel: true, controls: [], render: (o, W, v, redraw) => renderTextPanel(o, v, redraw), variants: [
-    { title: 'Cartes à la suite', kept: 'panneau d’une colonne texte', style: 'a', desc: 'Les cartes d’aujourd’hui plus Police, Liste et Paragraphe, à la suite, une seule ouverte à la fois : tout est à un clic, la liste s’allonge.', opts: panelTextOpts() },
-    { title: 'Trois onglets', style: 'b', desc: 'Contenu (saisie, styles, burger), Texte (police, liste, paragraphe) et Bloc (hauteur, disposition, cadre, textes libres, chiffre à côté) : trois à quatre cartes par onglet.', opts: panelTextOpts() },
-    { title: 'Carte Texte à sous-onglets', style: 'c', desc: 'Une carte « Texte » (Saisie, Police, Liste, Paragraphe) et une carte « Bloc » qui regroupe hauteur, disposition et cadre ; le rare sous « Avancé ».', opts: panelTextOpts() },
   ] },
   { id: 'pistes', icon: 'bulb', label: 'Pistes à ajouter', group: 'Texte', panel: true, controls: [], render: (o, W, v, redraw) => TX.renderIdeas(o, v, redraw), variants: [
     { title: 'Paragraphe', style: 'a', desc: 'Justifié et césure, retrait, citation à filet, lettrine, filets, deux colonnes de texte : à retenir ou non.', opts: TX.ideasOpts() },

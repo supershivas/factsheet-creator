@@ -1,9 +1,7 @@
 {
-  "version": "1.26.0",
+  "version": "1.26.1",
   "date": "2026-12-15",
   "changes": [
-    "Images importées plus légères : une photo est gardée en JPEG même si le fichier était un PNG (souvent 10 fois moins lourde), sans changer sa définition",
-    "Édition › Compresser les images… : allège les images déjà dans vos documents, avec le gain annoncé avant d’agir (annulable)",
-    "Stockage presque plein : un avertissement apparaît aussi dans l’éditeur et propose de compresser les images"
+    "Labo : les sujets dont la variante est déjà dans l’app sont retirés ; restent le chiffre clé, la galerie des dataviz, la barre de texte et les pistes à ajouter"
   ]
 }

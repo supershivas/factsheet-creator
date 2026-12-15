@@ -515,8 +515,6 @@ const EN = {
   'En dessous du contenu': 'Below the content',
   'Glisser un texte « libre » dans l’aperçu pour le placer où l’on veut dans la colonne ; « au-dessus » ou « en dessous » le met dans le flux, avant ou après le contenu.':
     'Drag a “free” text in the preview to place it anywhere in the column; “above” or “below” puts it in the flow, before or after the content.',
-  'Titre de la dataviz (facultatif) — styles de paragraphe : titre 1, titre 2, chiffre clé…':
-    'Dataviz title (optional) — paragraph styles: heading 1, heading 2, key figure…',
   'Textes libres': 'Free texts',
   'Ajouter un texte': 'Add a text',
   'X (% de la colonne)': 'X (% of the column)',
@@ -656,7 +654,6 @@ const EN = {
   Blanc: 'White',
   /* header */
   Surtitre: 'Overline',
-  'Titre (taille fixe)': 'Title (fixed size)',
   'Couleur de fond': 'Background colour',
   Logo: 'Logo',
   'Les 4 versions ont la même taille (138 × 42 px). PNG transparent ou SVG.':
@@ -926,7 +923,6 @@ const EN = {
   'Pleine largeur': 'Full width',
   'Cliquer un segment ou un libellé pour le sélectionner · glisser l’anneau pour le tourner · glisser un libellé (verticalement, ou de l’autre côté) · glisser le point blanc pour déplacer l’ancrage du trait':
     'Click a segment or a label to select it · drag the ring to rotate it · drag a label (vertically, or to the other side) · drag the white dot to move the leader line anchor',
-  'Les modifications du formulaire s’appliquent en direct.': 'Changes made in the form apply live.',
   /* éditeur de dataviz : cartes et données */
   Visualisation: 'Visualisation',
   Comparaison: 'Comparison',
@@ -935,8 +931,6 @@ const EN = {
   Listes: 'Lists',
   Type: 'Type',
   'Titre et source': 'Title and source',
-  'Titre de la dataviz (facultatif)': 'Dataviz title (optional)',
-  'Source (facultatif)': 'Source (optional)',
   Structure: 'Structure',
   Dimensions: 'Dimensions',
   'Accolade et liaison': 'Bracket and link',
@@ -1673,29 +1667,13 @@ const EN = {
   'Icône dans une pastille': 'Icon in a circle',
   'Icône à côté du titre': 'Icon next to the title',
   Chiffre: 'Figure',
-  Puces: 'Bullets',
   'Réinitialiser la variante': 'Reset the variant',
   'Largeur de colonne': 'Column width',
   'Sur fond de section teinté': 'On a tinted section background',
   actuelle: 'current',
   Précédente: 'Previous',
   Suivante: 'Next',
-  'Carte simple': 'Simple card',
-  'Titre et texte dans un contour : le minimum, point de départ.': 'Title and text in an outline: the minimum, a starting point.',
-  'Image en haut': 'Image on top',
-  'Image au-dessus, étiquette, titre, texte et lien ; l’image reste dans les marges du contour.':
-    'Image above, tag, title, text and link; the image stays inside the outline padding.',
   'Image jusqu’au bord': 'Image to the edge',
-  'Comme B, mais l’image touche le contour (coins hauts arrondis de 3 px).':
-    'Like B, but the image touches the outline (top corners rounded to 3 px).',
-  'Icône en tête': 'Icon first',
-  'Pastille d’icône centrée au-dessus du titre, avec un texte.': 'Icon circle centred above the title, with a text.',
-  'Image à côté': 'Image beside',
-  'Image à gauche (40 %), contenu à droite : pour les colonnes larges.':
-    'Image on the left (40 %), content on the right: for wide columns.',
-  'Carte statistique : icône à côté du titre, grand chiffre, texte.': 'Stat card: icon next to the title, big figure, text.',
-  Complète: 'Complete',
-  'Toutes les options activées ; décochez ce que vous ne voulez pas garder.': 'All options on; untick what you do not want to keep.',
   'Sans icône': 'No icon',
   'Le chiffre clé actuel : contour, fond blanc, chiffre et texte.': 'The current key figure: outline, white background, figure and text.',
   'Pictogramme au trait à la hauteur du chiffre.': 'Line icon at the height of the figure.',
@@ -1937,13 +1915,8 @@ const EN = {
   /* traductions ajoutées par le contrôle de l'interface anglaise (tests/i18n.spec.js) */
   italique: 'italic',
   capitales: 'capitals',
-  Propriétés: 'Properties',
   Sélection: 'Selection',
-  'Éditeur dataviz': 'Dataviz editor',
-  'Panneau colonne': 'Column panel',
-  'Styles de texte': 'Text styles',
   'Barre de texte': 'Text bar',
-  'Panneau texte': 'Text panel',
   'Pistes à ajouter': 'Ideas to add',
   Tableau: 'Table',
   Lignes: 'Rows',
