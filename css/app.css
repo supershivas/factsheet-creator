@@ -1868,10 +1868,10 @@ body.ve-open {
 .re-wrap {
   margin: 0 0 8px;
 }
+/* éditeur riche : une ligne au départ, puis il grandit avec son texte (le panneau défile, jamais le champ) */
 .re {
-  min-height: 84px;
-  max-height: 320px;
-  overflow: auto;
+  min-height: 36px;
+  overflow: visible;
   padding: 6px 8px;
   border: 1px solid var(--ui-line);
   border-radius: var(--radius-sm);
@@ -3697,7 +3697,6 @@ textarea.dg-ml {
 
 .re.re-line {
   min-height: 36px;
-  max-height: 160px;
 }
 .cs-glyph {
   flex: none;

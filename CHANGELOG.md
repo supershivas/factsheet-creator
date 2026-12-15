@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.26.3 — 2026-12-15
+- Champ de texte riche du panneau : il démarre sur une ligne et grandit avec le texte, sans barre de défilement
+
 ## 1.26.2 — 2026-12-15
 - Couleur tapée en hexadécimal puis validée par Entrée : appliquée et enregistrée tout de suite, même si la page se recharge aussitôt
 
