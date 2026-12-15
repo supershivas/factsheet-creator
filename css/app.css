@@ -6564,7 +6564,9 @@ dialog.fs-search {
   border-bottom: 1px solid var(--ui-line);
   color: var(--ui-mute);
 }
-.fs-search-q {
+/* input.… : bat `input[type='search']` / `input:focus` (cadre et halo bleu) : le cadre est celui du conteneur, jamais celui du champ */
+input.fs-search-q,
+input.fs-search-q:focus {
   flex: 1;
   min-width: 0;
   min-height: 44px;
@@ -6739,7 +6741,8 @@ dialog.fs-search {
 .fs-helpc-search:focus-within {
   border-color: var(--ui-ink);
 }
-.fs-helpc-q {
+input.fs-helpc-q,
+input.fs-helpc-q:focus {
   flex: 1;
   min-width: 0;
   min-height: 40px;

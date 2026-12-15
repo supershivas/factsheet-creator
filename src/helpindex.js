@@ -113,20 +113,24 @@ export function editDistance(a, b, max = 2) {
   }
   return prev[b.length];
 }
-/* fautes admises selon la longueur du mot cherché */
-const allowed = (n) => (n >= 8 ? 2 : n >= 4 ? 1 : 0);
+/* fautes admises selon la longueur du mot cherché : jamais sur un mot court (« lien » ne devient pas « lieu »), une seule sur un mot
+   moyen, deux sur un long */
+const allowed = (n) => (n >= 9 ? 2 : n >= 4 ? 1 : 0);
 
-/** Proximité d'un mot cherché avec une liste de mots (0 à 1) */
-function closeness(q, words) {
+/** Proximité d'un mot cherché avec une liste de mots (0 à 1).
+    `strict` (texte d'explication, chemin, touches) : le mot entier, son début (3 lettres au moins) ou une faute de frappe, jamais
+    « contient » : un texte long contient presque tous les mots, il ne doit pas faire remonter un réglage sans rapport. */
+function closeness(q, words, strict = false) {
   let best = 0;
   const tol = allowed(q.length);
   for (const w of words) {
     if (w === q) return 1;
-    if (q.length >= 2 && w.startsWith(q)) best = Math.max(best, 0.85);
-    else if (q.length >= 3 && w.includes(q)) best = Math.max(best, 0.6);
-    else if (tol && best < 0.7) {
-      /* faute de frappe sur le mot entier, ou sur son début (mot en cours de frappe) */
-      if (editDistance(q, w, tol) <= tol || (w.length > q.length && editDistance(q, w.slice(0, q.length), tol) <= tol)) best = 0.7;
+    if (q.length >= (strict ? 3 : 2) && w.startsWith(q)) best = Math.max(best, 0.85);
+    else if (!strict && q.length >= 3 && w.includes(q)) best = Math.max(best, 0.6);
+    else if (tol && best < 0.7 && w[0] === q[0]) {
+      /* faute de frappe sur le mot entier, ou sur son début (mot en cours de frappe) ; jamais sur la première lettre */
+      if (editDistance(q, w, tol) <= tol || (q.length >= 6 && w.length > q.length && editDistance(q, w.slice(0, q.length), tol) <= tol))
+        best = 0.7;
     }
   }
   return best;
@@ -237,11 +241,20 @@ export function createIndex(getMenus) {
     const whole = words.join(' ');
     const res = [];
     for (const r of rows()) {
-      let score = 0;
+      let score = 0,
+        lab = false; // vrai si un mot a trouvé son écho dans le libellé
       for (const w of words) {
+        /* seuil de pertinence : le libellé répond au mot ou à l'un de ses synonymes ; le texte d'explication, lui, ne répond qu'au mot
+           lui-même (« imprimeur » ne remonte pas un réglage qui dit seulement « PDF »), en mot entier ou début de mot */
         const alts = [[w, 1], ...(SYNONYMS.get(w) || []).map((s) => [s, 0.75])];
-        let best = 0;
-        for (const [a, wt] of alts) best = Math.max(best, wt * Math.max(10 * closeness(a, r.lw), 4 * closeness(a, r.bw)));
+        let best = 0,
+          inLabel = 0;
+        for (const [a, wt] of alts) {
+          inLabel = Math.max(inLabel, wt * 10 * closeness(a, r.lw));
+          if (wt === 1) best = Math.max(best, 4 * closeness(a, r.bw, true));
+        }
+        if (inLabel > best) lab = true;
+        best = Math.max(best, inLabel);
         if (!best) {
           score = 0;
           break;
@@ -252,9 +265,15 @@ export function createIndex(getMenus) {
       if (r.label.startsWith(whole)) score += 6;
       else if (r.label.includes(whole)) score += 3;
       score -= r.lw.length * 0.05; // à égalité, le libellé le plus court
-      res.push({ e: r.e, score });
+      res.push({ e: r.e, score, lab });
     }
-    return res.sort((a, b) => b.score - a.score).slice(0, limit);
+    /* seuil par groupe : tant qu'un groupe (actions, réglages, guides, raccourcis) a une entrée dont le libellé répond, les entrées qui
+       ne citent le mot que dans leur texte d'aide en sont écartées ; un réglage, lui, doit toujours répondre par son libellé (« delete » ne remonte plus « Couleurs du document ») */
+    const labelled = new Set(res.filter((x) => x.lab).map((x) => x.e.type));
+    return res
+      .filter((x) => x.lab || (x.e.type !== 'setting' && !labelled.has(x.e.type)))
+      .sort((a, b) => b.score - a.score)
+      .slice(0, limit);
   }
 
   return { entries, search, byId: (id) => entries.find((e) => e.id === id) };

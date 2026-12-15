@@ -654,8 +654,6 @@ const EN = {
   'Image affichée (132 px de haut, largeur selon l’image) — choisissez dans la bibliothèque :':
     'Image shown (132 px high, width follows the image) — pick one from the library:',
   'Famille de logos': 'Logo family',
-  'Image du dépôt': 'Repository image',
-  'Choisir…': 'Choose…',
   Racine: 'Root',
   'Dans ce document': 'In this document',
   'Aucune image': 'No image',
@@ -1458,7 +1456,6 @@ const EN = {
   'Allongez le trait de liaison pour choisir sa couleur.': 'Lengthen the link line to choose its colour.',
   'Activez « Accolade à gauche » pour la régler.': 'Turn on “Bracket on the left” to set it.',
   'Activez « Afficher les valeurs » pour régler ce format.': 'Turn on “Show values” to set this format.',
-  'Activez « Afficher le total au centre » pour régler ce format.': 'Turn on “Show total in the centre” to set this format.',
   'Activez « Afficher la légende » pour y écrire les pourcentages.': 'Turn on “Show legend” to write the percentages in it.',
   'Activez « Pourcentages dans la légende » pour régler ce format.': 'Turn on “Percentages in the legend” to set this format.',
   'Activez « Afficher la légende » pour y écrire les valeurs.': 'Turn on “Show legend” to write the values in it.',

@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.25.1 — 2026-12-15
+- Recherche de l’aide : un réglage sans rapport ne remonte plus (« imprimeur » n’affiche plus « Adresse du lien »), fautes de frappe moins lâches sur les mots courts
+- Centre d’aide : un seul cadre autour du champ de recherche
+- Mise en ligne : nouvelle tentative automatique si GitHub Pages échoue
+
 ## 1.25.0 — 2026-12-14
 - Cartes de réglages des dataviz : le choix principal d’abord (emplacement des libellés), réglages du centre regroupés, libellés raccourcis avec l’explication dans le « ? »
 - Barre d’un libellé : déplaçable par sa poignée, champ de texte à la hauteur du texte, interlignage serré, normal ou large

@@ -86,6 +86,28 @@ test('recherche : faute de frappe, sans accent, synonymes ; flèches, Entrée, �
   expect(await labels(page)).toContain('Nouveau projet dataviz…');
   await search(page, 'supprimer');
   expect(await labels(page)).toContain('Supprimer un projet et le récupérer');
+  /* cas négatifs : un réglage sans rapport ne sort pas (« imprimeur » ne remonte plus « Adresse du lien », qui dit seulement « PDF ») ;
+     rien d'absurde dans les 5 premiers */
+  await search(page, 'imprimeur');
+  await expect(page.locator('dialog.fs-search .fs-sr-h', { hasText: 'Réglages' })).toHaveCount(0);
+  expect(await labels(page)).not.toContain('Adresse du lien');
+  for (const [q, ok] of [
+    ['imprimeur', /pdf|imprimeur/i],
+    ['supprimer', /supprim|corbeille|projet|récup|effac/i],
+    ['graphique', /dataviz|graphique|nouveau projet/i],
+    ['couleur', /couleur|palette|fond|texte/i],
+  ]) {
+    await search(page, q);
+    const top = (await labels(page)).slice(0, 5);
+    expect(top.length, q).toBeGreaterThan(0);
+    expect(
+      top.filter((l) => !ok.test(l)),
+      q,
+    ).toEqual([]);
+  }
+  /* mot court : pas de correspondance floue (« lien » n'est pas « ligne ») */
+  await search(page, 'lien');
+  expect((await labels(page)).filter((l) => /ligne/i.test(l))).toEqual([]);
   /* groupes dans l'ordre Actions, Réglages, Guides, Raccourcis ; la première ligne est active, les flèches la déplacent */
   await search(page, 'raccourcis');
   const heads = await page.locator('dialog.fs-search .fs-sr-h').allTextContents();
@@ -182,6 +204,14 @@ test('centre d’aide : panneau non bloquant, guide et « Me montrer » pas à p
   await expect(page.locator('#props [data-card-id="hd-text"]')).toHaveCount(1);
   await expect(panel).toBeVisible();
   /* recherche du panneau */
+  /* un seul cadre autour du champ (celui de l'étiquette) : ni bordure ni halo sur le champ lui-même */
+  const q = panel.locator('.fs-helpc-q');
+  await q.focus();
+  const st = await q.evaluate((el) => {
+    const c = getComputedStyle(el);
+    return { border: c.borderTopWidth, outline: c.outlineStyle };
+  });
+  expect(st).toEqual({ border: '0px', outline: 'none' });
   await panel.locator('.fs-helpc-q').fill('onglet');
   await expect(panel.locator('.fs-sr').first()).toBeVisible();
   await panel.locator('.fs-helpc-q').fill('');
@@ -258,6 +288,23 @@ test('i18n : interface et recherche dans la langue affichée (anglais)', async (
   await expect(rows(page).filter({ hasText: 'Delete a project and get it back' })).toHaveCount(1);
   await page.locator('.fs-search-q').fill('chart'); // synonyme : dataviz
   expect(await labels(page)).toContain('New dataviz project…');
+  /* cas négatifs en anglais */
+  for (const [q, ok] of [
+    ['printer', /pdf|printer/i],
+    ['delete', /delete|remove|trash|project/i],
+    ['chart', /dataviz|chart|new project/i],
+    ['color', /colou?r|palette|background|text/i],
+  ]) {
+    await page.locator('.fs-search-q').fill(q);
+    const top = (await labels(page)).slice(0, 5);
+    expect(top.length, q).toBeGreaterThan(0);
+    expect(
+      top.filter((l) => !ok.test(l)),
+      q,
+    ).toEqual([]);
+  }
+  await page.locator('.fs-search-q').fill('printer');
+  expect(await labels(page)).not.toContain('Link address');
   await page.locator('.fs-search-q').fill('maximum scale');
   const heads = await page.locator('dialog.fs-search .fs-sr-h').allTextContents();
   expect(heads).toContain('Settings');

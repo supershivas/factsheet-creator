@@ -65,7 +65,7 @@ jobs:
       cancel-in-progress: true
     environment:
       name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
+      url: ${{ steps.deployment3.outputs.page_url || steps.deployment2.outputs.page_url || steps.deployment.outputs.page_url }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -84,5 +84,33 @@ jobs:
       - uses: actions/upload-pages-artifact@v3
         with:
           path: dist
+      # Nouvelle tentative automatique si deploy-pages échoue (incident GitHub : « Deployment failed, try again later »,
+      # « No artifacts named github-pages »). Seule l'étape de publication est relancée, dans le même job : l'archive n'est pas
+      # renvoyée (une seconde archive « github-pages » donnerait « Multiple artifacts »), les tests ne repassent pas et
+      # l'identifiant du déploiement reste le SHA du commit. Dernier recours : relancer par workflow_dispatch.
       - id: deployment
         uses: actions/deploy-pages@v4
+        continue-on-error: true
+      - name: Attente avant la 2e tentative
+        if: steps.deployment.outcome == 'failure'
+        run: |
+          echo "::warning::deploy-pages a échoué : nouvelle tentative dans 60 s"
+          sleep 60
+      - id: deployment2
+        if: steps.deployment.outcome == 'failure'
+        uses: actions/deploy-pages@v4
+        continue-on-error: true
+      - name: Attente avant la 3e tentative
+        if: steps.deployment.outcome == 'failure' && steps.deployment2.outcome == 'failure'
+        run: |
+          echo "::warning::deploy-pages a échoué une 2e fois : dernière tentative dans 180 s"
+          sleep 180
+      - id: deployment3
+        if: steps.deployment.outcome == 'failure' && steps.deployment2.outcome == 'failure'
+        uses: actions/deploy-pages@v4
+        continue-on-error: true
+      - name: Échec du déploiement après 3 tentatives
+        if: steps.deployment.outcome == 'failure' && steps.deployment2.outcome == 'failure' && steps.deployment3.outcome == 'failure'
+        run: |
+          echo "::error::deploy-pages a échoué 3 fois : relancer par workflow_dispatch (nouvelle exécution)"
+          exit 1
