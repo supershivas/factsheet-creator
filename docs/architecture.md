@@ -1,7 +1,7 @@
 # Factsheet creator — architecture et décisions de détail (index)
 
 Description des fonctionnalités du Factsheet creator, un fichier par grande fonctionnalité dans `docs/architecture/`.
-`CLAUDE.md` ne garde que les règles impératives et les pièges ; `README.md` décrit les phases, le format du texte, les
+`CLAUDE.md` ne garde qu’une ligne par règle et par piège, avec un renvoi ; le texte complet est dans chaque fichier, section « Règles et pièges repris de CLAUDE.md » ; `README.md` décrit les phases, le format du texte, les
 dataviz et les tests. Lire le fichier concerné avant de toucher à une fonctionnalité ; le mettre à jour quand une
 décision durable est prise (une décision nouvelle va dans le fichier de sa fonctionnalité, jamais ici).
 

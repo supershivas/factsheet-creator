@@ -18,3 +18,11 @@ Styles de paragraphe, mise en forme en ligne (`viz/inline.js`), réglages du tex
 ## Graisses
 
 **Graisses** (`STYLE_WEIGHTS`, `WEIGHT_NAMES` de `tokens.js`) : nommées comme les fichiers de Source Sans 3 / Source Serif 4 (ExtraLight 200 … Black 900), jamais traduites.
+
+## Règles et pièges repris de CLAUDE.md (texte complet au 2026-12-15)
+
+CLAUDE.md n'en garde qu'un résumé d'une ligne qui renvoie ici. Texte d'origine, à tenir à jour avec le reste de ce fichier.
+
+- **Nouvelle accolade de mise en forme en ligne** : `inlineMk`, `stripInline`, `htmlToMk`/`fmtStyle` (`src/fields/rich.js`). **Nouveau style de paragraphe** : `PSTYLES` + `TYPE` + `doc.css` + `app.css` + traduction. **Nouvelle sérialisation XML** : via `XML_BAD` (`src/xml.js`, réexporté par `raster.js`). **SVG importé** : toujours par `cleanSvgTree` ; un SVG utilisé comme image du document par `cleanSvgSrc` / `cleanSvgImage` (`src/svgimage.js`).
+- **Collage dans un champ de texte riche** (`src/fields/paste.js`) : le HTML du presse-papiers n'est **jamais inséré** ; il est relu (DOMParser) en structure seule (paragraphes, gras, italique, souligné, barré, exposant, listes, liens http/https/mailto, titres 1 et 2) puis réécrit en balisage du document ; couleurs, polices, tailles, images ignorées. Toute nouvelle mise en forme du collage passe par ce module. Langue d'un texte : `docLang(doc.locale)`, jamais de `lang` en dur.
+- **Réglages du texte du document** (menu Texte, `doc.textSet` : échelle, crans d'interlignage de 1,5 px, césure, corps, interlignage et graisse (`w`, `STYLE_WEIGHTS`) par style, plus police, couleur, interlettrage et espaces (`f`, `color`, `ls`, `before`, `after` : paragraphes des blocs de texte seulement, par `styleLook` de `render.js` ; la couleur cède à un `fg` de section, colonne ou cellule) ; types de colonne exclus `skip` ; **le header n'est jamais touché** ; réglés dans la carte « Styles de paragraphe » du document et la fenêtre d'un style, `props/doc-styles.js`) : tout `cssVars` d'un document reçoit `doc.textSet` (hors page : `textSetFor(textSet, type)` et `rc.forType(type)`) ; un graphique lit `typeIn(env)` ; un corps ou un interlignage calculé au rendu lit `rc.type`, jamais `TYPE` ; une taille posée en ligne suit `var(--t-scale)`. Plan et phases : `docs/plan-texte.md`.

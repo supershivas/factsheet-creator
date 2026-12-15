@@ -29,3 +29,14 @@ La fenêtre d'export (`editor/export-ui.js`) commence par l'usage : **Impression
 Texte tel qu'il figurait dans `CLAUDE.md` avant sa réduction aux règles ; les règles impératives y restent.
 
 - **Export d'un élément dans un cadre** (16:9, 4:3…) : `src/frame.js` (`FRAMES`, `frameLayout` : l'élément est placé, jamais remis en page), fenêtre d'aperçu `src/props/frame-dialog.js` ; même calcul pour l'image (`elementSvg`) et le PDF (`buildPdf` `opts.frame`).
+
+## Règles et pièges repris de CLAUDE.md (texte complet au 2026-12-15)
+
+CLAUDE.md n'en garde qu'un résumé d'une ligne qui renvoie ici. Texte d'origine, à tenir à jour avec le reste de ce fichier.
+
+- **Export d'un élément dans un cadre** (`src/frame.js`, `src/props/frame-dialog.js`) : l'élément est placé, **jamais remis en page** ; même calcul pour l'image (`elementSvg`) et le PDF (`buildPdf` `opts.frame`).
+- **Tout nouvel élément visuel du document doit rester lisible par l'export PDF** : éléments HTML/SVG réels, jamais de pseudo-élément, d'ombre ni de dégradé CSS ; tout opérateur de couleur du PDF passe par `makeInk` (`src/pdf/ink.js`), le fond perdu par `bleedFor`.
+- **Un seul chemin d'export** : `src/pdf/pdf.js` (pas de `window.print`) ; tout fichier enregistré ou exporté se nomme par `fileStem` (`titre_AAMMJJ_HHMM.extension`).
+- Cmd/Ctrl + P ouvre la fenêtre d'export (`editor/shortcuts.js`) ; l'impression du navigateur reste possible par son menu : tout élément fixe de la coque (en-tête, bandeau, toast, `.v3d`) doit être masqué en `@media print` (`css/app.css`). Ne pas réintroduire de rendu d'impression CSS.
+- L'aperçu 3D dessine chaque page via un SVG `<foreignObject>` (`src/raster.js`) : un nouveau style de page doit rester dans `doc.css`. Les images publiées sont des chemins relatifs, réinjectés en data URL pour l'aperçu 3D ; Pages met ~1 min à se mettre à jour (l'Atelier attend). En rendu logiciel (headless), l'aperçu 3D tourne à ~1 image/s : longs délais dans les tests.
+- Pas de validateur PDF/X libre : vérifier au moins une fois un export avec le contrôle en amont d'Acrobat. La structure (boîtes, OutputIntent FOGRA39, polices incorporées, pages) est gardée par `tests/pdf-reference.spec.js`, qui laisse le PDF produit dans `test-results/` pour ce contrôle.
